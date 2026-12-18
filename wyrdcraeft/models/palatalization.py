@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
+    from collections import Counter
     from collections.abc import Mapping
 
 #: Base letter plus length flag, one pair per letter.
@@ -214,6 +215,100 @@ class WiktionarySnapshot:
     conflicting: int
     #: Retrieval date of the kaikki.org extract, ``YYYY-MM-DD``.
     retrieved: str
+
+
+@dataclass
+class DotCounts:
+    """Per-letter palatal-dot true positives, false positives and false negatives."""
+
+    #: Gold dotted and pipeline dotted.
+    true_positive: int = 0
+    #: Gold plain and pipeline dotted.
+    false_positive: int = 0
+    #: Gold dotted and pipeline plain.
+    false_negative: int = 0
+
+    @property
+    def precision(self) -> float:
+        """
+        Share of pipeline dots that the gold text also dots.
+
+        Returns:
+            ``true_positive / (true_positive + false_positive)``, or ``1.0``
+            when that denominator is 0.
+
+        """
+        denom = self.true_positive + self.false_positive
+        if denom == 0:
+            return 1.0
+        return self.true_positive / denom
+
+    @property
+    def recall(self) -> float:
+        """
+        Share of gold dots that the pipeline also dots.
+
+        Returns:
+            ``true_positive / (true_positive + false_negative)``, or ``1.0``
+            when that denominator is 0.
+
+        """
+        denom = self.true_positive + self.false_negative
+        if denom == 0:
+            return 1.0
+        return self.true_positive / denom
+
+
+@dataclass(frozen=True)
+class TextAccuracy:
+    """Palatalization scores for one titled text."""
+
+    #: Title used in reports.
+    title: str
+    #: Dash segments with ``c`` or ``g`` that were scored.
+    words: int
+    #: Scored segments whose rule dots match gold.
+    rules_correct: int
+    #: Scored segments whose pipeline dots match gold.
+    pipeline_correct: int
+    #: Per-letter counts for ``c``.
+    c: DotCounts
+    #: Per-letter counts for ``g``.
+    g: DotCounts
+    #: Pipeline misses grouped by deciding source.
+    errors_by_source: Counter[str]
+    #: Wrong letters on rule-sourced misses, grouped by rule id.
+    errors_by_rule: Counter[str]
+    #: Pipeline misses as ``(expected, got, source)``.
+    misses: Counter[tuple[str, str, str]]
+    #: Lexical tokens the Latin-run detector skipped.
+    latin_skipped: int
+
+    @property
+    def rules_accuracy(self) -> float:
+        """
+        Share of scored segments the rules alone get right.
+
+        Returns:
+            ``rules_correct / words``, or ``1.0`` when ``words`` is 0.
+
+        """
+        if self.words == 0:
+            return 1.0
+        return self.rules_correct / self.words
+
+    @property
+    def pipeline_accuracy(self) -> float:
+        """
+        Share of scored segments the full pipeline gets right.
+
+        Returns:
+            ``pipeline_correct / words``, or ``1.0`` when ``words`` is 0.
+
+        """
+        if self.words == 0:
+            return 1.0
+        return self.pipeline_correct / self.words
 
 
 def _apply_mark(letter: SpelledLetter, mark: str) -> SpelledLetter:

@@ -10,3 +10,9 @@ hnecca  # Wright §310
 nicea  # Latin place name, Institutes of Polity
 cicero  # Latin name, found while scoring held-out texts
 gildas  # Latin name, found while scoring held-out texts
+ċyriċtīda  # user's reading, Institutes of Polity (Rabin 2020)
+eġleslīċan  # user's reading, Institutes of Polity (Rabin 2020)
+ċyricgerihtum  # user's reading, Institutes of Polity (Rabin 2020)
+ċyriċlīċum  # user's reading, Institutes of Polity (Rabin 2020)
+ċyriċþenunga  # user's reading, Institutes of Polity (Rabin 2020)
+
