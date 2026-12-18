@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import OperationalError
@@ -17,7 +17,7 @@ from wyrdcraeft.models.dictionary import (
     sense_path_sort_key,
 )
 from wyrdcraeft.models.reference import PartOfSpeech
-from wyrdcraeft.models.sqlalchemy import BTEntry, BTVariant
+from wyrdcraeft.models.sqlalchemy import BTEntry, BTVariant, Form
 from wyrdcraeft.models.sqlalchemy import BTSense as MappedBTSense
 from wyrdcraeft.services.dictionary.normalized_title_join import (
     NormalizedTitleJoinIndex,
@@ -25,7 +25,7 @@ from wyrdcraeft.services.dictionary.normalized_title_join import (
 from wyrdcraeft.services.markup import normalize_morphology_title, normalize_old_english
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
     from sqlalchemy.engine import Connection, Engine
@@ -73,6 +73,8 @@ _DICTIONARY_INDEX_TABLES: tuple[tuple[str, type], ...] = (
     ("bt_senses", MappedBTSense),
     ("bt_variants", BTVariant),
 )
+#: Lookup tables that must contain rows before ``source mark-diacritics``.
+MARK_DIACRITICS_REQUIRED_TABLES: Final = (*_DICTIONARY_INDEX_TABLES, ("forms", Form))
 
 
 class DictionaryIndexNotPopulated(RuntimeError):
@@ -108,12 +110,20 @@ class DictionaryIndexNotPopulated(RuntimeError):
         )
 
 
-def require_populated_dictionary_index(db_path: Path) -> None:
+def require_populated_dictionary_index(
+    db_path: Path,
+    *,
+    tables: Sequence[tuple[str, type]] = _DICTIONARY_INDEX_TABLES,
+) -> None:
     """
-    Fail when required ``bt_*`` lookup tables are missing or empty.
+    Fail when required lookup tables are missing or empty.
 
     Args:
         db_path: Existing canonical SQLite file to inspect.
+
+    Keyword Args:
+        tables: Table names and SQLAlchemy models that must contain rows.
+            Defaults to the ``bt_*`` dictionary index tables.
 
     Raises:
         FileNotFoundError: ``db_path`` is not an existing file.
@@ -129,7 +139,7 @@ def require_populated_dictionary_index(db_path: Path) -> None:
     empty: list[str] = []
     try:
         with engine.connect() as connection:
-            for table_name, model in _DICTIONARY_INDEX_TABLES:
+            for table_name, model in tables:
                 try:
                     count = connection.execute(
                         select(func.count()).select_from(model)
@@ -675,6 +685,7 @@ class BTQueryService:
 
 
 __all__ = [
+    "MARK_DIACRITICS_REQUIRED_TABLES",
     "BTQueryService",
     "DictionaryIndexNotPopulated",
     "entry_to_dict",

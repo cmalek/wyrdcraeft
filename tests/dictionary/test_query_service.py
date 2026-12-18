@@ -363,6 +363,29 @@ def test_require_populated_dictionary_index_accepts_indexed_fixture(
     require_populated_dictionary_index(db_path)
 
 
+def test_require_populated_index_reports_missing_forms_table(
+    tmp_path: Path,
+) -> None:
+    from wyrdcraeft.services.dictionary.query import (
+        MARK_DIACRITICS_REQUIRED_TABLES,
+        DictionaryIndexNotPopulated,
+        require_populated_dictionary_index,
+    )
+
+    db_path = _index_fixture(_CORPUS_SAMPLE, tmp_path)
+    with sqlite3.connect(db_path) as connection:
+        connection.execute("DELETE FROM forms")
+        connection.commit()
+
+    with pytest.raises(DictionaryIndexNotPopulated) as exc_info:
+        require_populated_dictionary_index(
+            db_path, tables=MARK_DIACRITICS_REQUIRED_TABLES
+        )
+
+    assert exc_info.value.empty_tables == ("forms",)
+    require_populated_dictionary_index(db_path)
+
+
 def test_require_populated_dictionary_index_reports_only_empty_tables(
     tmp_path: Path,
 ) -> None:

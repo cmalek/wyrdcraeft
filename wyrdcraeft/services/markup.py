@@ -21,6 +21,7 @@ from ..models.diacritics import (
     UnknownToken,
 )
 from ..models.macron_index import MacronIndex
+from .oe_normalize import INTERNAL_DASH_RE, normalize_old_english
 from .palatalization.lexicon import PalatalizationLexicon
 from .palatalization.palatalizer import Palatalizer
 from .standard_elements import StandardElements
@@ -65,37 +66,8 @@ AUTO_MIN_KEY_LENGTH: Final[int] = 8
 BOLD_HEADWORD_RE: Final[re.Pattern[str]] = re.compile(r"<B>(.*?)</B>")
 #: Trailing punctuation to trim from extracted headwords.
 TRAILING_HEADWORD_PUNCT_RE: Final[re.Pattern[str]] = re.compile(r"[;,.]+$")
-#: Internal dash matcher for normalization.
-INTERNAL_DASH_RE: Final[re.Pattern[str]] = re.compile(r"(?<=\S)[-\u2013\u2014](?=\S)")
 #: Expected number of fields when splitting Bosworth-Toller lines by ``@``.
 BT_SPLIT_PART_COUNT: Final[int] = 3
-
-
-def normalize_old_english(text: str | None) -> str | None:
-    """
-    A simple Old English word normalizer for stable matching.
-
-    Rules:
-        - Lowercase
-        - Replace ``ð`` with ``þ``
-        - Remove combining-mark diacritics
-        - Remove internal hyphen/dash characters
-        - Preserve OE letters like ``æ`` and ``þ``
-
-    Args:
-        text: Source text.
-
-    Returns:
-        Normalized text, or ``None`` when input is ``None``.
-
-    """
-    if text is None:
-        return None
-    lowered = text.strip().lower().replace("ð", "þ")
-    decomposed = unicodedata.normalize("NFD", lowered)
-    without_marks = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    stripped_internal_hyphen = INTERNAL_DASH_RE.sub("", without_marks)
-    return unicodedata.normalize("NFC", stripped_internal_hyphen)
 
 
 def normalize_morphology_title(text: str | None) -> str:
