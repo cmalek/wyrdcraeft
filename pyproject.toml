@@ -91,6 +91,7 @@ wyrdcraeft = [
     "etc/diacritic/*.json",
     "etc/diacritic/*.txt",
     "etc/diacritic/*/*.txt",
+    "etc/diacritic/*/*.xz",
     "etc/morphology/*.txt",
     "etc/morphology/*.json",
     "etc/dictionary/*.txt",
