@@ -7,9 +7,9 @@ This page documents the main ingestion workflow invoked as
 Purpose
 -------
 
-The command converts a source document (plain text or TEI XML) into the
-project's standard JSON format. See :doc:`/overview/format` for the format
-specification. Conversion is performed by
+The command converts a source document (plain text or TEI XML) into the [Ænglisc
+Toolkit](https://github.com/cmalek/aenglisc_toolkit) standard JSON format. See
+:doc:`/overview/format` for the format specification. Conversion is performed by
 :class:`~wyrdcraeft.services.ingest.pipeline.DocumentIngestor`, which selects:
 
 - **Heuristic path** (default): deterministic parsing and chunking for local
