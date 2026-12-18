@@ -43,12 +43,7 @@ These classes are used to mark diacritical marks in Old English text that lack t
     :undoc-members:
     :show-inheritance:
 
-.. autoclass:: wyrdcraeft.services.markup.GPalatalizer
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-.. autoclass:: wyrdcraeft.services.markup.CPalatalizer
+.. autoclass:: wyrdcraeft.services.palatalization.palatalizer.Palatalizer
     :members:
     :undoc-members:
     :show-inheritance:

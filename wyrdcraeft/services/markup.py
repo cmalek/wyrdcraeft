@@ -21,6 +21,8 @@ from ..models.diacritics import (
     UnknownToken,
 )
 from ..models.macron_index import MacronIndex
+from .palatalization.lexicon import PalatalizationLexicon
+from .palatalization.palatalizer import Palatalizer
 from .standard_elements import StandardElements
 
 if TYPE_CHECKING:
@@ -37,17 +39,6 @@ DEFAULT_DIACRITIC_DIR: Final[Path] = PROJECT_ROOT / "wyrdcraeft" / "etc" / "diac
 DEFAULT_MACRON_INDEX_PATH: Final[Path] = (
     DEFAULT_DIACRITIC_DIR / "oe_bt_macron_index.json"
 )
-#: Default force-palatalize list for ``c``.
-DEFAULT_C_FORCE_PALATALIZE_PATH: Final[Path] = (
-    DEFAULT_DIACRITIC_DIR / "c_palatalization_force_palatalize.txt"
-)
-#: Default force-non-palatalize list for ``c``.
-DEFAULT_C_FORCE_NON_PALATALIZE_PATH: Final[Path] = (
-    DEFAULT_DIACRITIC_DIR / "c_palatalization_force_non_palatalize.txt"
-)
-#: Default list of words whose initial ``g`` stays velar before a front vowel.
-DEFAULT_G_FRONTAL_PATH: Final[Path] = DEFAULT_DIACRITIC_DIR / "g" / "frontal.txt"
-
 #: Regex used to split lexical tokens while preserving separators.
 LEXICAL_TOKEN_RE: Final[re.Pattern[str]] = re.compile(
     r"(?:[^\W\d_][\u0300-\u036f]*)+"
@@ -60,10 +51,6 @@ CLUSTER_RE: Final[re.Pattern[str]] = re.compile(
 )
 #: Hyphen and dash characters treated as word-internal joiners.
 DASH_CHARS: Final[str] = "-\u2013\u2014"
-#: Regex splitting a token on joiners while keeping them.
-DASH_SPLIT_RE: Final[re.Pattern[str]] = re.compile(r"([-\u2013\u2014])")
-#: Combining dot above, used for ``ġ``/``ċ``.
-DOT_ABOVE: Final[str] = "\u0307"
 #: Adjacent vowel pairs (first, second) that count as one diphthong.
 DIPHTHONGS: Final[frozenset[tuple[str, str]]] = frozenset(
     {("e", "a"), ("e", "o"), ("i", "e"), ("i", "o")}
@@ -174,79 +161,6 @@ def _is_oe_wordlike(form: str) -> bool:
 
     """
     return bool(LEXICAL_TOKEN_RE.fullmatch(form))
-
-
-def _fold(text: str) -> str:
-    """
-    Fold text for exception-list comparison: NFC, lowercase, ``ð`` as ``þ``.
-
-    Args:
-        text: Text to fold.
-
-    Returns:
-        Folded text; macrons are kept.
-
-    """
-    return unicodedata.normalize("NFC", text).lower().replace("ð", "þ")
-
-
-def _load_folded_word_list(path: Path) -> frozenset[str]:
-    """
-    Load a one-word-per-line exception list, folded for comparison.
-
-    Blank lines and ``#`` comment lines are skipped, a leading byte-order mark
-    is ignored, and a trailing hyphen is dropped (``gǣst-`` means ``gǣst``)
-    because palatalizers compare one dash-free segment at a time. A missing file
-    logs a warning and gives an empty set.
-
-    Args:
-        path: Word list file.
-
-    Returns:
-        The folded words (see :func:`_fold`).
-
-    """
-    if not path.exists():
-        LOGGER.warning("Exception list missing: %s", path)
-        return frozenset()
-    words: set[str] = set()
-    for raw_line in path.read_text(encoding="utf-8-sig").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        word = _fold(line.rstrip("-").strip())
-        if word:
-            words.add(word)
-    return frozenset(words)
-
-
-def _graft_dots(clusters: list[str], lows: list[str], after: str) -> str:
-    """
-    Add a dot above to source clusters whose lowered letter became ``ġ``/``ċ``.
-
-    Only ``g``→``ġ`` and ``c``→``ċ`` changes are applied, and only by appending
-    a combining dot to the original cluster, so case and every other character
-    of the source token are preserved.
-
-    Args:
-        clusters: Source token split into letter+mark clusters.
-        lows: NFC-lowercased form of each cluster (parallel to ``clusters``).
-        after: Palatalized lowercase token (``"".join(lows)`` with dots added).
-
-    Returns:
-        Source token with dots added.
-
-    """
-    out: list[str] = []
-    offset = 0
-    for cluster, low in zip(clusters, lows, strict=True):
-        segment = after[offset : offset + len(low)]
-        offset += len(low)
-        if (low, segment) in (("g", "ġ"), ("c", "ċ")):
-            out.append(unicodedata.normalize("NFC", cluster + DOT_ABOVE))
-        else:
-            out.append(cluster)
-    return "".join(out)
 
 
 @dataclass(frozen=True)
@@ -1047,387 +961,13 @@ class MacronApplicator:
         return transformed, row, False, None
 
 
-class GPalatalizer:
-    """
-    Palatalize ``g`` in a single lexical token.
-
-    Args:
-        frontal_path: File of words whose initial ``g`` stays velar before a
-            front vowel, one per line (``#`` comments allowed).
-
-    """
-
-    #: Ending palatalized-g exceptions.
-    ENDING_G_EXCEPTIONS: Final[list[str]] = ["plǣg", "sweg", "tǣghrēg"]
-
-    #: Front vowels and diphthongs.
-    FRONT_VOWELS: Final[list[str]] = [
-        "ī",
-        "i",
-        "ē",
-        "e",
-        "ǣ",
-        "æ",
-        "ȳ",
-        "y",
-        "ēa",
-        "ea",
-        "īo",
-        "io",
-        "ēo",
-        "eo",
-        "īe",
-        "ie",
-    ]
-
-    #: Minimum token length for internal ``g`` checks.
-    MIN_INTERNAL_G_LENGTH: Final[int] = 3
-
-    #: Back vowels; a ``g`` before one stays velar.
-    BACK_VOWELS: Final[frozenset[str]] = frozenset({"a", "ā", "o", "ō", "u", "ū"})
-
-    def __init__(self, frontal_path: Path = DEFAULT_G_FRONTAL_PATH) -> None:
-        """
-        Load the frontal exception list.
-
-        Args:
-            frontal_path: File of words whose initial ``g`` stays velar before
-                a front vowel, one per line (``#`` comments allowed).
-
-        """
-        #: Folded words whose initial ``g`` stays velar before a front vowel.
-        self.frontal_exceptions: frozenset[str] = _load_folded_word_list(frontal_path)
-        #: Folded words whose final ``g`` stays velar after a front vowel.
-        self.ending_exceptions: frozenset[str] = frozenset(
-            _fold(word) for word in self.ENDING_G_EXCEPTIONS
-        )
-
-    def palatalize(self, word: str) -> str:
-        """
-        Add a dot above to palatal ``g`` in a lexical token.
-
-        Only the dot is added; the rest of the token is left as written.
-
-        Args:
-            word: Token to palatalize.
-
-        Returns:
-            Token with ``ġ`` dots added.
-
-        """
-        clusters = CLUSTER_RE.findall(word)
-        lows = [unicodedata.normalize("NFC", c).lower() for c in clusters]
-        parts = DASH_SPLIT_RE.split("".join(lows))
-        after = "".join(
-            part if part in DASH_CHARS else self._palatalize_segment(part)
-            for part in parts
-        )
-        transformed = _graft_dots(clusters, lows, after)
-        if transformed != word:
-            LOGGER.debug("G palatalized '%s' -> '%s'", word, transformed)
-        return transformed
-
-    def _palatalize_segment(self, lower: str) -> str:
-        """
-        Palatalize ``g`` in one lowercase, dash-free segment.
-
-        Args:
-            lower: NFC-lowercased segment.
-
-        Returns:
-            Segment with ``ġ`` substituted where appropriate.
-
-        """
-        folded = _fold(lower)
-        chars = list(lower)
-        for i, char in enumerate(chars):
-            if char == "g" and self._is_palatal(chars, i, folded):
-                chars[i] = "ġ"
-        return "".join(chars)
-
-    def _is_palatal(self, chars: list[str], i: int, folded: str) -> bool:
-        """
-        Decide whether the ``g`` at ``chars[i]`` is palatal.
-
-        Args:
-            chars: Segment characters.
-            i: Index of the ``g``.
-            folded: Folded whole segment, for exception lookup.
-
-        Returns:
-            ``True`` when the ``g`` should get a dot.
-
-        """
-        last = len(chars) - 1
-        following = chars[i + 1] if i < last else ""
-        if i == 0:
-            return (
-                following in self.FRONT_VOWELS and folded not in self.frontal_exceptions
-            )
-        if chars[i - 1] not in self.FRONT_VOWELS or following in self.BACK_VOWELS:
-            return False
-        return not (i == last and folded in self.ending_exceptions)
-
-
-def _possible_pre_iumlaut_sources(vowel: str) -> frozenset[str]:
-    """
-    Return possible pre-i-mutation (reconstructed) sources for an OE vowel.
-
-    Used to avoid palatalizing c when the triggering vowel unambiguously
-    derives from a back vowel (palatalization preceded i-mutation).
-
-    Args:
-        vowel: Single character, typically a front vowel in attested OE.
-
-    Returns:
-        Frozenset of possible pre-mutation vowel(s); empty if unknown.
-
-    """
-    # y, ȳ → only u, ū (unambiguous: do not palatalize c)
-    if vowel in ("y", "ȳ"):
-        return frozenset({"u", "ū"})
-    # e, ē → o, ō or æ, ǣ (ambiguous; blocklist handles)
-    if vowel in ("e", "ē"):
-        return frozenset({"o", "ō", "æ", "ǣ"})
-    # æ, ǣ → a, ā
-    if vowel in ("æ", "ǣ"):
-        return frozenset({"a", "ā"})
-    # i, ī → e, ē (front; palatalize)
-    if vowel in ("i", "ī"):
-        return frozenset({"e", "ē"})
-    return frozenset()
-
-
-class CPalatalizer:
-    """
-    Palatalize ``c`` to ``ċ`` based on OE context rules.
-
-    Rules (palatalization applied before i-mutation):
-
-    - Rule A: Word-initial ``c`` before any front vowel/diphthong → ċ.
-    - Rule B: Medial ``c`` before e/æ/y (non-i) does *not* palatalize.
-    - Rule C: ``c`` before /i, i:/ (spelling ``i``, ``ī``) in any position → ċ.
-    - Rule D: ``c`` after /i/, /i:/ (possibly +n), unless a back vowel follows
-      → ċ (e.g. iċ, dīċ; wicu stays velar because u follows).
-
-    - Caveat: When the triggering vowel has only back pre-i-mutation sources
-      (e.g. y/ȳ → u/ū), do not palatalize; blocklist covers remaining cases.
-
-    Args:
-        force_palatalize_path: Path to force-palatalize exceptions.
-        force_non_palatalize_path: Path to force-non-palatalize exceptions.
-
-    """
-
-    #: Vowels considered front for ``c`` palatalization.
-    FRONT_VOWELS: Final[set[str]] = {"i", "ī", "e", "ē", "æ", "ǣ", "y", "ȳ"}
-    #: Diphthongs considered front for initial context checks.
-    FRONT_DIPHTHONGS: Final[tuple[str, ...]] = ("ea", "ēa", "eo", "ēo", "ie", "īe")
-    #: High-front vowels used for final ``-ċ`` and "c after i/ī" checks.
-    HIGH_FRONT_VOWELS: Final[set[str]] = {"i", "ī", "y", "ȳ"}
-    #: Back vowels; "c after i/ī" does not palatalize when one of these follows.
-    BACK_VOWELS: Final[set[str]] = {"a", "ā", "o", "ō", "u", "ū"}
-    #: Minimum index to have two chars before (for "in" / "īn" before c).
-    _MIN_INDEX_FOR_PRECEDING_N: Final[int] = 2
-
-    def __init__(
-        self,
-        force_palatalize_path: Path = DEFAULT_C_FORCE_PALATALIZE_PATH,
-        force_non_palatalize_path: Path = DEFAULT_C_FORCE_NON_PALATALIZE_PATH,
-    ):
-        """
-        Initialize C palatalizer with exception list files.
-
-        Args:
-            force_palatalize_path: Path to force-palatalize exceptions.
-            force_non_palatalize_path: Path to force-non-palatalize exceptions.
-
-        """
-        #: Force-palatalize lexical exceptions.
-        self.force_palatalize = self._load_word_list(force_palatalize_path)
-        #: Force-non-palatalize lexical exceptions.
-        self.force_non_palatalize = self._load_word_list(force_non_palatalize_path)
-
-    def _load_word_list(self, path: Path) -> set[str]:
-        """
-        Load one-word-per-line set from a text file.
-
-        Args:
-            path: Source file.
-
-        Returns:
-            Set of normalized words.
-
-        """
-        if not path.exists():
-            LOGGER.warning("C palatalization exception list missing: %s", path)
-            return set()
-        words: set[str] = set()
-        for raw_line in path.read_text(encoding="utf-8").splitlines():
-            line = raw_line.strip()
-            if not line or line.startswith("#"):
-                continue
-            normalized = normalize_old_english(line)
-            if normalized:
-                words.add(normalized)
-        return words
-
-    def _is_front_context(self, text: str, index: int) -> bool:
-        """
-        Test if ``text[index:]`` starts with a front-vowel context.
-
-        Args:
-            text: Lowercased token.
-            index: Start index.
-
-        Returns:
-            ``True`` when a front-vowel or front diphthong begins at index.
-
-        """
-        if index >= len(text):
-            return False
-        if text[index] in self.FRONT_VOWELS:
-            return True
-        return any(text.startswith(diph, index) for diph in self.FRONT_DIPHTHONGS)
-
-    @staticmethod
-    def _preceding_is_i_or_i_with_optional_n(chars: list[str], i: int) -> bool:
-        """
-        Return whether the character before position i is i/ī or i/ī + n.
-
-        Used for Rule D: c after i/ī (possibly with intervening n) may palatalize.
-
-        Args:
-            chars: List of characters.
-            i: Index of the ``c`` under consideration.
-
-        Returns:
-            True if the segment immediately before i is i, ī, in, or īn.
-
-        """
-        if i <= 0:
-            return False
-        return chars[i - 1] in {"i", "ī"} or (
-            chars[i - 1] == "n"
-            and i >= CPalatalizer._MIN_INDEX_FOR_PRECEDING_N
-            and chars[i - 2] in {"i", "ī"}
-        )
-
-    def _vowel_has_only_back_pre_sources(self, vowel: str) -> bool:
-        """
-        Return True if the vowel unambiguously derives only from back vowels.
-
-        Used to avoid palatalizing c when the trigger vowel is from i-mutation
-        (e.g. y/ȳ from u/ū).
-
-        Args:
-            vowel: Single character (front vowel in attested OE).
-
-        Returns:
-            True when possible pre-sources are non-empty and all in BACK_VOWELS.
-
-        """
-        sources = _possible_pre_iumlaut_sources(vowel)
-        return bool(sources) and sources <= self.BACK_VOWELS
-
-    def palatalize(self, word: str) -> str:
-        """
-        Add a dot above to palatal ``c`` in a token per rules A-D and the caveat.
-
-        Rule A: word-initial c before front vowel (unless only-back trigger).
-        Rule B: medial c before e/æ/y does not palatalize (no branch).
-        Rule C: c before i/ī in any position → ċ.
-        Rule D: c after i/ī (possibly +n) unless back vowel follows → ċ.
-        Exception: the ``c`` of ``sc`` is never dotted.
-
-        Only the dot is added; the rest of the token is left as written.
-
-        Args:
-            word: Token to palatalize.
-
-        Returns:
-            Token with ``ċ`` dots added.
-
-        """
-        clusters = CLUSTER_RE.findall(word)
-        lows = [unicodedata.normalize("NFC", c).lower() for c in clusters]
-        parts = DASH_SPLIT_RE.split("".join(lows))
-        after = "".join(
-            part if part in DASH_CHARS else self._palatalize_segment(part)
-            for part in parts
-        )
-        transformed = _graft_dots(clusters, lows, after)
-        if transformed != word:
-            LOGGER.debug("C palatalized '%s' -> '%s'", word, transformed)
-        return transformed
-
-    def _palatalize_segment(self, lower: str) -> str:
-        """
-        Palatalize ``c`` in one lowercase, dash-free segment.
-
-        Args:
-            lower: NFC-lowercased segment.
-
-        Returns:
-            Segment with ``ċ`` substituted where appropriate.
-
-        """
-        normalized = normalize_old_english(lower)
-        if normalized in self.force_non_palatalize:
-            LOGGER.debug("C palatalization blocked by exception for '%s'", lower)
-            return lower
-
-        chars = list(lower)
-        for i, char in enumerate(chars):
-            if char == "c" and self._is_palatal(chars, i):
-                chars[i] = "ċ"
-
-        transformed = "".join(chars)
-        if (
-            normalized in self.force_palatalize
-            and transformed.endswith("c")
-            and not transformed.endswith("sc")
-        ):
-            transformed = transformed[:-1] + "ċ"
-            LOGGER.debug("C palatalization forced final-ċ for '%s'", lower)
-        return transformed
-
-    def _is_palatal(self, chars: list[str], i: int) -> bool:
-        """
-        Decide whether the ``c`` at ``chars[i]`` is palatal by rules A, C, D.
-
-        Args:
-            chars: Lowercase segment characters.
-            i: Index of the ``c``.
-
-        Returns:
-            ``True`` when the ``c`` should get a dot.
-
-        """
-        if i > 0 and chars[i - 1] == "s":
-            return False
-        following = chars[i + 1] if i + 1 < len(chars) else ""
-        if following in {"i", "ī"}:
-            return True
-        if (
-            i == 0
-            and self._is_front_context("".join(chars), 1)
-            and not self._vowel_has_only_back_pre_sources(following)
-        ):
-            return True
-        if self._preceding_is_i_or_i_with_optional_n(chars, i):
-            return following not in self.BACK_VOWELS
-        return False
-
-
 class DiacriticRestorer:
     """
     Composite Old English diacritic restoration pipeline.
 
     Args:
         macron_applicator: Optional preconfigured macron applicator.
-        g_palatalizer: Optional preconfigured g-palatalizer.
-        c_palatalizer: Optional preconfigured c-palatalizer.
+        palatalizer: Optional preconfigured palatalizer.
         macron_index_path: Macron index path used when applicator is omitted.
 
     """
@@ -1435,8 +975,7 @@ class DiacriticRestorer:
     def __init__(
         self,
         macron_applicator: MacronApplicator | None = None,
-        g_palatalizer: GPalatalizer | None = None,
-        c_palatalizer: CPalatalizer | None = None,
+        palatalizer: Palatalizer | None = None,
         macron_index_path: Path = DEFAULT_MACRON_INDEX_PATH,
     ):
         """
@@ -1444,8 +983,7 @@ class DiacriticRestorer:
 
         Args:
             macron_applicator: Optional preconfigured macron applicator.
-            g_palatalizer: Optional preconfigured g-palatalizer.
-            c_palatalizer: Optional preconfigured c-palatalizer.
+            palatalizer: Optional preconfigured palatalizer.
             macron_index_path: Macron index path used when applicator is omitted.
 
         """
@@ -1453,10 +991,15 @@ class DiacriticRestorer:
         self.macron_applicator = macron_applicator or MacronApplicator(
             macron_index_path
         )
-        #: G palatalization component.
-        self.g_palatalizer = g_palatalizer or GPalatalizer()
-        #: C palatalization component.
-        self.c_palatalizer = c_palatalizer or CPalatalizer()
+        if palatalizer is None:
+            index = self.macron_applicator.index
+            palatalizer = Palatalizer(
+                PalatalizationLexicon.load(
+                    index_keys=list(index.unique) + list(index.ambiguous)
+                )
+            )
+        #: Palatalization component.
+        self.palatalizer = palatalizer
 
     def restore_text(self, text: str) -> DiacriticRestorationResult:
         """
@@ -1523,9 +1066,12 @@ class DiacriticRestorer:
                     UnalignedToken(word=token, index_form=index_form, **position)
                 )
 
-            written = self.c_palatalizer.palatalize(
-                self.g_palatalizer.palatalize(macroned)
+            settled = (
+                not is_unknown
+                and index_form is None
+                and (ambiguity is None or ambiguity.applied_form is not None)
             )
+            written = self.palatalizer.palatalize(macroned, settled=settled)
             if ambiguity is not None and ambiguity.applied_form is not None:
                 # Report the text actually written, after the palatalizers.
                 ambiguity.applied_form = written

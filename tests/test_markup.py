@@ -3,18 +3,15 @@ from __future__ import annotations
 import json
 import unicodedata
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 import pytest
 
 from wyrdcraeft.services.markup import (
-    DEFAULT_G_FRONTAL_PATH,
     DEFAULT_MACRON_INDEX_PATH,
-    CPalatalizer,
     DiacriticRestorer,
     DiacriticTransfer,
-    GPalatalizer,
     MacronApplicator,
-    _load_folded_word_list,
     normalize_morphology_title,
     normalize_old_english,
 )
@@ -64,83 +61,6 @@ def test_normalize_morphology_title_preserves_macrons_and_dots():
     assert normalize_morphology_title("beōn") == "bēon"
     assert normalize_morphology_title("bēon") == "bēon"
     assert normalize_morphology_title("æt-beōn") == "ætbēon"
-
-
-def test_g_palatalizer_handles_compounds_and_exceptions():
-    palatalizer = GPalatalizer()
-    assert palatalizer.palatalize("giefu-giefu") == "ġiefu-ġiefu"
-    assert palatalizer.palatalize("gēar") == "gēar"
-    assert palatalizer.palatalize("weg") == "weġ"
-
-
-def test_c_palatalizer_core_rules_and_force_exception(tmp_path: Path):
-    force_palatalize = tmp_path / "force_palatalize.txt"
-    force_non_palatalize = tmp_path / "force_non_palatalize.txt"
-    force_palatalize.write_text("hwelc\n", encoding="utf-8")
-    force_non_palatalize.write_text("cuman\n", encoding="utf-8")
-
-    palatalizer = CPalatalizer(
-        force_palatalize_path=force_palatalize,
-        force_non_palatalize_path=force_non_palatalize,
-    )
-    assert palatalizer.palatalize("cild") == "ċild"
-    assert palatalizer.palatalize("mislic") == "misliċ"
-    assert palatalizer.palatalize("rice") == "riċe"
-    assert palatalizer.palatalize("hwelc") == "hwelċ"
-    assert palatalizer.palatalize("cuman") == "cuman"
-
-
-def test_c_palatalizer_medial_c_before_e_ae_y_not_palatalized():
-    """Medial c before e/æ/y (non-i) does not palatalize (Rule B)."""
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("specan") == "specan"
-    assert palatalizer.palatalize("weorc") == "weorc"
-
-
-def test_c_palatalizer_wicu_stays_velar():
-    """C after i/ī does not palatalize when a back vowel follows (Rule D)."""
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("wicu") == "wicu"
-
-
-def test_c_palatalizer_c_before_i_palatalizes():
-    """C before i/ī in any position palatalizes (Rule C)."""
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("cild") == "ċild"
-    assert palatalizer.palatalize("micel") == "miċel"
-    assert palatalizer.palatalize("cidan") == "ċidan"
-
-
-def test_c_palatalizer_blocklist_i_mutation_exceptions():
-    """Blocklist keeps c velar for i-mutation exceptions (cyning, cemban, cynn)."""
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("cyning") == "cyning"
-    assert palatalizer.palatalize("cemban") == "cemban"
-    assert palatalizer.palatalize("cynn") == "cynn"
-
-
-def test_g_palatalizer_ges_exception():
-    """gēs ('geese') is a g-exception (ē from i-mutation of ō); g stays velar."""
-    palatalizer = GPalatalizer()
-    assert palatalizer.palatalize("gēs") == "gēs"
-
-
-def test_c_palatalizer_force_palatalize_canonical_forms():
-    """Force-palatalize list gives final ċ for hwelc/hwilc, swelc, ǣlc, þylc."""
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("hwelc") == "hwelċ"
-    assert palatalizer.palatalize("hwilc") == "hwilċ"
-    assert palatalizer.palatalize("swelc") == "swelċ"
-    assert palatalizer.palatalize("swilc") == "swilċ"
-    assert palatalizer.palatalize("swylc") == "swylċ"
-    assert palatalizer.palatalize("ǣlc") == "ǣlċ"
-    assert palatalizer.palatalize("þylc") == "þylċ"
-
-
-def test_c_palatalizer_pre_iumlaut_cyning_unchanged():
-    """Cyning (c + y from u) remains non-palatalized; blocklist and only-back."""
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("cyning") == "cyning"
 
 
 def test_macron_applicator_single_and_ambiguous(tmp_path: Path):
@@ -338,38 +258,6 @@ def test_restorer_handles_decomposed_input_without_shredding(tmp_path: Path):
     assert result.unaligned == []
 
 
-def test_c_palatalizer_never_dots_sc():
-    palatalizer = CPalatalizer()
-    assert palatalizer.palatalize("scip") == "scip"
-    assert palatalizer.palatalize("scīr") == "scīr"
-    assert palatalizer.palatalize("Scip") == "Scip"
-    assert palatalizer.palatalize("fisc") == "fisc"
-    # c after a hyphen is not preceded by s
-    assert palatalizer.palatalize("is-cild") == "is-ċild"
-    # existing dot is kept
-    assert palatalizer.palatalize("sċip") == "sċip"
-
-
-def test_palatalizers_only_add_dots_and_keep_case():
-    assert GPalatalizer().palatalize("ǢGhwā") == "ǢĠhwā"
-    assert GPalatalizer().palatalize("GECYNDE") == "ĠECYNDE"
-    assert GPalatalizer().palatalize("Giefan") == "Ġiefan"
-    assert CPalatalizer().palatalize("CILD") == "ĊILD"
-    assert CPalatalizer().palatalize("Cild") == "Ċild"
-    assert CPalatalizer().palatalize("cild—cild") == "ċild—ċild"
-
-
-def test_g_palatalizer_velar_before_back_vowel_and_folded_exceptions():
-    palatalizer = GPalatalizer()
-    assert palatalizer.palatalize("stīgan") == "stīgan"
-    assert palatalizer.palatalize("wiga") == "wiga"
-    assert palatalizer.palatalize("hige") == "hiġe"
-    assert palatalizer.palatalize("þegn") == "þeġn"
-    # exception list compares with ð≡þ folded
-    assert palatalizer.palatalize("gēoguð") == "gēoguð"
-    assert palatalizer.palatalize("gēoguþ") == "gēoguþ"
-
-
 def test_mark_pattern_shape_for_a_diphthong():
     macron = "\u0304"
     assert DiacriticTransfer.mark_pattern("lēast") == (
@@ -469,126 +357,6 @@ def test_restorer_does_not_double_mark_a_bt_style_diphthong(tmp_path: Path):
 
     assert result.marked_text == "lēast leāst lēast LĒAST\n"
     assert result.unaligned == []
-
-
-def test_load_folded_word_list_skips_comments_blanks_and_folds(tmp_path: Path):
-    words = tmp_path / "frontal.txt"
-    words.write_text(
-        "# a comment\n\n  Gildas  \ngǣst-\ngǣlsa -\ngēoguð\n-\n#-\n",
-        encoding="utf-8",
-    )
-
-    assert _load_folded_word_list(words) == frozenset(
-        {"gildas", "gǣst", "gǣlsa", "gēoguþ"}
-    )
-
-
-def test_load_folded_word_list_ignores_a_byte_order_mark(tmp_path: Path):
-    words = tmp_path / "bom.txt"
-    words.write_bytes(b"\xef\xbb\xbfGildas\ngigant\n")
-
-    assert _load_folded_word_list(words) == frozenset({"gildas", "gigant"})
-
-
-def test_load_folded_word_list_missing_file_is_empty_and_warns(tmp_path: Path):
-    from unittest.mock import patch
-
-    missing = tmp_path / "nope.txt"
-    # patch the module logger: caplog depends on logging config other tests change
-    with patch("wyrdcraeft.services.markup.LOGGER") as logger:
-        result = _load_folded_word_list(missing)
-
-    assert result == frozenset()
-    logger.warning.assert_called_once()
-    assert missing in logger.warning.call_args.args
-
-
-def test_load_folded_word_list_empty_file_is_empty(tmp_path: Path):
-    words = tmp_path / "empty.txt"
-    words.write_text("", encoding="utf-8")
-
-    assert _load_folded_word_list(words) == frozenset()
-
-
-def test_default_g_frontal_path_points_to_the_packaged_file():
-    assert DEFAULT_G_FRONTAL_PATH.name == "frontal.txt"
-    assert DEFAULT_G_FRONTAL_PATH.parent.name == "g"
-    assert DEFAULT_G_FRONTAL_PATH.exists()
-
-
-#: Every word in ``GPalatalizer.FRONTAL_G_EXCEPTIONS`` before it moved to a file.
-OLD_FRONTAL_G_EXCEPTIONS = [
-    "gǣl", "gǣf", "gǣfon", "gǣlscipe", "gǣng", "gǣnge", "gǣr", "gǣrlicgǣst",
-    "gǣstas", "gǣsthus", "gǣstlic", "gǣstlīce", "gǣt", "gǣten", "gaf", "gafol",
-    "gafolrǣden", "gafolgyld", "galan", "gangan", "gār", "gāt", "gēar", "gēara",
-    "gēoguð", "geōguþ", "gēn", "gēna", "gēola", "gēol", "gēomor", "gēong",
-    "gēongra", "gēs", "gēsne", "gēsnian", "gēsting", "gēstlīc", "gēsthus",
-    "gēat", "gēatlic", "gēard", "gēatas", "gēatland",
-]  # fmt: skip
-
-
-def test_default_frontal_file_keeps_every_old_hardcoded_exception():
-    from wyrdcraeft.services.markup import _fold
-
-    in_file = _load_folded_word_list(DEFAULT_G_FRONTAL_PATH)
-
-    missing = [w for w in OLD_FRONTAL_G_EXCEPTIONS if _fold(w) not in in_file]
-    assert missing == []
-    assert len(OLD_FRONTAL_G_EXCEPTIONS) == 44
-
-
-def test_default_frontal_file_keeps_the_users_own_entries():
-    in_file = _load_folded_word_list(DEFAULT_G_FRONTAL_PATH)
-
-    assert {"gigant", "genesis", "gylden", "girwan", "gildas", "gǣst"} <= in_file
-
-
-def test_g_palatalizer_reads_its_exceptions_from_the_given_file(tmp_path: Path):
-    words = tmp_path / "frontal.txt"
-    words.write_text("# comment\nGildas\ngǣst-\n", encoding="utf-8")
-    palatalizer = GPalatalizer(frontal_path=words)
-
-    assert palatalizer.palatalize("Gildas") == "Gildas"
-    assert palatalizer.palatalize("gǣst") == "gǣst"
-    # an entry exempts only that exact word, not longer words
-    assert palatalizer.palatalize("gǣstas") == "ġǣstas"
-    # a hyphenated token is exempted through its dash-free segment
-    assert palatalizer.palatalize("gǣst-hūs") == "gǣst-hūs"
-    # words not in this file lose the protection the old list gave
-    assert palatalizer.palatalize("gēar") == "ġēar"
-
-
-def test_g_palatalizer_with_an_empty_file_has_no_frontal_exceptions(tmp_path: Path):
-    words = tmp_path / "empty.txt"
-    words.write_text("", encoding="utf-8")
-
-    assert GPalatalizer(frontal_path=words).palatalize("gēar") == "ġēar"
-
-
-def test_g_palatalizer_default_file_applies_the_users_own_entries():
-    palatalizer = GPalatalizer()
-
-    assert palatalizer.palatalize("gigant") == "gigant"
-    assert palatalizer.palatalize("Gildas") == "Gildas"
-    assert palatalizer.palatalize("gylden") == "gylden"
-
-
-def test_g_palatalizer_default_file_keeps_the_old_protection():
-    palatalizer = GPalatalizer()
-
-    for word in ("gēar", "gēat", "gǣt", "gēn", "gǣl", "gēs"):
-        assert palatalizer.palatalize(word) == word
-
-
-def test_g_palatalizer_ending_exceptions_still_apply():
-    palatalizer = GPalatalizer()
-
-    assert palatalizer.palatalize("plǣg") == "plǣg"
-    assert palatalizer.palatalize("sweg") == "sweg"
-
-
-def test_g_palatalizer_no_longer_has_a_hardcoded_frontal_list():
-    assert not hasattr(GPalatalizer, "FRONTAL_G_EXCEPTIONS")
 
 
 @pytest.mark.parametrize(
@@ -753,7 +521,9 @@ def test_same_marks_standardizes_elements_first():
     assert DiacriticTransfer.same_marks(["hīred-mann", "hīrēd-mann"], elements)
     assert DiacriticTransfer.same_marks(["for-beran", "fōr-beran"], elements)
     # No BT hyphen in one option, so the pair stays ambiguous.
-    assert not DiacriticTransfer.same_marks(["ge-an", "gēan"], StandardElements(["ge-"]))
+    assert not DiacriticTransfer.same_marks(
+        ["ge-an", "gēan"], StandardElements(["ge-"])
+    )
 
 
 @pytest.mark.parametrize(
@@ -1019,3 +789,20 @@ def test_mark_relation_standardizes_elements_first():
 
     assert DiacriticTransfer.mark_relation("fōr-beran", "for-beran", elements) == "same"
     assert DiacriticTransfer.mark_relation("fōr-beran", "for-beran") == "fewer"
+
+
+def test_restorer_passes_settled_flag_to_palatalizer(tmp_path: Path):
+    index_path = tmp_path / "index.json"
+    index_path.write_text(
+        json.dumps({"unique": {"sige": "sige"}, "ambiguous": {}}), encoding="utf-8"
+    )
+    palatalizer = MagicMock()
+    palatalizer.palatalize.side_effect = lambda token, *, settled: token  # noqa: ARG005
+    restorer = DiacriticRestorer(
+        macron_applicator=MacronApplicator(index_path), palatalizer=palatalizer
+    )
+    restorer.restore_text("sige blæh")
+    calls = [
+        (c.args[0], c.kwargs["settled"]) for c in palatalizer.palatalize.call_args_list
+    ]
+    assert calls == [("sige", True), ("blæh", False)]

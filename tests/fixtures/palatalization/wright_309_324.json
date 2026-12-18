@@ -1,0 +1,1550 @@
+[
+  {
+    "section": "310 c guttural",
+    "word": "cēlan",
+    "expected": "cēlan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cemban",
+    "expected": "cemban",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "corn",
+    "expected": "corn",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cūþ",
+    "expected": "cūþ",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cynn",
+    "expected": "cynn",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cnēo",
+    "expected": "cnēo",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "camb",
+    "expected": "camb",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "comb",
+    "expected": "comb",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cēne",
+    "expected": "cēne",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cennan",
+    "expected": "cennan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cēpan",
+    "expected": "cēpan",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cōl",
+    "expected": "cōl",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "coss",
+    "expected": "coss",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cū",
+    "expected": "cū",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cuman",
+    "expected": "cuman",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cyning",
+    "expected": "cyning",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cyssan",
+    "expected": "cyssan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cȳþan",
+    "expected": "cȳþan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "clǣne",
+    "expected": "clǣne",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "climban",
+    "expected": "climban",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cnotta",
+    "expected": "cnotta",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cræft",
+    "expected": "cræft",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cwēn",
+    "expected": "cwēn",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "candel",
+    "expected": "candel",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "copor",
+    "expected": "copor",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cycene",
+    "expected": "cyċene",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "camp",
+    "expected": "camp",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cempa",
+    "expected": "cempa",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cōc",
+    "expected": "cōc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "cuppe",
+    "expected": "cuppe",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "æcer",
+    "expected": "æcer",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "nacod",
+    "expected": "nacod",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "wracu",
+    "expected": "wracu",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "bacan",
+    "expected": "bacan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "bucca",
+    "expected": "bucca",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "draca",
+    "expected": "draca",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "ficol",
+    "expected": "ficol",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "hnecca",
+    "expected": "hnecca",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "sprecan",
+    "expected": "sprecan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "sticca",
+    "expected": "sticca",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "macian",
+    "expected": "macian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "liccian",
+    "expected": "liccian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "lōcian",
+    "expected": "lōcian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "prician",
+    "expected": "prician",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "drincan",
+    "expected": "drincan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "þancian",
+    "expected": "þancian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "bucc",
+    "expected": "bucc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "blæc",
+    "expected": "blæc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "geoc",
+    "expected": "ġeoc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "āc",
+    "expected": "āc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "bæc",
+    "expected": "bæc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "bōc",
+    "expected": "bōc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "brocc",
+    "expected": "brocc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "flocc",
+    "expected": "flocc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "folc",
+    "expected": "folc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "mioluc",
+    "expected": "mioluc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "sēoc",
+    "expected": "sēoc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "weorc",
+    "expected": "weorc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "þanc",
+    "expected": "þanc",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "sacu",
+    "expected": "sacu",
+    "source": "wright"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "curon",
+    "expected": "curon",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "coren",
+    "expected": "coren",
+    "source": "wiktionary"
+  },
+  {
+    "section": "310 c guttural",
+    "word": "brecan",
+    "expected": "brecan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "bryce",
+    "expected": "bryċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "sēcan",
+    "expected": "sēċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "þeccan",
+    "expected": "þeċċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "bricþ",
+    "expected": "bricþ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cēapian",
+    "expected": "ċēapian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cēosan",
+    "expected": "ċēosan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cinn",
+    "expected": "ċinn",
+    "source": "wright"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "ceaf",
+    "expected": "ċeaf",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "ceafor",
+    "expected": "ċeafor",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cealc",
+    "expected": "ċealc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "ceald",
+    "expected": "ċeald",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cealf",
+    "expected": "ċealf",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "ceorfan",
+    "expected": "ċeorfan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "ceorl",
+    "expected": "ċeorl",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cēowan",
+    "expected": "ċēowan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cīdan",
+    "expected": "ċīdan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cīese",
+    "expected": "ċīese",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cierran",
+    "expected": "ċierran",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cild",
+    "expected": "ċild",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "cirice",
+    "expected": "ċiriċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "bēc",
+    "expected": "bēċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "lǣce",
+    "expected": "lǣċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "smīec",
+    "expected": "smīeċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "weccan",
+    "expected": "weċċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "benc",
+    "expected": "benċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "þencan",
+    "expected": "þenċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "birce",
+    "expected": "birċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "crycc",
+    "expected": "cryċċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "flicce",
+    "expected": "fliċċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "mēce",
+    "expected": "mēċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "mycel",
+    "expected": "myċel",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "streccan",
+    "expected": "streċċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "stycce",
+    "expected": "styċċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "tǣcan",
+    "expected": "tǣċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "wicce",
+    "expected": "wiċċe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "drencan",
+    "expected": "drenċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "þyncan",
+    "expected": "þynċan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "stenc",
+    "expected": "stenċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "ic",
+    "expected": "iċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "hwelc",
+    "expected": "hwelċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "līc",
+    "expected": "līċ",
+    "source": "wright"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "pīc",
+    "expected": "pīċ",
+    "source": "wright"
+  },
+  {
+    "section": "311 c palatal",
+    "word": "swelc",
+    "expected": "swelċ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scand",
+    "expected": "scand",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "sceaft",
+    "expected": "sceaft",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "sceal",
+    "expected": "sceal",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scēap",
+    "expected": "scēap",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scearp",
+    "expected": "scearp",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scēotan",
+    "expected": "scēotan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scield",
+    "expected": "scield",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scieppan",
+    "expected": "scieppan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scieran",
+    "expected": "scieran",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scilling",
+    "expected": "scilling",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scip",
+    "expected": "scip",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scōh",
+    "expected": "scōh",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scrūd",
+    "expected": "scrūd",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "sculdor",
+    "expected": "sculdor",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scūr",
+    "expected": "scūr",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scyldig",
+    "expected": "scyldiġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "blyscan",
+    "expected": "blyscan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "þerscan",
+    "expected": "þerscan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "wascan",
+    "expected": "wascan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "wȳscan",
+    "expected": "wȳscan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "englisc",
+    "expected": "englisc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "fisc",
+    "expected": "fisc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "flǣsc",
+    "expected": "flǣsc",
+    "source": "wiktionary"
+  },
+  {
+    "section": "312 sc",
+    "word": "scōl",
+    "expected": "scōl",
+    "source": "wright"
+  },
+  {
+    "section": "312 sc",
+    "word": "scinn",
+    "expected": "scinn",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gāst",
+    "expected": "gāst",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gōd",
+    "expected": "gōd",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gold",
+    "expected": "gold",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "guma",
+    "expected": "guma",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "græs",
+    "expected": "græs",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gād",
+    "expected": "gād",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gaderian",
+    "expected": "gaderian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "galan",
+    "expected": "galan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gamen",
+    "expected": "gamen",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gār",
+    "expected": "gār",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gāt",
+    "expected": "gāt",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gatu",
+    "expected": "gatu",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gēs",
+    "expected": "gēs",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "god",
+    "expected": "god",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gōs",
+    "expected": "gōs",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "guton",
+    "expected": "guton",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "goten",
+    "expected": "goten",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gūþ",
+    "expected": "gūþ",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gylden",
+    "expected": "ġylden",
+    "source": "wiktionary"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "glæd",
+    "expected": "glæd",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "glōf",
+    "expected": "glōf",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "gnætt",
+    "expected": "gnætt",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "grēne",
+    "expected": "grēne",
+    "source": "wright"
+  },
+  {
+    "section": "315 g guttural",
+    "word": "grund",
+    "expected": "grund",
+    "source": "wright"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "geaf",
+    "expected": "ġeaf",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gealga",
+    "expected": "ġealga",
+    "source": "wright"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gēotan",
+    "expected": "ġēotan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "giefan",
+    "expected": "ġiefan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gēafon",
+    "expected": "ġēafon",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "geard",
+    "expected": "ġeard",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gearn",
+    "expected": "ġearn",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "geat",
+    "expected": "ġeat",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "geolu",
+    "expected": "ġeolu",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gewiss",
+    "expected": "ġewiss",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "giefu",
+    "expected": "ġiefu",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gieldan",
+    "expected": "ġieldan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "giellan",
+    "expected": "ġiellan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gielpan",
+    "expected": "ġielpan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gīeman",
+    "expected": "ġīeman",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "giernan",
+    "expected": "ġiernan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "giest",
+    "expected": "ġiest",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gierwan",
+    "expected": "ġierwan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "316 g palatal",
+    "word": "gift",
+    "expected": "ġift",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "bringan",
+    "expected": "bringan",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "lang",
+    "expected": "lang",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "tunge",
+    "expected": "tunge",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "finger",
+    "expected": "finger",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "hring",
+    "expected": "hring",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "hungor",
+    "expected": "hungor",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "singan",
+    "expected": "singan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "springan",
+    "expected": "springan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "stingan",
+    "expected": "stingan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng guttural",
+    "word": "þing",
+    "expected": "þing",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng palatal",
+    "word": "sengan",
+    "expected": "senġan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng palatal",
+    "word": "streng",
+    "expected": "strenġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng palatal",
+    "word": "feng",
+    "expected": "fenġ",
+    "source": "wright"
+  },
+  {
+    "section": "317 ng palatal",
+    "word": "gemengan",
+    "expected": "ġemenġan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng palatal",
+    "word": "lengra",
+    "expected": "lengra",
+    "source": "wiktionary"
+  },
+  {
+    "section": "317 ng palatal",
+    "word": "steng",
+    "expected": "stenġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 gg guttural",
+    "word": "dogga",
+    "expected": "dogga",
+    "source": "wright"
+  },
+  {
+    "section": "319 gg guttural",
+    "word": "ēarwicga",
+    "expected": "ēarwicga",
+    "source": "wright"
+  },
+  {
+    "section": "319 gg guttural",
+    "word": "frogga",
+    "expected": "frogga",
+    "source": "wright"
+  },
+  {
+    "section": "319 gg guttural",
+    "word": "stagga",
+    "expected": "stagga",
+    "source": "wright"
+  },
+  {
+    "section": "319 gg guttural",
+    "word": "sugga",
+    "expected": "sugga",
+    "source": "wright"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "brycg",
+    "expected": "brycg",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "bycgan",
+    "expected": "bycgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "secg",
+    "expected": "secg",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "lecgan",
+    "expected": "lecgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "cycgel",
+    "expected": "cycgel",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "hrycg",
+    "expected": "hrycg",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "licgan",
+    "expected": "licgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "mycg",
+    "expected": "mycg",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "secgan",
+    "expected": "secgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "319 cg palatal",
+    "word": "wecg",
+    "expected": "wecg",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "dragan",
+    "expected": "dragan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "ēage",
+    "expected": "ēage",
+    "source": "wright"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "stīgan",
+    "expected": "stīgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "āgan",
+    "expected": "āgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "dagian",
+    "expected": "dagian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "duguþ",
+    "expected": "duguþ",
+    "source": "wright"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "belgan",
+    "expected": "belgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "beorgan",
+    "expected": "beorgan",
+    "source": "wright"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "boga",
+    "expected": "boga",
+    "source": "wright"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "būgan",
+    "expected": "būgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "flēogan",
+    "expected": "flēogan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "flēoge",
+    "expected": "flēoge",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "folgian",
+    "expected": "folgian",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "fugol",
+    "expected": "fugol",
+    "source": "wright"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "lagu",
+    "expected": "lagu",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "lēogan",
+    "expected": "lēogan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "maga",
+    "expected": "maga",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "slōgon",
+    "expected": "slōgon",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "sugu",
+    "expected": "sugu",
+    "source": "wright"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "swelgan",
+    "expected": "swelgan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "dagas",
+    "expected": "dagas",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g guttural",
+    "word": "wegas",
+    "expected": "wegas",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "bīegan",
+    "expected": "bīeġan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "ege",
+    "expected": "eġe",
+    "source": "wright"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "sige",
+    "expected": "siġe",
+    "source": "wright"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "wæg",
+    "expected": "wæġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "byge",
+    "expected": "byġe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "eglan",
+    "expected": "eġlan",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "hyge",
+    "expected": "hyġe",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "lyge",
+    "expected": "lyġe",
+    "source": "wright"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "myrgþ",
+    "expected": "myrġþ",
+    "source": "wright"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "fægen",
+    "expected": "fæġen",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "fæger",
+    "expected": "fæġer",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "mægen",
+    "expected": "mæġen",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "nægel",
+    "expected": "næġel",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "slægen",
+    "expected": "slæġen",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "tægel",
+    "expected": "tæġel",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "dæges",
+    "expected": "dæġes",
+    "source": "wiktionary"
+  },
+  {
+    "section": "320 g palatal",
+    "word": "weges",
+    "expected": "weġes",
+    "source": "wiktionary"
+  },
+  {
+    "section": "323 g guttural final",
+    "word": "mearg",
+    "expected": "mearg",
+    "source": "wright"
+  },
+  {
+    "section": "323 g guttural final",
+    "word": "dāg",
+    "expected": "dāg",
+    "source": "wright"
+  },
+  {
+    "section": "323 g guttural final",
+    "word": "plōg",
+    "expected": "plōg",
+    "source": "wright"
+  },
+  {
+    "section": "323 g guttural final",
+    "word": "stāg",
+    "expected": "stāg",
+    "source": "wiktionary"
+  },
+  {
+    "section": "323 g guttural final",
+    "word": "trog",
+    "expected": "trog",
+    "source": "wright"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "dæg",
+    "expected": "dæġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "mæg",
+    "expected": "mæġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "weg",
+    "expected": "weġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "ǣnig",
+    "expected": "ǣniġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "bodig",
+    "expected": "bodiġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "dysig",
+    "expected": "dysiġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "hālig",
+    "expected": "hāliġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "hefig",
+    "expected": "hefiġ",
+    "source": "wiktionary"
+  },
+  {
+    "section": "324 g palatal final",
+    "word": "manig",
+    "expected": "maniġ",
+    "source": "wiktionary"
+  }
+]
