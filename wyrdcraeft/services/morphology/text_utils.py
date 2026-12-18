@@ -8,7 +8,7 @@ class OENormalizer:
     A robust utility class for Old English text normalization and linguistic
     analysis.  This is used in the generation of Old English morphology forms.
 
-    :func:`~wyrdcraeft.services.syllable.normalize_old_english` is useful for
+    :func:`~wyrdcraeft.services.markup.normalize_old_english` is useful for
     normalizing Old English text for stable matching, for instance when doing
     searches for matching Old English text.
 

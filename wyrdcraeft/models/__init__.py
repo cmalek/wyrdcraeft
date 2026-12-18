@@ -54,7 +54,6 @@ from .source_text import (
     Sentence,
     TextMetadata,
 )
-from .syllable import Syllable
 from .variant_import import (
     CollisionRow,
     ConflictingNewKey,
@@ -107,7 +106,6 @@ __all__ = [
     "RawBlock",
     "Section",
     "Sentence",
-    "Syllable",
     "TextMetadata",
     "UnalignedToken",
     "UnknownToken",

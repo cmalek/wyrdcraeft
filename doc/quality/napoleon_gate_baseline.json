@@ -1,6 +1,6 @@
 {
   "generated_at_utc": "2026-09-01T15:55:20.210765+00:00",
-  "violation_count": 95,
+  "violation_count": 81,
   "violations": [
     {
       "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/cli/diacritic_disambiguate.py:85:DOC203:_render_disambiguation_layout",
@@ -649,118 +649,6 @@
       "code": "DOC203",
       "symbol": "generate_reference_snapshots",
       "message": "Missing required Napoleon section 'Keyword Args:'."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:12:DOC300:OESyllableBreaker.DIPHTHONGS",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 12,
-      "code": "DOC300",
-      "symbol": "OESyllableBreaker.DIPHTHONGS",
-      "message": "Class attribute missing '#:' documentation."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:21:DOC300:OESyllableBreaker.VOWELS",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 21,
-      "code": "DOC300",
-      "symbol": "OESyllableBreaker.VOWELS",
-      "message": "Class attribute missing '#:' documentation."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:24:DOC300:OESyllableBreaker.LEGAL_ONSETS",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 24,
-      "code": "DOC300",
-      "symbol": "OESyllableBreaker.LEGAL_ONSETS",
-      "message": "Class attribute missing '#:' documentation."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:53:DOC300:OESyllableBreaker.BLOCKING_CLUSTERS",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 53,
-      "code": "DOC300",
-      "symbol": "OESyllableBreaker.BLOCKING_CLUSTERS",
-      "message": "Class attribute missing '#:' documentation."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:56:DOC300:OESyllableBreaker.KNOWN_SUFFIXES",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 56,
-      "code": "DOC300",
-      "symbol": "OESyllableBreaker.KNOWN_SUFFIXES",
-      "message": "Class attribute missing '#:' documentation."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:77:DOC200:OESyllableBreaker.is_vowel",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 77,
-      "code": "DOC200",
-      "symbol": "OESyllableBreaker.is_vowel",
-      "message": "Missing docstring on function/method."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:80:DOC202:OESyllableBreaker.find_vowel_nuclei",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 80,
-      "code": "DOC202",
-      "symbol": "OESyllableBreaker.find_vowel_nuclei",
-      "message": "Missing required Napoleon section 'Args:'."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:80:DOC205:OESyllableBreaker.find_vowel_nuclei",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 80,
-      "code": "DOC205",
-      "symbol": "OESyllableBreaker.find_vowel_nuclei",
-      "message": "Missing required Napoleon section 'Returns:' or 'Yields:' for function with yielded/returned value."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:101:DOC202:OESyllableBreaker.split_consonants",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 101,
-      "code": "DOC202",
-      "symbol": "OESyllableBreaker.split_consonants",
-      "message": "Missing required Napoleon section 'Args:'."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:101:DOC205:OESyllableBreaker.split_consonants",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 101,
-      "code": "DOC205",
-      "symbol": "OESyllableBreaker.split_consonants",
-      "message": "Missing required Napoleon section 'Returns:' or 'Yields:' for function with yielded/returned value."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:127:DOC202:OESyllableBreaker.force_suffix_boundaries",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 127,
-      "code": "DOC202",
-      "symbol": "OESyllableBreaker.force_suffix_boundaries",
-      "message": "Missing required Napoleon section 'Args:'."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:127:DOC205:OESyllableBreaker.force_suffix_boundaries",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 127,
-      "code": "DOC205",
-      "symbol": "OESyllableBreaker.force_suffix_boundaries",
-      "message": "Missing required Napoleon section 'Returns:' or 'Yields:' for function with yielded/returned value."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:134:DOC202:OESyllableBreaker.split",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 134,
-      "code": "DOC202",
-      "symbol": "OESyllableBreaker.split",
-      "message": "Missing required Napoleon section 'Args:'."
-    },
-    {
-      "key": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py:134:DOC205:OESyllableBreaker.split",
-      "path": "/Users/cmalek/src/workspace/wyrdcraeft/wyrdcraeft/services/syllable.py",
-      "line": 134,
-      "code": "DOC205",
-      "symbol": "OESyllableBreaker.split",
-      "message": "Missing required Napoleon section 'Returns:' or 'Yields:' for function with yielded/returned value."
     }
   ]
 }

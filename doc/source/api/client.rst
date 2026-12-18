@@ -70,11 +70,6 @@ Morphology Generation
 Utilities
 ---------
 
-.. autoclass:: wyrdcraeft.services.syllable.OESyllableBreaker
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
 .. autofunction:: wyrdcraeft.services.markup.normalize_old_english
 
 .. autoclass:: wyrdcraeft.services.morphology.text_utils.OENormalizer

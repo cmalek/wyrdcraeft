@@ -55,13 +55,3 @@ Bosworth-Toller search result model.
     :undoc-members:
     :show-inheritance:
     :no-index:
-
-Syllable
---------
-
-Syllable model for Old English syllable breaking.
-
-.. automodule:: wyrdcraeft.models.syllable
-    :members:
-    :undoc-members:
-    :show-inheritance:
