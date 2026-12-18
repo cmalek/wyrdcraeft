@@ -138,9 +138,70 @@ Out of scope:
   macron index as entries of their own; existing keys are never changed
 - variant review report: the JSON file a variant import writes listing the
   collisions, conflicting new keys and below-gate variants left for a person
+- palatalization dot: the dot on `ċ` or `ġ`; it marks the sound the letter
+  ended up with in Old English as the grammars describe it, not where an
+  edition happens to dot. Wiktionary's Old English forms (headwords,
+  inflected forms and alternative spellings) settle a disputed word, apart
+  from its dots on `sċ` and `ċġ`, which the sc and cg exceptions override; a
+  Modern English descendant is the fallback (`bæc` gives "back"), except where
+  Norse influence restored a hard sound (`ġæst` gives "guest", while `gǣst`
+  gives "ghost")
+  _Avoid_: copying an edition's or glossary's dotting
+- word part: a known prefix (`ġe`, `un`, `for`, `on`, `be` and others listed
+  in `WordPartSplitter`), or the rest of the word after its prefixes; the
+  first letter of each word part counts as word-initial for the palatalization
+  rules (`un|ġe|līc`, `for|ġiefan`, `be|ċeorfan`). Compound elements are not
+  word parts; the compound split handles them
+- compound split: splitting a token that matches no palatalization override
+  or word list entry into a first element of at least 2 letters that is a
+  known word and a final element of at least 5 letters found in the
+  Wiktionary snapshot (`middan|ġeard`, `ūht|ċearu`); the final element takes
+  the snapshot form's dots and the first element takes its dots from the word
+  list or the rules. Final elements starting with `lic`/`līc`, and `cenne` and
+  `cende`, are never split off
+  _Avoid_: compound element lookup, word part (for compound elements)
+- cg exception: neither letter of `cg` receives a palatal dot (`licgan`,
+  `secgan`); a notation exception like the sc exception, since readers
+  already take `cg` as the sound of "dge" in "edge" (from `ecg`)
 - sc exception: a `c` immediately preceded by `s` never receives a palatal
-  dot; absolute, overriding the forced-palatalize list, but a `ċ` already in
+  dot, and no palatalization word list entry contains `sċ`; a `ċ` already in
   the source is kept
+- palatalization word list: the list of unusually palatalized word forms,
+  written exactly as they should come out (`sēċan`, `ċyriċe`, `gēs`, `cyng`);
+  a token that matches an entry takes its `c` and `g` dots from the entry and
+  the rules do not run on it. A script generates it from the Wiktionary
+  forms that the compound split and the palatalization rules get wrong, using
+  only spellings whose
+  Wiktionary entries all agree, and a test fails when the list no longer
+  matches the rules. Entries are single forms, not lemmas (`sēċan` does not
+  cover `sēcþ`). Matching lowercases, reads `ð` as `þ`, ignores `c`/`g` dots
+  and treats an acute or circumflex as a macron. A segment with macrons, or
+  of a settled token, matches only its exact spelling
+  _Avoid_: blocklist, exception list, frontal g exception, ending g
+  exception, forced-velar c word, forced-palatal c word
+- settled token: a token the macron step found in the macron index and
+  wrote as one form (not unknown, not unaligned, not an unresolved
+  ambiguity); its vowel lengths are known, so its segments match override
+  and word list entries exactly. A segment without macrons of a token that
+  is not settled is matched by bare spelling, and only when every
+  Wiktionary snapshot form and override with that bare spelling has the
+  same dots (`sige`, which the index knows as short, is settled and does
+  not take the dots of `sīge`)
+  _Avoid_: known token, resolved token
+- Latin run: two or more neighboring tokens in one sentence that
+  `mark-diacritics` judges to be Latin and writes unchanged, with no macrons
+  and no dots. A run starts from words that the dictionary database and the
+  macron index do not know and the Latin form list does; a word between them
+  joins it when it is neutral, or known Old English and also in the Latin
+  form list. A known Old English word that is not a Latin form stays Old
+  English (ADR 0030). A single Latin word inside an Old English sentence is
+  not a Latin run
+  _Avoid_: Latin span, foreign word
+- palatalization override: a hand-edited entry that wins over both the
+  palatalization word list and the rules, for words Wiktionary lacks or
+  dots against these rules (`gǣst` against `ġæst`, `cēne` and `sticca` from
+  Wright §310, names such as `Gildas`, a reading from a translated text);
+  each entry carries a comment naming its source
 - mark pattern: a form reduced to its letters and combining marks, ignoring case,
   hyphens/dashes and eth/thorn, with a diphthong's macron on its first vowel;
   `DiacriticTransfer.mark_pattern` computes it

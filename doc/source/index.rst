@@ -38,6 +38,7 @@ wyrdcraeft
    changelog
    overview/format
    overview/wright_paradigms
+   overview/palatalization
    runbook/macron_list_generation
    overview/morphology_perl_quirks_ledger
 
@@ -90,6 +91,15 @@ Bosworth-Toller Old English Dictionary
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The OCR extracted text of the Bosworth-Toller Old English Dictionary used in this project is from the `Germanic Lexicon Project <https://www.germanic-lexicon-project.org/>`_.  The scanning was done by Jason Burton, B. Dan Fairchild, Margaret Hoyt, Grace Mrowicki, Michael O'Keefe, Sarah Hartman, Finlay Logan, Sean Crist, Thomas McFadden, David Harrison, and Sean Crist; that data is in the public domain.
+
+Wiktionary
+~~~~~~~~~~
+
+Wiktionary content used in the palatalization snapshot, the palatalization
+word list and the Latin form list is taken from kaikki.org Wiktextract and
+is licensed under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). The extracts were
+retrieved on 2026-12-17.
 
 Morphological Analyser of Old English
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

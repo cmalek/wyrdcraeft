@@ -1,0 +1,1871 @@
+{
+ "cēlan": {
+  "group": "310 c guttural",
+  "heads": [
+   "cēlan"
+  ],
+  "match": "cēlan"
+ },
+ "cemban": {
+  "group": "310 c guttural",
+  "heads": [
+   "cemban"
+  ],
+  "match": "cemban"
+ },
+ "corn": {
+  "group": "310 c guttural",
+  "heads": [
+   "corn"
+  ],
+  "match": "corn"
+ },
+ "cūþ": {
+  "group": "310 c guttural",
+  "heads": [
+   "cūþ",
+   "head"
+  ],
+  "match": "cūþ"
+ },
+ "cynn": {
+  "group": "310 c guttural",
+  "heads": [
+   "cynn"
+  ],
+  "match": "cynn"
+ },
+ "cnēo": {
+  "group": "310 c guttural",
+  "heads": [
+   "cnēo"
+  ],
+  "match": "cnēo"
+ },
+ "camb": {
+  "group": "310 c guttural",
+  "heads": [
+   "camb"
+  ],
+  "match": "camb"
+ },
+ "comb": {
+  "group": "310 c guttural",
+  "heads": [
+   "comb"
+  ],
+  "match": "comb"
+ },
+ "cēne": {
+  "group": "310 c guttural",
+  "heads": [
+   "cēne",
+   "ċēne"
+  ],
+  "match": "cēne"
+ },
+ "cennan": {
+  "group": "310 c guttural",
+  "heads": [
+   "cennan"
+  ],
+  "match": "cennan"
+ },
+ "cēpan": {
+  "group": "310 c guttural",
+  "heads": [
+   "cēpan"
+  ],
+  "match": "cēpan"
+ },
+ "cōl": {
+  "group": "310 c guttural",
+  "heads": [
+   "cōl",
+   "col"
+  ],
+  "match": "cōl"
+ },
+ "coss": {
+  "group": "310 c guttural",
+  "heads": [
+   "coss"
+  ],
+  "match": "coss"
+ },
+ "cū": {
+  "group": "310 c guttural",
+  "heads": [
+   "cū"
+  ],
+  "match": "cū"
+ },
+ "cuman": {
+  "group": "310 c guttural",
+  "heads": [
+   "cuman"
+  ],
+  "match": "cuman"
+ },
+ "cyning": {
+  "group": "310 c guttural",
+  "heads": [
+   "cyning"
+  ],
+  "match": "cyning"
+ },
+ "cyssan": {
+  "group": "310 c guttural",
+  "heads": [
+   "cyssan"
+  ],
+  "match": "cyssan"
+ },
+ "cȳþan": {
+  "group": "310 c guttural",
+  "heads": [
+   "cȳþan"
+  ],
+  "match": "cȳþan"
+ },
+ "clǣne": {
+  "group": "310 c guttural",
+  "heads": [
+   "clǣne"
+  ],
+  "match": "clǣne"
+ },
+ "climban": {
+  "group": "310 c guttural",
+  "heads": [
+   "climban"
+  ],
+  "match": "climban"
+ },
+ "cnotta": {
+  "group": "310 c guttural",
+  "heads": [
+   "cnotta"
+  ],
+  "match": "cnotta"
+ },
+ "cræft": {
+  "group": "310 c guttural",
+  "heads": [
+   "cræft"
+  ],
+  "match": "cræft"
+ },
+ "cwēn": {
+  "group": "310 c guttural",
+  "heads": [
+   "cwēn"
+  ],
+  "match": "cwēn"
+ },
+ "candel": {
+  "group": "310 c guttural",
+  "heads": [
+   "candel"
+  ],
+  "match": "candel"
+ },
+ "copor": {
+  "group": "310 c guttural",
+  "heads": [
+   "copor"
+  ],
+  "match": "copor"
+ },
+ "cycene": {
+  "group": "310 c guttural",
+  "heads": [
+   "cyċene"
+  ],
+  "match": "cyċene"
+ },
+ "camp": {
+  "group": "310 c guttural",
+  "heads": [
+   "camp"
+  ],
+  "match": "camp"
+ },
+ "cempa": {
+  "group": "310 c guttural",
+  "heads": [
+   "cempa"
+  ],
+  "match": "cempa"
+ },
+ "cōc": {
+  "group": "310 c guttural",
+  "heads": [
+   "coc",
+   "cōc"
+  ],
+  "match": "cōc"
+ },
+ "cuppe": {
+  "group": "310 c guttural",
+  "heads": [
+   "cuppe"
+  ],
+  "match": "cuppe"
+ },
+ "æcer": {
+  "group": "310 c guttural",
+  "heads": [
+   "æcer"
+  ],
+  "match": "æcer"
+ },
+ "nacod": {
+  "group": "310 c guttural",
+  "heads": [
+   "nacod"
+  ],
+  "match": "nacod"
+ },
+ "wracu": {
+  "group": "310 c guttural",
+  "heads": [
+   "wracu"
+  ],
+  "match": "wracu"
+ },
+ "bacan": {
+  "group": "310 c guttural",
+  "heads": [
+   "bacan"
+  ],
+  "match": "bacan"
+ },
+ "bucca": {
+  "group": "310 c guttural",
+  "heads": [
+   "bucca"
+  ],
+  "match": "bucca"
+ },
+ "draca": {
+  "group": "310 c guttural",
+  "heads": [
+   "draca"
+  ],
+  "match": "draca"
+ },
+ "ficol": {
+  "group": "310 c guttural",
+  "heads": [
+   "ficol"
+  ],
+  "match": "ficol"
+ },
+ "hnecca": {
+  "group": "310 c guttural",
+  "heads": [
+   "hnecca"
+  ],
+  "match": "hnecca"
+ },
+ "sprecan": {
+  "group": "310 c guttural",
+  "heads": [
+   "sprecan"
+  ],
+  "match": "sprecan"
+ },
+ "sticca": {
+  "group": "310 c guttural",
+  "heads": [
+   "sticca"
+  ],
+  "match": "sticca"
+ },
+ "macian": {
+  "group": "310 c guttural",
+  "heads": [
+   "macian"
+  ],
+  "match": "macian"
+ },
+ "liccian": {
+  "group": "310 c guttural",
+  "heads": [
+   "liccian"
+  ],
+  "match": "liccian"
+ },
+ "lōcian": {
+  "group": "310 c guttural",
+  "heads": [
+   "lōcian"
+  ],
+  "match": "lōcian"
+ },
+ "prician": {
+  "group": "310 c guttural",
+  "heads": [
+   "prician"
+  ],
+  "match": "prician"
+ },
+ "drincan": {
+  "group": "310 c guttural",
+  "heads": [
+   "drincan"
+  ],
+  "match": "drincan"
+ },
+ "þancian": {
+  "group": "310 c guttural",
+  "heads": [
+   "þancian"
+  ],
+  "match": "þancian"
+ },
+ "bucc": {
+  "group": "310 c guttural",
+  "heads": [
+   "bucc",
+   "būcc"
+  ],
+  "match": "bucc"
+ },
+ "blæc": {
+  "group": "310 c guttural",
+  "heads": [
+   "blæc",
+   "ǣċ",
+   "blǣċ"
+  ],
+  "match": "blæc"
+ },
+ "geoc": {
+  "group": "310 c guttural",
+  "heads": [
+   "ġoc",
+   "ġeoc",
+   "ġēoc"
+  ],
+  "match": "ġeoc"
+ },
+ "āc": {
+  "group": "310 c guttural",
+  "heads": [
+   "āc",
+   "ac"
+  ],
+  "match": "āc"
+ },
+ "bæc": {
+  "group": "310 c guttural",
+  "heads": [
+   "bæc",
+   "bæċ"
+  ],
+  "match": "bæc"
+ },
+ "bōc": {
+  "group": "310 c guttural",
+  "heads": [
+   "bōc"
+  ],
+  "match": "bōc"
+ },
+ "brocc": {
+  "group": "310 c guttural",
+  "heads": [
+   "brocc"
+  ],
+  "match": "brocc"
+ },
+ "flocc": {
+  "group": "310 c guttural",
+  "heads": [
+   "flocc"
+  ],
+  "match": "flocc"
+ },
+ "folc": {
+  "group": "310 c guttural",
+  "heads": [
+   "folc"
+  ],
+  "match": "folc"
+ },
+ "mioluc": {
+  "group": "310 c guttural",
+  "heads": [
+   "mioluc"
+  ],
+  "match": "mioluc"
+ },
+ "sēoc": {
+  "group": "310 c guttural",
+  "heads": [
+   "sēok",
+   "sēoc"
+  ],
+  "match": "sēoc"
+ },
+ "weorc": {
+  "group": "310 c guttural",
+  "heads": [
+   "weorc"
+  ],
+  "match": "weorc"
+ },
+ "þanc": {
+  "group": "310 c guttural",
+  "heads": [
+   "þanc"
+  ],
+  "match": "þanc"
+ },
+ "sacu": {
+  "group": "310 c guttural",
+  "heads": [
+   "sacu"
+  ],
+  "match": "sacu"
+ },
+ "curon": {
+  "group": "310 c guttural",
+  "heads": [],
+  "match": null,
+  "alt": [
+   "cēōsan"
+  ]
+ },
+ "coren": {
+  "group": "310 c guttural",
+  "heads": [],
+  "match": null,
+  "alt": []
+ },
+ "brecan": {
+  "group": "310 c guttural",
+  "heads": [
+   "brecan"
+  ],
+  "match": "brecan"
+ },
+ "bryce": {
+  "group": "311 c palatal",
+  "heads": [
+   "bryċe",
+   "brȳċe"
+  ],
+  "match": "bryċe"
+ },
+ "sēcan": {
+  "group": "311 c palatal",
+  "heads": [
+   "sēċan"
+  ],
+  "match": "sēċan"
+ },
+ "þeccan": {
+  "group": "311 c palatal",
+  "heads": [
+   "þeċċan"
+  ],
+  "match": "þeċċan"
+ },
+ "bricþ": {
+  "group": "311 c palatal",
+  "heads": [],
+  "match": null,
+  "alt": [
+   "brecan"
+  ]
+ },
+ "cēapian": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċēapian"
+  ],
+  "match": "ċēapian"
+ },
+ "cēosan": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċēosan"
+  ],
+  "match": "ċēosan"
+ },
+ "cinn": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċinn",
+   "cinn"
+  ],
+  "match": "ċinn"
+ },
+ "ceaf": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċeaf"
+  ],
+  "match": "ċeaf"
+ },
+ "ceafor": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċeafor"
+  ],
+  "match": "ċeafor"
+ },
+ "cealc": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċealc"
+  ],
+  "match": "ċealc"
+ },
+ "ceald": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċeald"
+  ],
+  "match": "ċeald"
+ },
+ "cealf": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċealf"
+  ],
+  "match": "ċealf"
+ },
+ "ceorfan": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċeorfan"
+  ],
+  "match": "ċeorfan"
+ },
+ "ceorl": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċeorl"
+  ],
+  "match": "ċeorl"
+ },
+ "cēowan": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċēowan"
+  ],
+  "match": "ċēowan"
+ },
+ "cīdan": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċīdan"
+  ],
+  "match": "ċīdan"
+ },
+ "cīese": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċīese"
+  ],
+  "match": "ċīese"
+ },
+ "cierran": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċierran"
+  ],
+  "match": "ċierran"
+ },
+ "cild": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċild"
+  ],
+  "match": "ċild"
+ },
+ "cirice": {
+  "group": "311 c palatal",
+  "heads": [
+   "ċiriċe"
+  ],
+  "match": "ċiriċe"
+ },
+ "bēc": {
+  "group": "311 c palatal",
+  "heads": [
+   "bēċ",
+   "head"
+  ],
+  "match": "bēċ"
+ },
+ "lǣce": {
+  "group": "311 c palatal",
+  "heads": [
+   "lǣċe"
+  ],
+  "match": "lǣċe"
+ },
+ "smīec": {
+  "group": "311 c palatal",
+  "heads": [
+   "smīeċ"
+  ],
+  "match": "smīeċ"
+ },
+ "weccan": {
+  "group": "311 c palatal",
+  "heads": [
+   "weċċan"
+  ],
+  "match": "weċċan"
+ },
+ "benc": {
+  "group": "311 c palatal",
+  "heads": [
+   "benċ"
+  ],
+  "match": "benċ"
+ },
+ "þencan": {
+  "group": "311 c palatal",
+  "heads": [
+   "þenċan"
+  ],
+  "match": "þenċan"
+ },
+ "birce": {
+  "group": "311 c palatal",
+  "heads": [
+   "birċe"
+  ],
+  "match": "birċe"
+ },
+ "crycc": {
+  "group": "311 c palatal",
+  "heads": [
+   "cryċċ"
+  ],
+  "match": "cryċċ"
+ },
+ "flicce": {
+  "group": "311 c palatal",
+  "heads": [
+   "fliċċe"
+  ],
+  "match": "fliċċe"
+ },
+ "mēce": {
+  "group": "311 c palatal",
+  "heads": [
+   "mēċe"
+  ],
+  "match": "mēċe"
+ },
+ "mycel": {
+  "group": "311 c palatal",
+  "heads": [
+   "myċel"
+  ],
+  "match": "myċel"
+ },
+ "streccan": {
+  "group": "311 c palatal",
+  "heads": [
+   "streċċan"
+  ],
+  "match": "streċċan"
+ },
+ "stycce": {
+  "group": "311 c palatal",
+  "heads": [
+   "styċċe"
+  ],
+  "match": "styċċe"
+ },
+ "tǣcan": {
+  "group": "311 c palatal",
+  "heads": [
+   "tǣċan"
+  ],
+  "match": "tǣċan"
+ },
+ "wicce": {
+  "group": "311 c palatal",
+  "heads": [
+   "wiċċe"
+  ],
+  "match": "wiċċe"
+ },
+ "drencan": {
+  "group": "311 c palatal",
+  "heads": [
+   "drenċan"
+  ],
+  "match": "drenċan"
+ },
+ "þyncan": {
+  "group": "311 c palatal",
+  "heads": [
+   "þynċan"
+  ],
+  "match": "þynċan"
+ },
+ "stenc": {
+  "group": "311 c palatal",
+  "heads": [
+   "stenċ"
+  ],
+  "match": "stenċ"
+ },
+ "ic": {
+  "group": "311 c palatal",
+  "heads": [
+   "iċ",
+   "cat2"
+  ],
+  "match": "iċ"
+ },
+ "hwelc": {
+  "group": "311 c palatal",
+  "heads": [
+   "hwelċ",
+   "head"
+  ],
+  "match": "hwelċ"
+ },
+ "līc": {
+  "group": "311 c palatal",
+  "heads": [
+   "līċ"
+  ],
+  "match": "līċ"
+ },
+ "pīc": {
+  "group": "311 c palatal",
+  "heads": [
+   "piċ",
+   "piċ,pic"
+  ],
+  "match": null,
+  "alt": []
+ },
+ "swelc": {
+  "group": "311 c palatal",
+  "heads": [
+   "swelċ",
+   "head"
+  ],
+  "match": "swelċ"
+ },
+ "scand": {
+  "group": "312 sc",
+  "heads": [
+   "sċand"
+  ],
+  "match": "sċand"
+ },
+ "sceaft": {
+  "group": "312 sc",
+  "heads": [
+   "sċeaft"
+  ],
+  "match": "sċeaft"
+ },
+ "sceal": {
+  "group": "312 sc",
+  "heads": [
+   "sċeal",
+   "head"
+  ],
+  "match": "sċeal"
+ },
+ "scēap": {
+  "group": "312 sc",
+  "heads": [
+   "sċēap"
+  ],
+  "match": "sċēap"
+ },
+ "scearp": {
+  "group": "312 sc",
+  "heads": [
+   "sċearp"
+  ],
+  "match": "sċearp"
+ },
+ "scēotan": {
+  "group": "312 sc",
+  "heads": [
+   "sċēotan"
+  ],
+  "match": "sċēotan"
+ },
+ "scield": {
+  "group": "312 sc",
+  "heads": [
+   "sċield"
+  ],
+  "match": "sċield"
+ },
+ "scieppan": {
+  "group": "312 sc",
+  "heads": [
+   "sċieppan"
+  ],
+  "match": "sċieppan"
+ },
+ "scieran": {
+  "group": "312 sc",
+  "heads": [
+   "sċieran"
+  ],
+  "match": "sċieran"
+ },
+ "scilling": {
+  "group": "312 sc",
+  "heads": [
+   "sċilling"
+  ],
+  "match": "sċilling"
+ },
+ "scip": {
+  "group": "312 sc",
+  "heads": [
+   "sċip",
+   "sċīp"
+  ],
+  "match": "sċip"
+ },
+ "scōh": {
+  "group": "312 sc",
+  "heads": [
+   "sċōh"
+  ],
+  "match": "sċōh"
+ },
+ "scrūd": {
+  "group": "312 sc",
+  "heads": [
+   "sċrūd"
+  ],
+  "match": "sċrūd"
+ },
+ "sculdor": {
+  "group": "312 sc",
+  "heads": [
+   "sċuldor"
+  ],
+  "match": "sċuldor"
+ },
+ "scūr": {
+  "group": "312 sc",
+  "heads": [
+   "sċūr"
+  ],
+  "match": "sċūr"
+ },
+ "scyldig": {
+  "group": "312 sc",
+  "heads": [
+   "sċyldiġ"
+  ],
+  "match": "sċyldiġ"
+ },
+ "blyscan": {
+  "group": "312 sc",
+  "heads": [
+   "blysċan"
+  ],
+  "match": "blysċan"
+ },
+ "þerscan": {
+  "group": "312 sc",
+  "heads": [
+   "þersċan"
+  ],
+  "match": "þersċan"
+ },
+ "wascan": {
+  "group": "312 sc",
+  "heads": [
+   "wascan"
+  ],
+  "match": "wascan"
+ },
+ "wȳscan": {
+  "group": "312 sc",
+  "heads": [
+   "wȳsċan"
+  ],
+  "match": "wȳsċan"
+ },
+ "englisc": {
+  "group": "312 sc",
+  "heads": [],
+  "match": null,
+  "note": "fetch failed"
+ },
+ "fisc": {
+  "group": "312 sc",
+  "heads": [
+   "fisċ"
+  ],
+  "match": "fisċ"
+ },
+ "flǣsc": {
+  "group": "312 sc",
+  "heads": [
+   "flǣsċ"
+  ],
+  "match": "flǣsċ"
+ },
+ "scōl": {
+  "group": "312 sc",
+  "heads": [
+   "scōl"
+  ],
+  "match": "scōl"
+ },
+ "scinn": {
+  "group": "312 sc",
+  "heads": [
+   "sċinn",
+   "scinn"
+  ],
+  "match": "sċinn"
+ },
+ "gāst": {
+  "group": "315 g guttural",
+  "heads": [
+   "gāst"
+  ],
+  "match": "gāst"
+ },
+ "gōd": {
+  "group": "315 g guttural",
+  "heads": [
+   "gōd",
+   "god"
+  ],
+  "match": "gōd"
+ },
+ "gold": {
+  "group": "315 g guttural",
+  "heads": [
+   "gold"
+  ],
+  "match": "gold"
+ },
+ "guma": {
+  "group": "315 g guttural",
+  "heads": [
+   "guma"
+  ],
+  "match": "guma"
+ },
+ "græs": {
+  "group": "315 g guttural",
+  "heads": [
+   "græs"
+  ],
+  "match": "græs"
+ },
+ "gād": {
+  "group": "315 g guttural",
+  "heads": [
+   "gād"
+  ],
+  "match": "gād"
+ },
+ "gaderian": {
+  "group": "315 g guttural",
+  "heads": [
+   "gader[i]an"
+  ],
+  "match": null,
+  "alt": []
+ },
+ "galan": {
+  "group": "315 g guttural",
+  "heads": [
+   "galan"
+  ],
+  "match": "galan"
+ },
+ "gamen": {
+  "group": "315 g guttural",
+  "heads": [
+   "gamen"
+  ],
+  "match": "gamen"
+ },
+ "gār": {
+  "group": "315 g guttural",
+  "heads": [
+   "gār"
+  ],
+  "match": "gār"
+ },
+ "gāt": {
+  "group": "315 g guttural",
+  "heads": [
+   "gāt",
+   "gat"
+  ],
+  "match": "gāt"
+ },
+ "gatu": {
+  "group": "315 g guttural",
+  "heads": [
+   "gatu"
+  ],
+  "match": "gatu"
+ },
+ "gēs": {
+  "group": "315 g guttural",
+  "heads": [],
+  "match": null,
+  "note": "no OE section"
+ },
+ "god": {
+  "group": "315 g guttural",
+  "heads": [
+   "gōd",
+   "god"
+  ],
+  "match": "god"
+ },
+ "gōs": {
+  "group": "315 g guttural",
+  "heads": [
+   "gōs"
+  ],
+  "match": "gōs"
+ },
+ "guton": {
+  "group": "315 g guttural",
+  "heads": [
+   "guton"
+  ],
+  "match": "guton"
+ },
+ "goten": {
+  "group": "315 g guttural",
+  "heads": [
+   "goten"
+  ],
+  "match": "goten"
+ },
+ "gūþ": {
+  "group": "315 g guttural",
+  "heads": [
+   "gūþ"
+  ],
+  "match": "gūþ"
+ },
+ "gylden": {
+  "group": "315 g guttural",
+  "heads": [
+   "gylden"
+  ],
+  "match": "gylden"
+ },
+ "glæd": {
+  "group": "315 g guttural",
+  "heads": [
+   "glæd"
+  ],
+  "match": "glæd"
+ },
+ "glōf": {
+  "group": "315 g guttural",
+  "heads": [
+   "glōf"
+  ],
+  "match": "glōf"
+ },
+ "gnætt": {
+  "group": "315 g guttural",
+  "heads": [
+   "gnætt"
+  ],
+  "match": "gnætt"
+ },
+ "grēne": {
+  "group": "315 g guttural",
+  "heads": [
+   "grēne"
+  ],
+  "match": "grēne"
+ },
+ "grund": {
+  "group": "315 g guttural",
+  "heads": [
+   "grund"
+  ],
+  "match": "grund"
+ },
+ "geaf": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġæf",
+   "head"
+  ],
+  "match": null,
+  "alt": [
+   "ġiefan"
+  ]
+ },
+ "gealga": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġealga"
+  ],
+  "match": "ġealga"
+ },
+ "gēotan": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġēotan",
+   "ġeotan"
+  ],
+  "match": "ġēotan"
+ },
+ "giefan": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġiefan"
+  ],
+  "match": "ġiefan"
+ },
+ "gēafon": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġēafon",
+   "head"
+  ],
+  "match": "ġēafon"
+ },
+ "geard": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġeard"
+  ],
+  "match": "ġeard"
+ },
+ "gearn": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġearn"
+  ],
+  "match": "ġearn"
+ },
+ "geat": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġeat"
+  ],
+  "match": "ġeat"
+ },
+ "geolu": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġeolu"
+  ],
+  "match": "ġeolu"
+ },
+ "gewiss": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġewiss"
+  ],
+  "match": "ġewiss"
+ },
+ "giefu": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġiefu"
+  ],
+  "match": "ġiefu"
+ },
+ "gieldan": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġieldan"
+  ],
+  "match": "ġieldan"
+ },
+ "giellan": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġiellan"
+  ],
+  "match": "ġiellan"
+ },
+ "gielpan": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġielpan"
+  ],
+  "match": "ġielpan"
+ },
+ "gīeman": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġīeman"
+  ],
+  "match": "ġīeman"
+ },
+ "giernan": {
+  "group": "316 g palatal",
+  "heads": [],
+  "match": null,
+  "note": "fetch failed"
+ },
+ "giest": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġiest"
+  ],
+  "match": "ġiest"
+ },
+ "gierwan": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġierwan"
+  ],
+  "match": "ġierwan"
+ },
+ "gift": {
+  "group": "316 g palatal",
+  "heads": [
+   "ġift"
+  ],
+  "match": "ġift"
+ },
+ "bringan": {
+  "group": "317 ng guttural",
+  "heads": [
+   "bringan"
+  ],
+  "match": "bringan"
+ },
+ "lang": {
+  "group": "317 ng guttural",
+  "heads": [
+   "lang"
+  ],
+  "match": "lang"
+ },
+ "tunge": {
+  "group": "317 ng guttural",
+  "heads": [
+   "tunge"
+  ],
+  "match": "tunge"
+ },
+ "finger": {
+  "group": "317 ng guttural",
+  "heads": [
+   "finger"
+  ],
+  "match": "finger"
+ },
+ "hring": {
+  "group": "317 ng guttural",
+  "heads": [
+   "hring"
+  ],
+  "match": "hring"
+ },
+ "hungor": {
+  "group": "317 ng guttural",
+  "heads": [
+   "hungor"
+  ],
+  "match": "hungor"
+ },
+ "singan": {
+  "group": "317 ng guttural",
+  "heads": [
+   "singan"
+  ],
+  "match": "singan"
+ },
+ "springan": {
+  "group": "317 ng guttural",
+  "heads": [
+   "springan"
+  ],
+  "match": "springan"
+ },
+ "stingan": {
+  "group": "317 ng guttural",
+  "heads": [
+   "stingan"
+  ],
+  "match": "stingan"
+ },
+ "þing": {
+  "group": "317 ng guttural",
+  "heads": [
+   "þing",
+   "þing,þinġ"
+  ],
+  "match": "þing"
+ },
+ "sengan": {
+  "group": "317 ng palatal",
+  "heads": [
+   "senġan"
+  ],
+  "match": "senġan"
+ },
+ "streng": {
+  "group": "317 ng palatal",
+  "heads": [
+   "strenġ"
+  ],
+  "match": "strenġ"
+ },
+ "feng": {
+  "group": "317 ng palatal",
+  "heads": [
+   "feng",
+   "fēng",
+   "head"
+  ],
+  "match": "feng"
+ },
+ "gemengan": {
+  "group": "317 ng palatal",
+  "heads": [
+   "ġemenġan"
+  ],
+  "match": "ġemenġan"
+ },
+ "lengra": {
+  "group": "317 ng palatal",
+  "heads": [],
+  "match": null,
+  "alt": []
+ },
+ "steng": {
+  "group": "317 ng palatal",
+  "heads": [
+   "stenġ"
+  ],
+  "match": "stenġ"
+ },
+ "dogga": {
+  "group": "319 gg guttural",
+  "heads": [],
+  "match": null,
+  "note": "no OE section"
+ },
+ "ēarwicga": {
+  "group": "319 gg guttural",
+  "heads": [
+   "ēar-wicga",
+   "ēarwicga"
+  ],
+  "match": "ēarwicga"
+ },
+ "frogga": {
+  "group": "319 gg guttural",
+  "heads": [
+   "frogga"
+  ],
+  "match": "frogga"
+ },
+ "stagga": {
+  "group": "319 gg guttural",
+  "heads": [],
+  "match": null,
+  "alt": [
+   "stacga"
+  ]
+ },
+ "sugga": {
+  "group": "319 gg guttural",
+  "heads": [],
+  "match": null,
+  "alt": [
+   "suċġa"
+  ]
+ },
+ "brycg": {
+  "group": "319 cg palatal",
+  "heads": [
+   "bryċġ"
+  ],
+  "match": "bryċġ"
+ },
+ "bycgan": {
+  "group": "319 cg palatal",
+  "heads": [
+   "byċġan"
+  ],
+  "match": "byċġan"
+ },
+ "secg": {
+  "group": "319 cg palatal",
+  "heads": [
+   "seċġ"
+  ],
+  "match": "seċġ"
+ },
+ "lecgan": {
+  "group": "319 cg palatal",
+  "heads": [
+   "leċġan"
+  ],
+  "match": "leċġan"
+ },
+ "cycgel": {
+  "group": "319 cg palatal",
+  "heads": [
+   "cyċġel"
+  ],
+  "match": "cyċġel"
+ },
+ "hrycg": {
+  "group": "319 cg palatal",
+  "heads": [
+   "hryċġ"
+  ],
+  "match": "hryċġ"
+ },
+ "licgan": {
+  "group": "319 cg palatal",
+  "heads": [
+   "liċġan"
+  ],
+  "match": "liċġan"
+ },
+ "mycg": {
+  "group": "319 cg palatal",
+  "heads": [
+   "myċġ"
+  ],
+  "match": "myċġ"
+ },
+ "secgan": {
+  "group": "319 cg palatal",
+  "heads": [
+   "seċġan"
+  ],
+  "match": "seċġan"
+ },
+ "wecg": {
+  "group": "319 cg palatal",
+  "heads": [
+   "weċġ"
+  ],
+  "match": "weċġ"
+ },
+ "dragan": {
+  "group": "320 g guttural",
+  "heads": [
+   "dragan"
+  ],
+  "match": "dragan"
+ },
+ "ēage": {
+  "group": "320 g guttural",
+  "heads": [
+   "ēage"
+  ],
+  "match": "ēage"
+ },
+ "stīgan": {
+  "group": "320 g guttural",
+  "heads": [
+   "stīgan"
+  ],
+  "match": "stīgan"
+ },
+ "āgan": {
+  "group": "320 g guttural",
+  "heads": [
+   "ā+gan",
+   "āgan",
+   "āgān"
+  ],
+  "match": "āgan"
+ },
+ "dagian": {
+  "group": "320 g guttural",
+  "heads": [
+   "dagian"
+  ],
+  "match": "dagian"
+ },
+ "duguþ": {
+  "group": "320 g guttural",
+  "heads": [
+   "duguþ"
+  ],
+  "match": "duguþ"
+ },
+ "belgan": {
+  "group": "320 g guttural",
+  "heads": [
+   "belgan"
+  ],
+  "match": "belgan"
+ },
+ "beorgan": {
+  "group": "320 g guttural",
+  "heads": [
+   "beorgan",
+   "beorġan"
+  ],
+  "match": "beorgan"
+ },
+ "boga": {
+  "group": "320 g guttural",
+  "heads": [
+   "boga"
+  ],
+  "match": "boga"
+ },
+ "būgan": {
+  "group": "320 g guttural",
+  "heads": [
+   "būgan"
+  ],
+  "match": "būgan"
+ },
+ "flēogan": {
+  "group": "320 g guttural",
+  "heads": [
+   "flēogan"
+  ],
+  "match": "flēogan"
+ },
+ "flēoge": {
+  "group": "320 g guttural",
+  "heads": [
+   "flēoge"
+  ],
+  "match": "flēoge"
+ },
+ "folgian": {
+  "group": "320 g guttural",
+  "heads": [
+   "folgian"
+  ],
+  "match": "folgian"
+ },
+ "fugol": {
+  "group": "320 g guttural",
+  "heads": [
+   "fugol"
+  ],
+  "match": "fugol"
+ },
+ "lagu": {
+  "group": "320 g guttural",
+  "heads": [
+   "lagu"
+  ],
+  "match": "lagu"
+ },
+ "lēogan": {
+  "group": "320 g guttural",
+  "heads": [
+   "lēogan"
+  ],
+  "match": "lēogan"
+ },
+ "maga": {
+  "group": "320 g guttural",
+  "heads": [
+   "maga",
+   "māga",
+   "head"
+  ],
+  "match": "maga"
+ },
+ "slōgon": {
+  "group": "320 g guttural",
+  "heads": [
+   "head"
+  ],
+  "match": null,
+  "alt": [
+   "slēan"
+  ]
+ },
+ "sugu": {
+  "group": "320 g guttural",
+  "heads": [
+   "sugu"
+  ],
+  "match": "sugu"
+ },
+ "swelgan": {
+  "group": "320 g guttural",
+  "heads": [
+   "swelgan"
+  ],
+  "match": "swelgan"
+ },
+ "dagas": {
+  "group": "320 g guttural",
+  "heads": [
+   "dagas",
+   "g"
+  ],
+  "match": "dagas"
+ },
+ "wegas": {
+  "group": "320 g guttural",
+  "heads": [
+   "wegas"
+  ],
+  "match": "wegas"
+ },
+ "biegan": {
+  "group": "320 g palatal",
+  "heads": [
+   "bīeġan",
+   "bīeġan"
+  ],
+  "match": null,
+  "alt": []
+ },
+ "ege": {
+  "group": "320 g palatal",
+  "heads": [
+   "eġe",
+   "ēge"
+  ],
+  "match": "eġe"
+ },
+ "sige": {
+  "group": "320 g palatal",
+  "heads": [
+   "siġe",
+   "sige"
+  ],
+  "match": "siġe"
+ },
+ "wæg": {
+  "group": "320 g palatal",
+  "heads": [
+   "wǣġ",
+   "wæġ",
+   "head"
+  ],
+  "match": "wæġ"
+ },
+ "byge": {
+  "group": "320 g palatal",
+  "heads": [
+   "byġe"
+  ],
+  "match": "byġe"
+ },
+ "eglan": {
+  "group": "320 g palatal",
+  "heads": [
+   "eġlan"
+  ],
+  "match": "eġlan"
+ },
+ "hyge": {
+  "group": "320 g palatal",
+  "heads": [
+   "hyġe"
+  ],
+  "match": "hyġe"
+ },
+ "lyge": {
+  "group": "320 g palatal",
+  "heads": [
+   "lyge",
+   "lyġe",
+   "head",
+   "head"
+  ],
+  "match": "lyge",
+  "alt": []
+ },
+ "myrgþ": {
+  "group": "320 g palatal",
+  "heads": [
+   "myrhþ"
+  ],
+  "match": null,
+  "alt": []
+ },
+ "fægen": {
+  "group": "320 g palatal",
+  "heads": [
+   "fæġen"
+  ],
+  "match": "fæġen"
+ },
+ "fæger": {
+  "group": "320 g palatal",
+  "heads": [
+   "fæġer"
+  ],
+  "match": "fæġer"
+ },
+ "mægen": {
+  "group": "320 g palatal",
+  "heads": [
+   "mæġen",
+   "head"
+  ],
+  "match": "mæġen"
+ },
+ "nægel": {
+  "group": "320 g palatal",
+  "heads": [
+   "næġel"
+  ],
+  "match": "næġel"
+ },
+ "slægen": {
+  "group": "320 g palatal",
+  "heads": [
+   "slæġen",
+   "head"
+  ],
+  "match": "slæġen"
+ },
+ "tægel": {
+  "group": "320 g palatal",
+  "heads": [
+   "tæġel"
+  ],
+  "match": "tæġel"
+ },
+ "dæges": {
+  "group": "320 g palatal",
+  "heads": [
+   "dæġes",
+   "g"
+  ],
+  "match": "dæġes"
+ },
+ "weges": {
+  "group": "320 g palatal",
+  "heads": [
+   "weġes",
+   "head"
+  ],
+  "match": "weġes"
+ },
+ "mearg": {
+  "group": "323 g guttural final",
+  "heads": [
+   "mearg"
+  ],
+  "match": "mearg"
+ },
+ "dāg": {
+  "group": "323 g guttural final",
+  "heads": [
+   "dāg"
+  ],
+  "match": "dāg"
+ },
+ "plōg": {
+  "group": "323 g guttural final",
+  "heads": [
+   "plōg"
+  ],
+  "match": "plōg"
+ },
+ "stāg": {
+  "group": "323 g guttural final",
+  "heads": [
+   "stāg",
+   "head"
+  ],
+  "match": "stāg"
+ },
+ "trog": {
+  "group": "323 g guttural final",
+  "heads": [
+   "trog"
+  ],
+  "match": "trog"
+ },
+ "dæg": {
+  "group": "324 g palatal final",
+  "heads": [
+   "dæġ"
+  ],
+  "match": "dæġ"
+ },
+ "mæg": {
+  "group": "324 g palatal final",
+  "heads": [
+   "mǣġ",
+   "mæġ",
+   "head"
+  ],
+  "match": "mæġ"
+ },
+ "weg": {
+  "group": "324 g palatal final",
+  "heads": [
+   "weġ"
+  ],
+  "match": "weġ"
+ },
+ "ǣnig": {
+  "group": "324 g palatal final",
+  "heads": [
+   "ǣniġ"
+  ],
+  "match": "ǣniġ"
+ },
+ "bodig": {
+  "group": "324 g palatal final",
+  "heads": [
+   "bodiġ"
+  ],
+  "match": "bodiġ"
+ },
+ "dysig": {
+  "group": "324 g palatal final",
+  "heads": [
+   "dysiġ"
+  ],
+  "match": "dysiġ"
+ },
+ "hālig": {
+  "group": "324 g palatal final",
+  "heads": [
+   "hāliġ"
+  ],
+  "match": "hāliġ"
+ },
+ "hefig": {
+  "group": "324 g palatal final",
+  "heads": [
+   "hefiġ"
+  ],
+  "match": "hefiġ"
+ },
+ "manig": {
+  "group": "324 g palatal final",
+  "heads": [
+   "maniġ",
+   "head"
+  ],
+  "match": "maniġ"
+ }
+}

@@ -9,3 +9,11 @@ The upstream morphological generator Perl code and data is (c) Ondřej Tichý, i
 Changes made to the morphology generator in this repository by Christopher Malek are released under the MIT license.
 
 All other code implemented directly by Christopher Malek, also released under the MIT license.
+
+Wiktionary content via kaikki.org Wiktextract is licensed under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). It is used in the
+palatalization snapshot, the palatalization word list and the Latin form list.
+The extracts were retrieved on 2026-12-17 from
+https://kaikki.org/dictionary/Old%20English/kaikki.org-dictionary-OldEnglish.jsonl
+and
+https://kaikki.org/dictionary/Latin/kaikki.org-dictionary-Latin.jsonl.

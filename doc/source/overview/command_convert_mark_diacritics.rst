@@ -20,6 +20,8 @@ directory using the input filename stem and extension:
 - **--ambiguities-output**: default ``stem.anomalies.extension`` (e.g. ``poem.anomalies.txt``).
 - **--unknown-output**: default ``stem.unknown.extension`` (e.g. ``poem.unknown.txt``).
 - **--unaligned-output**: default ``stem.unaligned.extension`` (e.g. ``poem.unaligned.txt``).
+- **--no-latin-detection**: mark Latin runs as if they were Old English.
+  The database check still runs.
 
 Example with defaults (only input required):
 
@@ -35,6 +37,23 @@ Example with explicit paths:
 
 The workflow and data pipeline described below are the same ones used by that
 command path.
+
+Requirements
+------------
+
+``mark-diacritics`` needs the dictionary database built with
+``wyrdcraeft dictionary build --with-morphology``. At startup it fails,
+before reading the source, when the database file is missing or any of
+``bt_entries``, ``bt_senses``, ``bt_variants`` or ``forms`` is empty. The
+message names the database path and that command. The check runs even with
+``--no-latin-detection``, so the command behaves the same way on every run.
+
+The database comes from a flawed Bosworth-Toller OCR still being cleaned
+up in ``boslexicon``. Morphology covers only part of the lemmas, and late
+Old English spelling varies, so the detector never treats a missing word
+as Latin by itself. Latin forms come from the packaged list
+``wyrdcraeft/etc/diacritic/latin/latin_forms.txt.xz``, never from the
+database, which is built for an Old English dictionary.
 
 Purpose
 -------
@@ -55,8 +74,71 @@ It also emits:
 - an **unknown-words report** listing lexical tokens that were not found in the macron index;
 - an **unaligned-words report** listing tokens that are in the index but whose index form cannot be matched letter-for-letter to the source (``ð``/``þ``, case, and hyphens/dashes are ignored when matching). These tokens are left unchanged. The usual cause is an index entry that maps a variant spelling to a different headword.
 
+Runtime processing flow
+-----------------------
+
+The command first checks the dictionary database, then works through the
+text one line at a time. On each line it finds Latin runs and leaves those
+tokens unchanged. See :ref:`mark-diacritics-latin`. Remaining tokens are
+lexical: a run of letters and their combining marks, which may contain
+hyphens or en/em dashes between its parts. For each remaining token:
+
+1. Normalize the token to get its lookup key. See
+   :ref:`mark-diacritics-normalization`.
+2. Look the key up in the macron index and copy the marks of the index form
+   onto the source letters. See :ref:`mark-diacritics-lookup`. A key that is
+   not in the index goes to the unknown-words report, an index form that
+   cannot be lined up with the source goes to the unaligned-words report, and
+   an ambiguous key that the ambiguity policy does not resolve goes to the
+   ambiguity report. Those tokens leave this step unchanged.
+3. Add palatal dots to ``c`` and ``g``. See
+   :ref:`mark-diacritics-palatalization`. This step runs on every token that
+   was not skipped as Latin, including the ones step 2 left unchanged.
+
+Tokens keep their combining marks, so text in decomposed (NFD) form is handled
+without being split, and en/em dashes between word parts are treated like
+hyphens. The files the command writes are described in
+:ref:`mark-diacritics-outputs`.
+
+.. _mark-diacritics-normalization:
+
+Normalization rules
+-------------------
+
+Normalization is intentionally conservative and stable:
+
+- lowercase input
+- replace ``ð`` with ``þ``
+- decompose Unicode and remove combining marks
+- remove internal hyphen/dash characters
+- preserve core Old English letters such as ``æ`` and ``þ``
+
+These rules are used both while building the canonical list and while
+normalizing input tokens at runtime for lookup.
+
+.. _mark-diacritics-lookup:
+
+Index lookup and mark transfer
+------------------------------
+
+The macron index maps each normalized key either to one form (``unique``) or
+to several candidate forms (``ambiguous``).
+
+Copying marks onto the source
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For a key in ``unique``, the command aligns the index form with the source
+token and copies its marks onto the source letters. The index form never
+replaces the source token. If the letters cannot be aligned, the source token
+is kept and an unaligned row is written.
+
+A diphthong (``ea``, ``eo``, ``ie``, ``io``, not separated by a hyphen in the
+index form) is treated as one unit whose macron goes on the first vowel. A
+source that already marks either vowel of the diphthong gets nothing added to
+it.
+
 Standard element forms
-----------------------
+~~~~~~~~~~~~~~~~~~~~~~
 
 Some prefixes and compound elements have one standard spelling, because
 Bosworth-Toller's mark variants (``ā-``/``a-``, ``fōr-``/``for-``) are an
@@ -76,8 +158,20 @@ ambiguous keys whose options then agree are applied without an ambiguity row.
 A source that already writes ``ā-`` or ``fōr-`` keeps it: the command only adds
 marks.
 
+Ambiguous keys
+~~~~~~~~~~~~~~
+
+For a key in ``ambiguous`` whose options all have the same letters and marks
+(ignoring hyphens, case, ``ð``/``þ`` and diphthong style), the key collapses:
+it is applied like a unique entry and no ambiguity row is written. A key the
+user marked completed with ``diacritic-disambiguate`` never collapses.
+
+Any other ambiguous key is handled by the ambiguity policy below. A token the
+policy does not resolve is kept as written and gets an ambiguity row listing
+its options.
+
 Ambiguity policy
-----------------
+~~~~~~~~~~~~~~~~
 
 An ambiguous key that does not collapse is handled by ``--ambiguity-policy``:
 
@@ -98,56 +192,69 @@ review exactly the guesses. Tokens left unchanged have both ``null``. To veto a
 key, edit the index file directly. The command's summary line counts them as
 ``Guessed``.
 
-Normalization rules
--------------------
+.. _mark-diacritics-palatalization:
 
-Normalization is intentionally conservative and stable:
+Palatalization rules
+--------------------
 
-- lowercase input
-- replace ``ð`` with ``þ``
-- decompose Unicode and remove combining marks
-- remove internal hyphen/dash characters
-- preserve core Old English letters such as ``æ`` and ``þ``
+After the index step, every remaining token is palatalized one
+dash-separated segment at a time. The palatalizer tries a palatalization
+override, then the palatalization word list, then a compound split, then
+the ``g`` and ``c`` rules on each word part. It only adds a dot above an
+existing ``c`` or ``g``, keeps the case of the source (*GECYNDE* becomes
+*ĠECYNDE*), and leaves a ``ġ`` or ``ċ`` that is already in the source as
+it is. A token that contains hyphens or en/em dashes is handled one part
+at a time, so *ge-bed* becomes *ġe-bed*.
 
-These rules are used both while building the canonical list and while
-normalizing input tokens at runtime for lookup.
+A token is settled when the macron step found it in the index and wrote
+one form. Settled segments, and any segment that already has macrons,
+match override and word-list entries exactly. An unsettled macronless
+segment matches by bare spelling only when every snapshot form and
+override with that spelling agrees.
 
-Runtime processing flow
------------------------
+The full rules, the prefix and onset lists, the word list, the overrides
+and the measured accuracy are on :doc:`palatalization`.
 
-For each lexical token:
+.. _mark-diacritics-latin:
 
-1. Normalize token with the rules above.
-2. Lookup in macron index:
+Latin runs
+----------
 
-   - if key in ``unique``: align the index form with the source token and
-     copy its marks onto the source letters (the index form never replaces the
-     source token); if the letters cannot be aligned, keep the source token and
-     emit an unaligned row. A diphthong (``ea``, ``eo``, ``ie``, ``io``, not
-     separated by a hyphen in the index form) is treated as one unit whose macron
-     goes on the first vowel; a source that already marks either vowel gets
-     nothing added to it.
-   - if key in ``ambiguous`` and every option has the same letters and marks
-     (hyphens, case, ``ð``/``þ`` and diphthong style ignored): apply it like a
-     unique entry and emit no ambiguity row. A key the user marked completed
-     is never treated this way
-   - if key in ``ambiguous`` otherwise: keep source token, emit ambiguity row with options
+Some texts mix Latin into Old English. ``mark-diacritics`` finds runs of
+Latin words and leaves them exactly as written: no macrons, no dots. A
+word counts as Latin only when the macron index and the ``forms`` table
+do not know it and the packaged Latin form list has it. A missing
+dictionary word is never treated as Latin for that reason alone.
 
-3. Apply ``g`` palatalization rules (a ``g`` before a back vowel stays velar,
-   e.g. *stīgan*, *wiga*).
-4. Apply ``c`` palatalization rules (historically informed: ``c`` before /i, iː/ or
-   word-initial before other front vowels, and ``c`` after /i/, /i:/ unless a back
-   vowel follows). A pre-i-mutation “only back” check and a blocklist avoid
-   palatalizing ``c`` when the adjacent front vowel derives from i-mutation (e.g.
-   *cyning*). The ``c`` of ``sc`` is never dotted.
+A line is split into sentences at ``.``, ``;``, ``:``, ``!`` or ``?``
+followed by a space, and at ``(`` and ``)``. A Latin token is skipped
+only if a neighboring token is also Latin. A single Latin word in an Old
+English sentence is marked as usual. Skipped tokens keep their word
+numbers in the reports and are not listed as unknown words.
 
-Tokens keep their combining marks, so text in decomposed (NFD) form is handled
-without being split, and en/em dashes between word parts are treated like
-hyphens.
+The command's summary line prints ``Latin skipped: N``.
+``--no-latin-detection`` turns detection off and marks those tokens as
+Old English. The database requirement still applies.
 
-The command writes:
+.. _mark-diacritics-outputs:
 
-- **Marked output text file** (default: ``stem.fixed.extension``).
-- **Ambiguity report** (default: ``stem.anomalies.extension``): JSON array of objects with ``line_number``, ``word_number``, ``word``, and ``options``. Each option is an object with ``form`` (the candidate marked form), and when available from the index, ``part_of_speech`` and ``definitions``, so POS and meaning are attached to each choice for context when deciding.
-- **Unknown-words report** (default: ``stem.unknown.extension``): JSON array of objects with ``line_number``, ``word_number``, and ``word`` for each token not found in the macron index.
-- **Unaligned-words report** (default: ``stem.unaligned.extension``): JSON array of objects with ``line_number``, ``word_number``, ``word``, and ``index_form`` for each token left unchanged because the index form could not be aligned to it.
+Output files
+------------
+
+The command writes four files:
+
+- The marked text, to ``stem.fixed.extension`` by default.
+- The ambiguity report, to ``stem.anomalies.extension`` by default. It is a
+  JSON array of objects with ``line_number``, ``word_number``, ``word``,
+  ``options``, ``applied_form`` and ``policy``. Each option has ``form`` (the
+  candidate marked form) and, when the index has them, ``part_of_speech`` and
+  ``definitions``, so each choice carries its part of speech and meaning.
+  ``applied_form`` and ``policy`` are described in the ambiguity policy
+  section above.
+- The unknown-words report, to ``stem.unknown.extension`` by default. It is a
+  JSON array of objects with ``line_number``, ``word_number`` and ``word`` for
+  each token not found in the macron index.
+- The unaligned-words report, to ``stem.unaligned.extension`` by default. It
+  is a JSON array of objects with ``line_number``, ``word_number``, ``word``
+  and ``index_form`` for each token left unchanged because the index form
+  could not be aligned to it.

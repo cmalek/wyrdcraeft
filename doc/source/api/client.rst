@@ -36,7 +36,7 @@ TEI Ingestor
 Diacritical Marking
 -------------------
 
-These classes are used to mark diacritical marks in Old English text that lack them, based on a pre-built index of attested forms from the Bosworth-Toller Old English Dictionary and ``g`` and ``c`` palatalization rules. ``c`` palatalization follows historically informed rules (e.g. ``c`` before /i, iː/ or word-initial before other front vowels; ``c`` after /i/, /iː/ unless a back vowel follows), a pre‑i‑mutation “only back” heuristic, and a blocklist for i‑mutation exceptions; ``sc`` → ``sċ`` is planned as a separate follow‑up.
+These classes are used to mark diacritical marks in Old English text that lack them, based on a pre-built index of attested forms from the Bosworth-Toller Old English Dictionary and the palatalization pipeline of ADR 0029. ``Palatalizer`` tries an override, then the word list, then a compound split, then the ``g`` and ``c`` rules on each word part. ``LatinRunDetector`` finds Latin runs that ``mark-diacritics`` leaves unmarked (ADR 0030).
 
 .. autoclass:: wyrdcraeft.services.markup.MacronApplicator
     :members:
@@ -44,6 +44,11 @@ These classes are used to mark diacritical marks in Old English text that lack t
     :show-inheritance:
 
 .. autoclass:: wyrdcraeft.services.palatalization.palatalizer.Palatalizer
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. autoclass:: wyrdcraeft.services.latin.detector.LatinRunDetector
     :members:
     :undoc-members:
     :show-inheritance:
