@@ -1,0 +1,12 @@
+# Palatalization overrides (ADR 0029). Hand-edited. Each line is a form as it
+# should come out, then a comment naming the source.
+gǣst  # Modern English "guest" keeps Norse hard g; Wiktionary also has ġæst
+iċ  # Wiktionary's entries disagree; Wright §311
+cēne  # Wright §310; Wiktionary has both cēne and ċēne
+bæc  # Wright §310; Wiktionary has both bæc and bæċ
+sticca  # Wright §310
+æcer  # Wright §310
+hnecca  # Wright §310
+nicea  # Latin place name, Institutes of Polity
+cicero  # Latin name, found while scoring held-out texts
+gildas  # Latin name, found while scoring held-out texts
