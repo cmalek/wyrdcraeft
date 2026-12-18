@@ -131,11 +131,13 @@ that fits is used:
 - The first element has at least 2 letters, and its bare spelling is a
   known word: a key in the macron index or any Wiktionary Old English
   form.
-- The final element has at least 5 letters and matches a snapshot form,
-  by the same exact or bare matching as the word list. It may not start
-  with ``lic`` or ``līc`` (the ``-līċ`` suffix is the rules' job) and may
-  not be ``cenne`` or ``cende``, which would split ``þenċende`` and
-  ``sēċende`` wrongly.
+- The final element has at least 5 letters and matches a snapshot form
+  by exact key: the same letters and vowel lengths. A macronless final
+  element therefore matches only a macronless snapshot spelling, and does
+  not take snapshot dots through the bare matching an unsettled word-list
+  lookup would use. It may not start with ``lic`` or ``līc`` (the
+  ``-līċ`` suffix is the rules' job) and may not be ``cenne`` or
+  ``cende``, which would split ``þenċende`` and ``sēċende`` wrongly.
 - The first element takes its dots from the word list or, failing that,
   from the rules. The final element takes the snapshot form's dots.
 

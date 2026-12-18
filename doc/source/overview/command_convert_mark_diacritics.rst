@@ -224,13 +224,27 @@ Some texts mix Latin into Old English. ``mark-diacritics`` finds runs of
 Latin words and leaves them exactly as written: no macrons, no dots. A
 word counts as Latin only when the macron index and the ``forms`` table
 do not know it and the packaged Latin form list has it. A missing
-dictionary word is never treated as Latin for that reason alone.
+dictionary word is never treated as Latin for that reason alone. A token
+whose letters include ``þ``, ``ð``, ``æ`` or ``ƿ``, or ``ä``, or that
+already dots a ``c`` or ``g``, is Old English for certain. A one-letter
+token, and any other token that is neither known Old English nor a Latin
+form, is neutral.
 
 A line is split into sentences at ``.``, ``;``, ``:``, ``!`` or ``?``
-followed by a space, and at ``(`` and ``)``. A Latin token is skipped
-only if a neighboring token is also Latin. A single Latin word in an Old
-English sentence is marked as usual. Skipped tokens keep their word
-numbers in the reports and are not listed as unknown words.
+followed by a space, and at ``(`` and ``)``. Within each sentence the
+detector applies three rules, the same rules ADR 0030 states:
+
+1. A neutral token, or a known Old English token that is also in the
+   Latin form list, becomes Latin when the nearest non-neutral tokens on
+   both sides are Latin. A known Old English word that is not a Latin
+   form stays Old English.
+2. If the sentence has at least two Latin tokens and no token that is
+   Old English for certain, every token in it becomes Latin.
+3. A Latin token is skipped only if a neighboring token is also Latin.
+   A single Latin word in an Old English sentence is marked as usual.
+
+Skipped tokens keep their word numbers in the reports and are not listed
+as unknown words.
 
 The command's summary line prints ``Latin skipped: N``.
 ``--no-latin-detection`` turns detection off and marks those tokens as
