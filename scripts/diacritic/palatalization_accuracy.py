@@ -61,7 +61,7 @@ class _CatalogText:
     source: str
     #: ``held out`` or ``tuning``.
     role: str
-    #: Normalization applied before scoring.
+    #: Text preparation and scoring extents declared in the RST sources section.
     normalization: str
 
 
@@ -105,7 +105,7 @@ _CATALOG: Final[tuple[_CatalogText, ...]] = (
             "Dumbarton Oaks Medieval Library 66, 2020, pp. 60–99"  # noqa: RUF001
         ),
         role="tuning",
-        normalization="none",
+        normalization=("palatalization gold: lines 1-84; Latin skipped: full file"),
     ),
 )
 
@@ -489,6 +489,17 @@ def _source_sections(
                 "",
                 f"Normalization: {entry.normalization}",
                 "",
+                *(
+                    [
+                        (
+                            "Palatalization is scored on lines 1-84. "
+                            "Latin skipped is counted on the full file."
+                        ),
+                        "",
+                    ]
+                    if entry.role == "tuning"
+                    else []
+                ),
                 f"Retrieved: {_RETRIEVED}",
                 "",
             ]
