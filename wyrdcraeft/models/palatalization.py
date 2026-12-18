@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 #: Base letter plus length flag, one pair per letter.
 SpellingKey = tuple[tuple[str, bool], ...]
@@ -189,6 +192,28 @@ class RuleDecision:
     dotted: bool
     #: Rule identifier that produced the decision.
     rule: str
+
+
+@dataclass(frozen=True)
+class WiktionarySnapshot:
+    """
+    Consensus Wiktionary palatal dots and the known Old English word set.
+
+    ``forms`` maps each non-conflicting spelling key from a dotted entry to
+    its palatal-dot pattern. ``known_words`` holds bare spellings of every
+    all-letter headword and form.
+    """
+
+    #: Spelling key to consensus palatal-dot pattern.
+    forms: Mapping[SpellingKey, DotPattern]
+    #: Bare spellings of every all-letter Wiktionary headword and form.
+    known_words: frozenset[str]
+    #: Spelling keys seen in dotted entries, including conflicts.
+    spellings: int
+    #: Keys dropped because Wiktionary entries disagreed on dots.
+    conflicting: int
+    #: Retrieval date of the kaikki.org extract, ``YYYY-MM-DD``.
+    retrieved: str
 
 
 def _apply_mark(letter: SpelledLetter, mark: str) -> SpelledLetter:
