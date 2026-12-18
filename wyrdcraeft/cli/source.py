@@ -15,12 +15,22 @@ from rich.progress import (
 )
 
 from ..models import TextMetadata
+from ..paths import get_canonical_db_path
+from ..services.dictionary.query import (
+    MARK_DIACRITICS_REQUIRED_TABLES,
+    DictionaryIndexNotPopulated,
+    require_populated_dictionary_index,
+)
 from ..services.ingest.pipeline import DocumentIngestor
+from ..services.latin.detector import LatinRunDetector
+from ..services.latin.forms import LatinFormList
+from ..services.latin.known_old_english import FormsTableLookup, KnownOldEnglishForms
 from ..services.markup import DiacriticRestorer, MacronApplicator
 from .utils import console, print_error, print_info
 
 if TYPE_CHECKING:
     from ..models.diacritics import AmbiguityPolicy
+    from ..settings import Settings
 
 
 @click.group(name="source")
@@ -134,6 +144,84 @@ def _mark_diacritics_derived_path(source: Path, infix: str) -> Path:
     return source.parent / (source.stem + infix + source.suffix)
 
 
+def _canonical_mark_diacritics_db_path(ctx: click.Context) -> Path:
+    """
+    Resolve the canonical dictionary database path for mark-diacritics.
+
+    Args:
+        ctx: Click context holding loaded settings.
+
+    Returns:
+        Canonical SQLite path under the configured app data directory.
+
+    """
+    settings: Settings | None = ctx.obj.get("settings")
+    return get_canonical_db_path(
+        app_data_dir=settings.app_data_dir if settings is not None else None
+    )
+
+
+def _require_mark_diacritics_database(db_path: Path) -> None:
+    """
+    Fail unless the dictionary database has the tables mark-diacritics needs.
+
+    Args:
+        db_path: Canonical SQLite path to inspect.
+
+    Raises:
+        click.ClickException: The database file is missing or required tables
+            are empty.
+
+    """
+    try:
+        require_populated_dictionary_index(
+            db_path, tables=MARK_DIACRITICS_REQUIRED_TABLES
+        )
+    except FileNotFoundError as exc:
+        msg = (
+            f"Dictionary database not found: {db_path}. "
+            "Run `wyrdcraeft dictionary build --with-morphology`."
+        )
+        raise click.ClickException(msg) from exc
+    except DictionaryIndexNotPopulated as exc:
+        missing = ", ".join(exc.empty_tables)
+        msg = (
+            f"Dictionary database {exc.db_path} is missing required tables: "
+            f"{missing}. Run `wyrdcraeft dictionary build --with-morphology`."
+        )
+        raise click.ClickException(msg) from exc
+
+
+def _latin_run_detector(
+    applicator: MacronApplicator, db_path: Path
+) -> tuple[LatinRunDetector, FormsTableLookup]:
+    """
+    Build a Latin-run detector bound to the macron index and forms table.
+
+    Args:
+        applicator: Macron applicator whose index keys count as known OE.
+        db_path: Canonical SQLite path that holds the ``forms`` table.
+
+    Returns:
+        Detector and the open forms lookup. The caller must close the lookup.
+
+    """
+    lookup = FormsTableLookup(db_path)
+    try:
+        detector = LatinRunDetector(
+            LatinFormList.load(),
+            KnownOldEnglishForms(
+                frozenset(applicator.index.unique)
+                | frozenset(applicator.index.ambiguous),
+                lookup,
+            ),
+        )
+    except Exception:
+        lookup.close()
+        raise
+    return detector, lookup
+
+
 @reading_group.command(
     name="mark-diacritics",
     help=(
@@ -180,13 +268,21 @@ def _mark_diacritics_derived_path(source: Path, infix: str) -> Path:
         "one with all the marks its options have (a guess)."
     ),
 )
+@click.option(
+    "--no-latin-detection",
+    is_flag=True,
+    help="Mark Latin runs as if they were Old English.",
+)
+@click.pass_context
 def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
+    ctx: click.Context,
     source: Path,
     output: Path | None,
     ambiguities_output: Path | None,
     unknown_output: Path | None,
     unaligned_output: Path | None,
     ambiguity_policy: AmbiguityPolicy,
+    no_latin_detection: bool,
 ) -> None:
     """
     Restore diacritics in a source text and emit ambiguity and unknown-word reports.
@@ -196,6 +292,7 @@ def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
     poem.anomalies.txt, poem.unknown.txt).
 
     Args:
+        ctx: Click context with CLI runtime options.
         source: Input text file path.
         output: Marked output text file path. Default: stem + '.fixed' + extension.
         ambiguities_output: Output path for ambiguity report JSON.
@@ -203,6 +300,7 @@ def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
         unaligned_output: Output path for unaligned-words report JSON.
         ambiguity_policy: ``auto``, ``leave`` or ``union``; guessed tokens stay in
             the ambiguity report with the form written and the policy.
+        no_latin_detection: Mark Latin runs as if they were Old English.
 
     """
     resolved_output = (
@@ -227,16 +325,28 @@ def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
         else _mark_diacritics_derived_path(source, ".unaligned")
     )
 
+    db_path = _canonical_mark_diacritics_db_path(ctx)
+    _require_mark_diacritics_database(db_path)
+
     try:
         text = source.read_text(encoding="utf-8")
     except OSError as e:
         msg = f"Failed to read source file {source}: {e}"
         raise click.ClickException(msg) from e
 
-    restorer = DiacriticRestorer(
-        macron_applicator=MacronApplicator(policy=ambiguity_policy)
-    )
-    result = restorer.restore_text(text)
+    applicator = MacronApplicator(policy=ambiguity_policy)
+    lookup: FormsTableLookup | None = None
+    detector: LatinRunDetector | None = None
+    try:
+        if not no_latin_detection:
+            detector, lookup = _latin_run_detector(applicator, db_path)
+        restorer = DiacriticRestorer(
+            macron_applicator=applicator, latin_detector=detector
+        )
+        result = restorer.restore_text(text)
+    finally:
+        if lookup is not None:
+            lookup.close()
 
     resolved_output.parent.mkdir(parents=True, exist_ok=True)
     resolved_output.write_text(result.marked_text, encoding="utf-8")
@@ -275,5 +385,6 @@ def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
         f"Successfully marked diacritics for {source} -> {resolved_output}. "
         f"Ambiguities: {len(result.ambiguities)}, Unknowns: {len(result.unknowns)}, "
         f"Unaligned: {len(result.unaligned)}, "
-        f"Guessed: {sum(1 for a in result.ambiguities if a.policy)}"
+        f"Guessed: {sum(1 for a in result.ambiguities if a.policy)}, "
+        f"Latin skipped: {result.latin_skipped}"
     )

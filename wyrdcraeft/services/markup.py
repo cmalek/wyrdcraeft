@@ -29,6 +29,8 @@ from .standard_elements import StandardElements
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from .latin.detector import LatinRunDetector
+
 #: Module logger.
 LOGGER = logging.getLogger(__name__)
 
@@ -940,6 +942,7 @@ class DiacriticRestorer:
     Args:
         macron_applicator: Optional preconfigured macron applicator.
         palatalizer: Optional preconfigured palatalizer.
+        latin_detector: Optional Latin-run detector; ``None`` skips nothing.
         macron_index_path: Macron index path used when applicator is omitted.
 
     """
@@ -948,6 +951,7 @@ class DiacriticRestorer:
         self,
         macron_applicator: MacronApplicator | None = None,
         palatalizer: Palatalizer | None = None,
+        latin_detector: LatinRunDetector | None = None,
         macron_index_path: Path = DEFAULT_MACRON_INDEX_PATH,
     ):
         """
@@ -956,6 +960,7 @@ class DiacriticRestorer:
         Args:
             macron_applicator: Optional preconfigured macron applicator.
             palatalizer: Optional preconfigured palatalizer.
+            latin_detector: Optional Latin-run detector; ``None`` skips nothing.
             macron_index_path: Macron index path used when applicator is omitted.
 
         """
@@ -972,6 +977,28 @@ class DiacriticRestorer:
             )
         #: Palatalization component.
         self.palatalizer = palatalizer
+        #: Latin-run detector; ``None`` leaves every token eligible for marking.
+        self.latin_detector = latin_detector
+
+    def _skipped_latin_indexes(
+        self, line: str, matches: list[re.Match[str]]
+    ) -> frozenset[int]:
+        """
+        Indexes of ``matches`` that belong to a Latin run on ``line``.
+
+        Args:
+            line: Source line that the matches index into.
+            matches: Lexical-token matches from ``LEXICAL_TOKEN_RE``.
+
+        Returns:
+            Indexes into ``matches`` that should stay unmarked.
+
+        """
+        if self.latin_detector is None:
+            return frozenset()
+        return self.latin_detector.skipped_indexes(
+            line, [match.span() for match in matches]
+        )
 
     def restore_text(self, text: str) -> DiacriticRestorationResult:
         """
@@ -1007,7 +1034,8 @@ class DiacriticRestorer:
         Restore diacritics on one line, keeping separators verbatim.
 
         Side Effects:
-            Appends ambiguity, unknown and unaligned rows to ``result``.
+            Appends ambiguity, unknown and unaligned rows to ``result``, and
+            increments ``result.latin_skipped`` for each skipped Latin token.
 
         Args:
             line: Line of text including its line ending.
@@ -1020,10 +1048,17 @@ class DiacriticRestorer:
         """
         segments: list[str] = []
         last_end = 0
-        for word_counter, match in enumerate(LEXICAL_TOKEN_RE.finditer(line), start=1):
+        matches = list(LEXICAL_TOKEN_RE.finditer(line))
+        skipped = self._skipped_latin_indexes(line, matches)
+        for word_counter, match in enumerate(matches, start=1):
             start, end = match.span()
             token = match.group(0)
             segments.append(line[last_end:start])
+            if word_counter - 1 in skipped:
+                result.latin_skipped += 1
+                segments.append(token)
+                last_end = end
+                continue
 
             macroned, ambiguity, is_unknown, index_form = self.macron_applicator.apply(
                 token, line_number=line_idx, word_number=word_counter

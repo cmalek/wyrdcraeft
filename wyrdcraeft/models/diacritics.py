@@ -127,6 +127,8 @@ class DiacriticRestorationResult(BaseModel):
     unknowns: list[UnknownToken] = Field(default_factory=list)
     #: Tokens in the index whose display form could not be aligned to the source.
     unaligned: list[UnalignedToken] = Field(default_factory=list)
+    #: Count of Latin-run tokens left unmarked.
+    latin_skipped: int = 0
 
 
 class MacronFormAnnotation(BaseModel):

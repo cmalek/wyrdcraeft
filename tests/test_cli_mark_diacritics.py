@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from wyrdcraeft.cli.cli import cli
 from wyrdcraeft.models.diacritics import (
     AmbiguityOption,
@@ -10,6 +12,20 @@ from wyrdcraeft.models.diacritics import (
     MacronAmbiguity,
     UnknownToken,
 )
+
+
+@pytest.fixture(autouse=True)
+def _stub_mark_diacritics_database_and_latin(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep existing CLI tests off the real dictionary database and Latin list."""
+    monkeypatch.setattr(
+        "wyrdcraeft.cli.source.require_populated_dictionary_index",
+        lambda *_args, **_kwargs: None,
+    )
+    monkeypatch.setattr("wyrdcraeft.cli.source.LatinFormList", MagicMock())
+    monkeypatch.setattr("wyrdcraeft.cli.source.FormsTableLookup", MagicMock())
+    detector_cls = MagicMock()
+    detector_cls.return_value.skipped_indexes.return_value = frozenset()
+    monkeypatch.setattr("wyrdcraeft.cli.source.LatinRunDetector", detector_cls)
 
 
 @patch("wyrdcraeft.cli.source.DiacriticRestorer")
@@ -220,3 +236,83 @@ def test_source_mark_diacritics_counts_guessed_tokens(
 
     assert result.exit_code == 0, result.output
     assert any("Guessed: 1" in m for m in messages)
+
+
+def test_mark_diacritics_fails_when_database_is_missing(
+    runner,
+    temp_dir,
+    isolated_morphology_app_data,  # noqa: ARG001
+    monkeypatch,
+):
+    import wyrdcraeft.cli.source as source_module
+    from wyrdcraeft.services.dictionary.query import require_populated_dictionary_index
+
+    monkeypatch.setattr(
+        source_module,
+        "require_populated_dictionary_index",
+        require_populated_dictionary_index,
+    )
+    source_file = temp_dir / "poem.txt"
+    source_file.write_text("cild", encoding="utf-8")
+    result = runner.invoke(cli, ["source", "mark-diacritics", str(source_file)])
+    assert result.exit_code == 1
+    assert "dictionary build --with-morphology" in result.output
+    assert not (temp_dir / "poem.fixed.txt").exists()
+
+
+def test_mark_diacritics_fails_when_forms_table_is_missing(
+    runner, temp_dir, monkeypatch
+):
+    import wyrdcraeft.cli.source as source_module
+    from wyrdcraeft.services.dictionary.query import DictionaryIndexNotPopulated
+
+    def missing_forms(db_path, *, tables):  # noqa: ARG001
+        raise DictionaryIndexNotPopulated(db_path, ("forms",))
+
+    monkeypatch.setattr(
+        source_module, "require_populated_dictionary_index", missing_forms
+    )
+    source_file = temp_dir / "poem.txt"
+    source_file.write_text("cild", encoding="utf-8")
+    for extra in ([], ["--no-latin-detection"]):
+        result = runner.invoke(
+            cli, ["source", "mark-diacritics", str(source_file), *extra]
+        )
+        assert result.exit_code == 1
+        assert "missing required tables: forms" in result.output
+        assert "dictionary build --with-morphology" in result.output
+
+
+@patch("wyrdcraeft.cli.source.DiacriticRestorer")
+def test_no_latin_detection_builds_no_detector(mock_restorer_cls, runner, temp_dir):
+    import wyrdcraeft.cli.source as source_module
+
+    mock_restorer_cls.return_value.restore_text.return_value = (
+        DiacriticRestorationResult(marked_text="x")
+    )
+    source_file = temp_dir / "s.txt"
+    source_file.write_text("x", encoding="utf-8")
+    result = runner.invoke(
+        cli, ["source", "mark-diacritics", str(source_file), "--no-latin-detection"]
+    )
+    assert result.exit_code == 0, result.output
+    assert mock_restorer_cls.call_args.kwargs["latin_detector"] is None
+    source_module.LatinRunDetector.assert_not_called()
+
+
+@patch("wyrdcraeft.cli.source.DiacriticRestorer")
+def test_mark_diacritics_prints_latin_skip_count(
+    mock_restorer_cls, runner, temp_dir, monkeypatch
+):
+    import wyrdcraeft.cli.source as source_module
+
+    mock_restorer_cls.return_value.restore_text.return_value = (
+        DiacriticRestorationResult(marked_text="x", latin_skipped=3)
+    )
+    messages: list[str] = []
+    monkeypatch.setattr(source_module, "print_info", messages.append)
+    source_file = temp_dir / "s.txt"
+    source_file.write_text("x", encoding="utf-8")
+    result = runner.invoke(cli, ["source", "mark-diacritics", str(source_file)])
+    assert result.exit_code == 0, result.output
+    assert any("Latin skipped: 3" in m for m in messages)

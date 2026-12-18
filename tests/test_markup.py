@@ -806,3 +806,17 @@ def test_restorer_passes_settled_flag_to_palatalizer(tmp_path: Path):
         (c.args[0], c.kwargs["settled"]) for c in palatalizer.palatalize.call_args_list
     ]
     assert calls == [("sige", True), ("blæh", False)]
+
+
+def test_restorer_skips_latin_runs_unchanged(tmp_path: Path):
+    index_path = tmp_path / "index.json"
+    index_path.write_text(json.dumps({"unique": {}, "ambiguous": {}}), encoding="utf-8")
+    detector = MagicMock()
+    detector.skipped_indexes.side_effect = lambda line, spans: frozenset({0, 1})  # noqa: ARG005
+    restorer = DiacriticRestorer(
+        macron_applicator=MacronApplicator(index_path), latin_detector=detector
+    )
+    result = restorer.restore_text("gloria deo blæh")
+    assert result.marked_text.startswith("gloria deo ")
+    assert result.latin_skipped == 2
+    assert [(u.word, u.word_number) for u in result.unknowns] == [("blæh", 3)]
