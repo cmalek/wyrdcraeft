@@ -100,7 +100,11 @@ def test_parentheses_start_a_new_sentence():
 def test_repo_old_english_fixtures_skip_nothing():
     from pathlib import Path
 
-    from wyrdcraeft.services.markup import DEFAULT_MACRON_INDEX_PATH, MacronApplicator
+    from wyrdcraeft.services.markup import (
+        DEFAULT_MACRON_INDEX_PATH,
+        LEXICAL_TOKEN_RE,
+        MacronApplicator,
+    )
 
     fixtures = Path(__file__).parent / "fixtures"
     keys = set(
@@ -123,5 +127,5 @@ def test_repo_old_english_fixtures_skip_nothing():
         "alfred-gregory-pastoral-care.txt",
     ]:
         for line in (fixtures / name).read_text(encoding="utf-8").splitlines():
-            spans = [m.span() for m in TOKEN.finditer(line)]
+            spans = [m.span() for m in LEXICAL_TOKEN_RE.finditer(line)]
             assert detector.skipped_indexes(line, spans) == frozenset(), (name, line)

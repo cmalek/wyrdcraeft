@@ -4,9 +4,16 @@ CHANGELOG
 Unreleased
 ----------
 
+Breaking changes
+^^^^^^^^^^^^^^^^
+
+- ``wyrdcraeft source mark-diacritics`` now needs the dictionary database built with ``wyrdcraeft dictionary build --with-morphology`` and fails at startup otherwise. ``GPalatalizer``, ``CPalatalizer`` and the old palatalization list files (``g/frontal.txt``, ``c_palatalization_force_palatalize.txt`` and ``c_palatalization_force_non_palatalize.txt``) are gone.
+
 Enhancements
 ^^^^^^^^^^^^
 
+- ``wyrdcraeft source mark-diacritics`` now palatalizes ``c`` and ``g`` with the ADR 0029 pipeline: a palatalization override, then the generated palatalization word list, then a compound split, then the ``g`` and ``c`` rules on each word part. Matching uses the settled-token rule after the macron step.
+- ``wyrdcraeft source mark-diacritics`` now finds Latin runs and leaves those tokens unmarked. The command prints a Latin skip count. ``--no-latin-detection`` turns detection off.
 - ``wyrdcraeft source mark-diacritics`` now only adds diacritics and never alters the source text: ``ð``/``þ``, case and hyphenation are kept as written, existing marks are never removed, the ``c`` of ``sc`` is never dotted, and ``g`` before a back vowel stays velar. Tokens whose macron-index form cannot be aligned to the source are left unchanged and written to a new ``--unaligned-output`` report.
 - ``wyrdcraeft source mark-diacritics`` now applies marks to an ambiguous macron-index key whose options agree on their marks, and has a new ``--ambiguity-policy auto|leave|union`` option (default ``auto``) for keys whose options differ. A token written by ``auto`` or ``union`` stays in the ambiguity report with the form that was written (``applied_form``) and the policy, and the command prints how many tokens were guessed. A key completed with ``diacritic-disambiguate`` is never guessed.
 - ``wyrdcraeft source mark-diacritics`` spells the prefixes and compound elements listed in ``wyrdcraeft/etc/diacritic/standard_elements.txt`` (``a-``, ``for-``, ``ge-`` and so on) the same way in every index form, so BT's mark variants of them no longer make a key ambiguous. The list is hand-edited.
@@ -22,7 +29,6 @@ Bugfixes
 - ``wyrdcraeft diacritic disambiguate`` action ``m`` now marks a truly ambiguous
   key completed without requiring POS/meaning annotations first, so it stays out
   of the default review queue.
-- ``wyrdcraeft source mark-diacritics`` now reads the ``g`` exceptions from ``wyrdcraeft/etc/diacritic/g/frontal.txt`` instead of a hardcoded list, so edits to that file take effect.
 - ``wyrdcraeft source mark-diacritics`` no longer double-marks a diphthong that the source already marks in Bosworth-Toller's style (``leāst`` stayed ``leāst`` instead of becoming ``lēāst``).
 - ``wyrdcraeft source mark-diacritics`` no longer splits decomposed (NFD) text into fragments, no longer replaces a source token with an unrelated word: the macron index builder now gives each variant its own entry instead of mapping it to the first headword, and the packaged macron index was pruned and extended accordingly, and no longer lowercases mixed-case tokens.
 - ``wyrdcraeft settings create`` now writes valid TOML (it previously wrote JSON into the ``.toml`` file), and omits the readonly ``app_name`` and ``app_version`` settings.

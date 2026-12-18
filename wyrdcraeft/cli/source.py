@@ -29,7 +29,11 @@ from ..services.markup import DiacriticRestorer, MacronApplicator
 from .utils import console, print_error, print_info
 
 if TYPE_CHECKING:
-    from ..models.diacritics import AmbiguityPolicy
+    from collections.abc import Sequence
+
+    from pydantic import BaseModel
+
+    from ..models.diacritics import AmbiguityPolicy, DiacriticRestorationResult
     from ..settings import Settings
 
 
@@ -222,6 +226,165 @@ def _latin_run_detector(
     return detector, lookup
 
 
+def _resolve_mark_diacritics_paths(
+    source: Path,
+    *,
+    output: Path | None,
+    ambiguities_output: Path | None,
+    unknown_output: Path | None,
+    unaligned_output: Path | None,
+) -> tuple[Path, Path, Path, Path]:
+    """
+    Resolve mark-diacritics output paths, filling omitted ones from ``source``.
+
+    Args:
+        source: Input text file path.
+
+    Keyword Args:
+        output: Marked output text file path, or ``None`` for the default.
+        ambiguities_output: Ambiguity report path, or ``None`` for the default.
+        unknown_output: Unknown-words report path, or ``None`` for the default.
+        unaligned_output: Unaligned-words report path, or ``None`` for the default.
+
+    Returns:
+        ``(output, ambiguities, unknown, unaligned)`` paths.
+
+    """
+    resolved_output = (
+        output
+        if output is not None
+        else _mark_diacritics_derived_path(source, ".fixed")
+    )
+    resolved_ambiguities = (
+        ambiguities_output
+        if ambiguities_output is not None
+        else _mark_diacritics_derived_path(source, ".anomalies")
+    )
+    resolved_unknown = (
+        unknown_output
+        if unknown_output is not None
+        else _mark_diacritics_derived_path(source, ".unknown")
+    )
+    resolved_unaligned = (
+        unaligned_output
+        if unaligned_output is not None
+        else _mark_diacritics_derived_path(source, ".unaligned")
+    )
+    return resolved_output, resolved_ambiguities, resolved_unknown, resolved_unaligned
+
+
+def _read_mark_diacritics_source(source: Path) -> str:
+    """
+    Read the mark-diacritics source file as UTF-8 text.
+
+    Args:
+        source: Input text file path.
+
+    Raises:
+        click.ClickException: The source file cannot be read.
+
+    Returns:
+        The source text.
+
+    """
+    try:
+        return source.read_text(encoding="utf-8")
+    except OSError as e:
+        msg = f"Failed to read source file {source}: {e}"
+        raise click.ClickException(msg) from e
+
+
+def _restore_mark_diacritics(
+    text: str,
+    *,
+    db_path: Path,
+    ambiguity_policy: AmbiguityPolicy,
+    no_latin_detection: bool,
+) -> DiacriticRestorationResult:
+    """
+    Restore diacritics in ``text``, optionally skipping Latin runs.
+
+    Args:
+        text: Source text to restore.
+
+    Keyword Args:
+        db_path: Canonical SQLite path that holds the ``forms`` table.
+        ambiguity_policy: ``auto``, ``leave`` or ``union``.
+        no_latin_detection: Mark Latin runs as if they were Old English.
+
+    Returns:
+        The restoration result, including reports and the Latin skip count.
+
+    """
+    applicator = MacronApplicator(policy=ambiguity_policy)
+    lookup: FormsTableLookup | None = None
+    detector: LatinRunDetector | None = None
+    try:
+        if not no_latin_detection:
+            detector, lookup = _latin_run_detector(applicator, db_path)
+        restorer = DiacriticRestorer(
+            macron_applicator=applicator, latin_detector=detector
+        )
+        return restorer.restore_text(text)
+    finally:
+        if lookup is not None:
+            lookup.close()
+
+
+def _write_json_report(path: Path, records: Sequence[BaseModel]) -> None:
+    """
+    Write ``records`` as indented JSON to ``path``.
+
+    Args:
+        path: Destination JSON path.
+        records: Pydantic models to dump.
+
+    Side Effects:
+        Creates the parent directory when needed and overwrites ``path``.
+
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            [item.model_dump() for item in records],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_mark_diacritics_outputs(
+    result: DiacriticRestorationResult,
+    *,
+    output: Path,
+    ambiguities: Path,
+    unknown: Path,
+    unaligned: Path,
+) -> None:
+    """
+    Write the marked text and the three JSON reports.
+
+    Args:
+        result: Restoration result to persist.
+
+    Keyword Args:
+        output: Marked output text file path.
+        ambiguities: Ambiguity report JSON path.
+        unknown: Unknown-words report JSON path.
+        unaligned: Unaligned-words report JSON path.
+
+    Side Effects:
+        Creates parent directories when needed and overwrites the four paths.
+
+    """
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(result.marked_text, encoding="utf-8")
+    _write_json_report(ambiguities, result.ambiguities)
+    _write_json_report(unknown, result.unknowns)
+    _write_json_report(unaligned, result.unaligned)
+
+
 @reading_group.command(
     name="mark-diacritics",
     help=(
@@ -287,9 +450,8 @@ def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
     """
     Restore diacritics in a source text and emit ambiguity and unknown-word reports.
 
-    When output paths are omitted, they default to the input directory using
-    the input filename stem and extension (e.g. poem.txt -> poem.fixed.txt,
-    poem.anomalies.txt, poem.unknown.txt).
+    Omitted output paths default to the input directory using the input
+    filename stem and extension (e.g. poem.txt -> poem.fixed.txt).
 
     Args:
         ctx: Click context with CLI runtime options.
@@ -303,84 +465,31 @@ def reading_mark_diacritics(  # noqa: PLR0913, PLR0917
         no_latin_detection: Mark Latin runs as if they were Old English.
 
     """
-    resolved_output = (
-        output
-        if output is not None
-        else _mark_diacritics_derived_path(source, ".fixed")
+    resolved_output, resolved_ambiguities, resolved_unknown, resolved_unaligned = (
+        _resolve_mark_diacritics_paths(
+            source,
+            output=output,
+            ambiguities_output=ambiguities_output,
+            unknown_output=unknown_output,
+            unaligned_output=unaligned_output,
+        )
     )
-    resolved_ambiguities = (
-        ambiguities_output
-        if ambiguities_output is not None
-        else _mark_diacritics_derived_path(source, ".anomalies")
-    )
-    resolved_unknown = (
-        unknown_output
-        if unknown_output is not None
-        else _mark_diacritics_derived_path(source, ".unknown")
-    )
-
-    resolved_unaligned = (
-        unaligned_output
-        if unaligned_output is not None
-        else _mark_diacritics_derived_path(source, ".unaligned")
-    )
-
     db_path = _canonical_mark_diacritics_db_path(ctx)
     _require_mark_diacritics_database(db_path)
-
-    try:
-        text = source.read_text(encoding="utf-8")
-    except OSError as e:
-        msg = f"Failed to read source file {source}: {e}"
-        raise click.ClickException(msg) from e
-
-    applicator = MacronApplicator(policy=ambiguity_policy)
-    lookup: FormsTableLookup | None = None
-    detector: LatinRunDetector | None = None
-    try:
-        if not no_latin_detection:
-            detector, lookup = _latin_run_detector(applicator, db_path)
-        restorer = DiacriticRestorer(
-            macron_applicator=applicator, latin_detector=detector
-        )
-        result = restorer.restore_text(text)
-    finally:
-        if lookup is not None:
-            lookup.close()
-
-    resolved_output.parent.mkdir(parents=True, exist_ok=True)
-    resolved_output.write_text(result.marked_text, encoding="utf-8")
-
-    resolved_ambiguities.parent.mkdir(parents=True, exist_ok=True)
-    resolved_ambiguities.write_text(
-        json.dumps(
-            [item.model_dump() for item in result.ambiguities],
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
+    text = _read_mark_diacritics_source(source)
+    result = _restore_mark_diacritics(
+        text,
+        db_path=db_path,
+        ambiguity_policy=ambiguity_policy,
+        no_latin_detection=no_latin_detection,
     )
-
-    resolved_unknown.parent.mkdir(parents=True, exist_ok=True)
-    resolved_unknown.write_text(
-        json.dumps(
-            [item.model_dump() for item in result.unknowns],
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
+    _write_mark_diacritics_outputs(
+        result,
+        output=resolved_output,
+        ambiguities=resolved_ambiguities,
+        unknown=resolved_unknown,
+        unaligned=resolved_unaligned,
     )
-
-    resolved_unaligned.parent.mkdir(parents=True, exist_ok=True)
-    resolved_unaligned.write_text(
-        json.dumps(
-            [item.model_dump() for item in result.unaligned],
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
-
     print_info(
         f"Successfully marked diacritics for {source} -> {resolved_output}. "
         f"Ambiguities: {len(result.ambiguities)}, Unknowns: {len(result.unknowns)}, "

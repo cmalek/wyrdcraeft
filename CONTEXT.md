@@ -194,8 +194,9 @@ Out of scope:
   macron index do not know and the Latin form list does; a word between them
   joins it when it is neutral, or known Old English and also in the Latin
   form list. A known Old English word that is not a Latin form stays Old
-  English (ADR 0030). A single Latin word inside an Old English sentence is
-  not a Latin run
+  English (ADR 0030). A sentence with at least two Latin tokens and no
+  token that is Old English for certain is skipped whole. A single Latin
+  word inside an Old English sentence is not a Latin run
   _Avoid_: Latin span, foreign word
 - palatalization override: a hand-edited entry that wins over both the
   palatalization word list and the rules, for words Wiktionary lacks or

@@ -223,15 +223,18 @@ Latin runs
 Some texts mix Latin into Old English. ``mark-diacritics`` finds runs of
 Latin words and leaves them exactly as written: no macrons, no dots. A
 word counts as Latin only when the macron index and the ``forms`` table
-do not know it and the packaged Latin form list has it. A missing
-dictionary word is never treated as Latin for that reason alone. A token
+do not know it and the packaged Latin form list has it. The packaged
+2026-12-17 list includes non-letter kaikki forms that the current
+builder's all-letter filter would drop; lexical-token lookup is
+unaffected. A missing dictionary word is never treated as Latin for
+that reason alone. A token
 whose letters include ``þ``, ``ð``, ``æ`` or ``ƿ``, or ``ä``, or that
 already dots a ``c`` or ``g``, is Old English for certain. A one-letter
 token, and any other token that is neither known Old English nor a Latin
 form, is neutral.
 
 A line is split into sentences at ``.``, ``;``, ``:``, ``!`` or ``?``
-followed by a space, and at ``(`` and ``)``. Within each sentence the
+followed by whitespace, and at ``(`` and ``)``. Within each sentence the
 detector applies three rules, the same rules ADR 0030 states:
 
 1. A neutral token, or a known Old English token that is also in the

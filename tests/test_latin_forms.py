@@ -35,6 +35,8 @@ def test_builder_folds_and_adds_variants():
 
 
 def test_packaged_latin_list():
+    # The 2026-12-17 pin includes non-letter kaikki forms that the current
+    # builder's all-letter filter would drop. See ADR 0030.
     forms = LatinFormList.load()
     assert len(forms) == 1117359
     assert forms.contains("domini") and forms.contains("iudicii")  # noqa: PT018

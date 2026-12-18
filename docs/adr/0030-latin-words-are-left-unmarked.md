@@ -33,9 +33,9 @@ The Latin form list folds a word by lowercasing, stripping marks and reading `j`
 
 ## Finding Latin runs
 
-A line is split into sentences at `.`, `;`, `:`, `!` or `?` followed by a space, and at `(` and `)`. Within each sentence:
+A line is split into sentences at `.`, `;`, `:`, `!` or `?` followed by whitespace, and at `(` and `)`. Within each sentence:
 
-1. A neutral token, or a known Old English token that is also in the Latin form list, becomes Latin when the nearest non-neutral tokens on both sides are Latin. A known Old English word that is not a Latin form stays Old English: in Boethius, `ond` between `fennas` and `mōras` (both also Latin forms) keeps the three words marked.
+1. A neutral token, or a known Old English token that is also in the Latin form list, becomes Latin when the nearest non-neutral tokens on both sides are Latin. A known Old English word that is not a Latin form stays Old English, even when the words on both sides are also Latin forms.
 2. If the sentence has at least two Latin tokens and no token that is Old English for certain, every token in it becomes Latin.
 3. A Latin token is skipped only if a neighboring token is also Latin. A single Latin word in an Old English sentence (`oratores`, `Amen`) is marked as usual.
 
@@ -43,7 +43,7 @@ Skipped tokens are written unchanged and are not reported as unknown words. The 
 
 ## The Latin form list
 
-`wyrdcraeft/etc/diacritic/latin/latin_forms.txt.xz` holds the folded forms, one per line, from kaikki.org's Wiktextract extract of Wiktionary's Latin entries (headwords and inflected forms, with the same tags dropped as for the palatalization snapshot), plus the spelling variants above. It holds 1,117,359 forms in 1.7 MB. `mark-diacritics` reads it into memory at startup, which takes about a second and 86 MB. A script regenerates it from a newer extract.
+`wyrdcraeft/etc/diacritic/latin/latin_forms.txt.xz` holds the folded forms, one per line, from kaikki.org's Wiktextract extract of Wiktionary's Latin entries (headwords and inflected forms, with the same tags dropped as for the palatalization snapshot), plus the spelling variants above. It holds 1,117,359 forms in 1.7 MB. The packaged 2026-12-17 pin includes 5,465 non-letter kaikki forms (`&`, `'s`, hyphenated endings and similar) that the current builder's all-letter filter would drop. Runtime lookup of lexical tokens is unaffected. A later rebuild from the same extract would drop those entries and need a new pinned count. `mark-diacritics` reads the list into memory at startup, which takes about a second and 86 MB. A script regenerates it from a newer extract.
 
 ## Considered Options
 

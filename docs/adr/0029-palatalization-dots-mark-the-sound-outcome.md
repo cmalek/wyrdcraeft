@@ -29,7 +29,7 @@ For each dash-separated segment of a token:
 
 1. If the segment matches a palatalization override, its `c` and `g` dots come from the override.
 2. Otherwise, if it matches a palatalization word list entry, its dots come from the entry.
-3. Otherwise, if it splits into compound elements, the first element's dots come from the word list or the rules and the final element's from the Wiktionary snapshot.
+3. Otherwise, if it splits into compound elements, a prefix first element's dots come from the rules only, any other first element's dots come from the word list or the rules, and the final element's from the Wiktionary snapshot.
 4. Otherwise the segment is split into word parts and the rules run on each part.
 
 Every step only adds dots. A `c` or `g` that already carries a mark in the source is left as it is: a `ċ` or `ġ` stays, and so does an edition's own mark such as CLASP's `ĝ` for the back fricative. No entry or override contains `sċ` or `ċġ`, and the sc and cg exceptions apply across a compound boundary too.
@@ -51,7 +51,7 @@ A compound split is tried only when no override or word list entry matches the s
 
 - The first element has at least 2 letters, and its bare spelling is a known word: a key in the macron index or any Wiktionary Old English form.
 - The final element has at least 5 letters and matches a snapshot form by exact key: the same letters and vowel lengths. A macronless final element therefore matches only a macronless snapshot spelling, and does not take snapshot dots through the bare matching an unsettled word-list lookup would use. It may not start with `lic` or `līc` (the `-līċ` suffix is the rules' job) and may not be `cenne` or `cende`, which would split `þenċende` and `sēċende` wrongly.
-- The first element takes its dots from the word list or, failing that, from the rules. The final element takes the snapshot form's dots.
+- A prefix first element takes its dots from the rules only. Any other first element takes its dots from the word list or, failing that, from the rules. The final element takes the snapshot form's dots.
 
 Examples: `middan|ġeard`, `bēo|ċeorl`, `ūht|ċearu`, `siġe|hrēþiġum`. A segment never splits against itself, so a snapshot form is not measured against its own entry.
 
@@ -113,9 +113,9 @@ The snapshot has 53,399 spellings with `c` or `g`; 439 whose entries disagree ar
 - `iċ`, whose Wiktionary entries disagree.
 - `cēne` and `bæc`, which Wiktionary has both ways, and `sticca`, `æcer` and `hnecca`, which the rules get wrong; Wright §310 classes all five as hard.
 - The names `Nicea`, `Cicero` and `Gildas`, which the rules would dot.
-- Readings the user settled while correcting the *Institutes of Polity* (`ċyriċ-` compounds, `ætgædere`, `ǣlċere`, `eġleslīċan`, `dyrnlīċan`, `areċċan`, `woruldġestrēona`).
+- Readings the user settled while correcting the *Institutes of Polity*: `ċyriċtīda`, `eġleslīċan`, `ċyricgerihtum`, `ċyriċlīċum` and `ċyriċþenunga`. Other family forms already came out right and needed no override.
 
-`Cicero` and `Gildas` were found while scoring the held-out texts, so the held-out figures below were measured without them.
+`Cicero` and `Gildas` were found while scoring the held-out texts. The accuracy report records the final held-out figures.
 
 ## Considered Options
 
@@ -125,13 +125,13 @@ The snapshot has 53,399 spellings with `c` or `g`; 439 whose entries disagree ar
 - A hand-edited word list of rule mistakes. The earlier draft of this ADR. It could only hold the cases someone happened to find, while Wiktionary already dots tens of thousands of forms.
 - Every Wiktionary form in the list, right or wrong by the rules. Simpler and never stale, but the list would stop meaning "words the rules get wrong", and its size would no longer show how good the rules are.
 - Entries with no dots anywhere as a source. A sample of the 954 forms where the rules disagree with such pages split about evenly between missing dots (`ċēapum`, `piċ`, Wulfrīċ) and real hard words (`tiger`, `tigele`, `tōbræc`).
-- Ignore Wiktionary's inflection-table dots before a back vowel. Wiktionary's tables keep a stem's dot before `a`, `o` or `u` (`maniġum`, `frēolīċu`), and the held-out editors write many of those plain. Dropping such table forms made all three held-out texts slightly worse (Boethius 93.3% to 92.9%, Sermo Lupi 94.0% to 93.3%, Beowulf 93.6% to 93.3%), because the same tables also carry correct dots before back vowels (`sēċan`, `reċċan`, `denġan`).
+- Ignore Wiktionary's inflection-table dots before a back vowel. Wiktionary's tables keep a stem's dot before `a`, `o` or `u`, and the held-out editors write many of those plain. Dropping such table forms made all three held-out texts slightly worse (Boethius 93.3% to 92.9%, Sermo Lupi 94.0% to 93.3%, Beowulf 93.6% to 93.3%), because the same tables also carry correct dots before back vowels.
 - Leave compounds to the word list. The earlier draft. The compound split raises the snapshot score from 85.93% to 89.89% and shrinks the list from 7,462 to 5,352 entries. A 4-letter minimum for the final element scores about the same (89.96%) but makes 1,388 more splits, each a chance of a wrong split on words outside the snapshot; a 6-letter minimum drops to 88.99%.
 - Keep long vowels from dotting a `g` (`stīgen`). Wiktionary dots `stiġen` and `līġes`; dropping the exception gains 906 snapshot forms.
 - Let a long `ē` before `n` dot a `g`. It dots the past tenses `fēng`, `onfēng` and `hēng`, which are hard; requiring a short `e` gains a little on the snapshot (85.91% to 85.93%) and loses nothing.
 - Dot a `c` at the end of a word after a short front vowel. Wiktionary leaves it plain in nearly every case (`æc`, `blæc`, `mec`, `cwic`); the variant gains only 6 forms.
 - A strict prefix length, where an unmarked `a` or `to` never matches a long prefix and a short prefix needs an exact match. It loses 48 snapshot forms.
-- Leave `c` before a back vowel plain after `li`. Both held-out sources write it plain (`-lican` in Boethius, `-licu` and `-licost` in Beowulf), but Wiktionary dots it, and the variant loses 1,461 snapshot forms.
+- Leave `c` before a back vowel plain after `li`. Held-out editors write many of those plain, but Wiktionary dots them, and the variant loses 1,461 snapshot forms.
 - Fix syllabification and use syllables. Syllables cannot tell a word-part start from a medial position (`hā-li-ġe` and `fu-ge-las` split alike). Only the prefix boundaries are used. `OESyllableBreaker` was unused and has been deleted.
 - Lemma entries with generated paradigms. Would cover `sēcþ` from `sēċan`, but needs a morphology step the palatalizers do not have. The snapshot already holds Wiktionary's inflected forms.
 - Report unresolved tokens. The macron step's ambiguity report already lists most of them.
@@ -140,16 +140,8 @@ The snapshot has 53,399 spellings with `c` or `g`; 439 whose entries disagree ar
 ## Consequences
 
 - The rules alone get 85.93% of the snapshot forms right, and 89.89% with the compound split, against 79.98% for the earlier draft's rules.
-- Three texts with editors' dots were held out of the tuning and scored once on 2026-12-17, with an earlier 7,462-entry word list built against the rules alone, and before the short-`e` change and the name overrides:
-
-  | Text | Source | c/g words | Rules alone | Full pipeline |
-  |---|---|---|---|---|
-  | Boethius on Fame | Peter S. Baker, *Old English Aerobics* | 520 | 85.2% | 93.3% |
-  | Sermo Lupi ad Anglos | Peter S. Baker, *Old English Aerobics* | 519 | 89.2% | 94.0% |
-  | Beowulf | CLASP, University of Oxford, poem A.4.1 | 5,352 | 87.5% | 93.6% |
-
-  Most remaining differences are editor conventions or disputed words rather than rule errors: the editors' plain `c` and `g` before back-vowel endings where Wiktionary dots the stem, CLASP's dotted `-ng` after `i` and CLASP's dotted `c` after `n`, and CLASP's dotted initial `g` before a long `o` or before `o` plus a nasal. The final figures, with dot precision and recall for `c` and `g` and the error categories, are in the documentation's accuracy report.
-- None of these texts is committed, because no license allows it. The accuracy script reads them from a local directory, by default `data/sources/.exclude`, which git ignores, and the documentation cites each source with its retrieval date. The same goes for the user's corrected *Institutes of Polity* passage (from Andrew Rabin's edition, Dumbarton Oaks Medieval Library 66, 2020), which is listed apart as a tuning text: 92.4% with the rules alone and 92.7% through the earlier word list.
+- Three texts with editors' dots were held out of the tuning and scored once on 2026-12-17. The final figures, with dot precision and recall for `c` and `g` and the error categories, are in the documentation's accuracy report (`doc/source/overview/palatalization_accuracy.inc`). Most remaining differences are editor conventions or disputed words rather than rule errors.
+- None of these texts is committed, because no license allows it. The accuracy script reads them from a local directory, by default `data/sources/.exclude`, which git ignores, and the documentation cites each source with its retrieval date. The same goes for the user's corrected *Institutes of Polity* passage (from Andrew Rabin's edition, Dumbarton Oaks Medieval Library 66, 2020), which is listed apart as a tuning text. Its figures are in the same accuracy report.
 - CLASP's Beowulf needs normalizing before scoring: `ĝ` and subscript vowels become plain letters. `sċ` and `ċġ` count as plain in every text.
 - Tests report the rules' own score on the snapshot separately from the score with the compound split, since the word list hides both.
 - A test fixture holds the 258 words Wright classifies in §§309–324. The expected form is the snapshot's rendered form when the snapshot has the word's key and the Wiktionary heads with that bare spelling do not carry two dot patterns; otherwise it is Wright's class, with every `c`/`g` dotted when the section is palatal and none when it is guttural, and with sc/cg cleared. `gealga` is expected as `ġealga`, and the fixture word is Wright's `bīegan` (the handoff key was macronless `biegan`). Every fixture word passes, through the rules, the compound split, the word list or an override.

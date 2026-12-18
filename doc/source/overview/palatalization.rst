@@ -60,9 +60,10 @@ For each dash-separated segment of a token:
    dots come from the override.
 2. Otherwise, if it matches a palatalization word list entry, its dots
    come from the entry.
-3. Otherwise, if it splits into compound elements, the first element's
-   dots come from the word list or the rules and the final element's from
-   the Wiktionary snapshot.
+3. Otherwise, if it splits into compound elements, a prefix first
+   element's dots come from the rules only, any other first element's
+   dots come from the word list or the rules, and the final element's
+   from the Wiktionary snapshot.
 4. Otherwise the segment is split into word parts and the rules run on
    each part.
 
@@ -138,7 +139,8 @@ that fits is used:
   lookup would use. It may not start with ``lic`` or ``līc`` (the
   ``-līċ`` suffix is the rules' job) and may not be ``cenne`` or
   ``cende``, which would split ``þenċende`` and ``sēċende`` wrongly.
-- The first element takes its dots from the word list or, failing that,
+- A prefix first element takes its dots from the rules only. Any other
+  first element takes its dots from the word list or, failing that,
   from the rules. The final element takes the snapshot form's dots.
 
 Examples: ``middan|ġeard``, ``bēo|ċeorl``, ``ūht|ċearu``,
