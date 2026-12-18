@@ -11,8 +11,11 @@ mark, including CLASP's ``ĝ``, is left as it is.
 
 This page lists the rules, the word list, the overrides, matching, measured
 accuracy and the bibliography. The command itself is documented on
-:doc:`command_convert_mark_diacritics`. That command needs the dictionary
-database built with ``wyrdcraeft dictionary build --with-morphology``.
+:doc:`command_convert_mark_diacritics`.
+
+.. important::
+    That command needs the dictionary database built with ``wyrdcraeft dictionary
+    build --with-morphology``.
 
 What a dot means
 ----------------
@@ -39,17 +42,19 @@ hard ``c`` words.
 An entry with no dots anywhere makes no claim: its plain letters may only
 mean nobody dotted the page. The rules decide those words.
 
-The rules assume West Saxon. In West Saxon a front vowel after a palatal
-``g`` or ``c`` became a diphthong (``ġiefan``, ``ġeat``, ``ċeaster``), so a
-stressed ``ge``, ``gæ``, ``ce`` or ``cæ`` that is still written that way
-usually comes from i-mutation and is hard (``gēs``, ``gǣten``, ``cēne``).
+The rules assume the text is in the West Saxon dialect. In West Saxon a front
+vowel after a palatal ``g`` or ``c`` became a diphthong (``ġiefan``, ``ġeat``,
+``ċeaster``), so a stressed ``ge``, ``gæ``, ``ce`` or ``cæ`` that is still
+written that way usually comes from i-mutation and is hard (``gēs``, ``gǣten``,
+``cēne``).
 
-Two spellings are never dotted, as a writing convention rather than a
-claim about sound: ``sc`` (the sc exception) and ``cg`` (the cg exception).
-Readers already take ``cg`` as the "dge" of "edge", and dotted ``cg`` does
-not appear in the editions this project follows.
+Two spellings are never dotted, as a writing convention rather than a claim
+about sound: ``sc`` (the sc exception) and ``cg`` (the cg exception).  Modern
+convention already takes ``sc`` as the ``sh`` of "ship" and ``cg`` as the "dge"
+of "edge".  Thus dotted ``sc`` and ``cg`` do not appear in the editions this
+project follows.
 
-Wiktionary was used on 2026-12-17 to spot-check words.
+Wiktionary was last used on 2026-12-17 to spot-check words.
 
 Order of work
 -------------
@@ -204,9 +209,22 @@ decides.
    stays plain: ``fisc``, ``licgan``, ``wicg``.
 2. A ``c`` at the start of a word part gets a dot before ``i`` (including
    ``ie``, ``io``) and before ``ea`` or ``eo``: ``ċild``, ``ċīese``,
-   ``ċierran``, ``ċeaster``, ``ċēap``, ``be|ċeorfan``. It stays plain
-   before any other ``e`` or ``ē``, before ``y``, ``æ``, back vowels and
-   consonants: ``cēne``, ``cempa``, ``cyning``, ``cwic``.
+   ``ċierran``, ``ċeaster``, ``ċēap``, ``be|ċeorfan``. Before any other
+   ``e`` or ``ē``, and before ``y`` or ``ȳ``, ``æ``, back vowels and
+   consonants, it stays plain: ``cēne``, ``cempa``, ``cyning``, ``cwic``.
+
+   The plain default before ``e``/``ē`` and ``y``/``ȳ`` is conservative,
+   not a sound law. Whether such a ``c`` is palatal depends on where the
+   vowel came from, which the spelling does not show: it is palatal when
+   the vowel goes back to an older ``i`` (``ċyld`` beside ``ċild``,
+   ``ċēgan`` beside ``ċīeġan``) and hard when ``y`` comes from the
+   i-mutation of a back vowel (``cyning``, ``cynn`` "kin"). The rule
+   cannot separate the two from spelling, so it defaults to plain and
+   lets the word list and overrides carry the palatal exceptions:
+   ``ċild`` dots by rule, but its late variant ``ċyld`` does not and is an
+   override. ``ċynn`` "chin" (beside ``ċinn``) is a true homograph of
+   ``cynn`` "kin"; the rule leaves both plain, and only sense, not
+   spelling, tells them apart.
 3. A ``c`` after ``n`` gets a dot when the letter before the ``n`` is
    ``e`` or ``y`` and a front vowel follows or the word ends, unless
    ``i`` plus another vowel follows: ``benċ``, ``benċe``, ``drynċ``.
@@ -282,30 +300,16 @@ The palatalization overrides
 ``wyrdcraeft/etc/diacritic/palatalization/overrides.txt`` is hand-edited.
 Each entry is a form written as it should come out, with a comment naming
 its source. Overrides win over both the word list and the rules. The
-file currently holds:
+file's current contents:
 
-- ``gǣst``: Modern English "guest" keeps Norse hard ``g``; Wiktionary
-  also has ``ġæst``.
-- ``iċ``: Wiktionary's entries disagree; Wright §311.
-- ``cēne``: Wright §310; Wiktionary has both ``cēne`` and ``ċēne``.
-- ``bæc``: Wright §310; Wiktionary has both ``bæc`` and ``bæċ``.
-- ``sticca``: Wright §310.
-- ``æcer``: Wright §310.
-- ``hnecca``: Wright §310.
-- ``nicea``: Latin place name, Institutes of Polity.
-- ``cicero``: Latin name, found while scoring held-out texts.
-- ``gildas``: Latin name, found while scoring held-out texts.
-- ``ċyriċtīda``: user's reading, Institutes of Polity (Rabin 2020).
-- ``eġleslīċan``: user's reading, Institutes of Polity (Rabin 2020).
-- ``ċyricgerihtum``: user's reading, Institutes of Polity (Rabin 2020).
-- ``ċyriċlīċum``: user's reading, Institutes of Polity (Rabin 2020).
-- ``ċyriċþenunga``: user's reading, Institutes of Polity (Rabin 2020).
+.. literalinclude:: ../../../wyrdcraeft/etc/diacritic/palatalization/overrides.txt
+   :language: text
 
 Measured accuracy
 -----------------
 
 Three texts with editors' dots were held out of the tuning and scored
-once. The Institutes of Polity is listed apart as a tuning text:
+once. Wulfstan's **The Institutes of Polity (2)** is listed apart as a tuning text:
 palatalization is scored on lines 1–84, and Latin skipped is counted on
 the full file. None of these texts is committed. The accuracy script
 reads them from a local directory, by default ``data/sources/.exclude``.

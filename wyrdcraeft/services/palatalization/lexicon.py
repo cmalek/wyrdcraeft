@@ -41,6 +41,20 @@ def _bare_of_key(key: SpellingKey) -> str:
     return "".join(base for base, _long in key)
 
 
+def _key_has_macron(key: SpellingKey) -> bool:
+    """
+    Whether any letter in ``key`` carries a length flag.
+
+    Args:
+        key: Base letters and length flags.
+
+    Returns:
+        ``True`` when at least one letter is long.
+
+    """
+    return any(long for _base, long in key)
+
+
 def _index_by_bare(
     forms: Mapping[SpellingKey, DotPattern],
 ) -> dict[str, set[DotPattern]]:
@@ -107,6 +121,10 @@ class PalatalizationLexicon:
         self._snapshot_by_bare = _index_by_bare(snapshot.forms)
         #: Override patterns grouped by bare spelling.
         self._overrides_by_bare = _index_by_bare(overrides)
+        #: Macronless override patterns grouped by bare spelling.
+        self._bare_overrides = _index_by_bare(
+            {key: dots for key, dots in overrides.items() if not _key_has_macron(key)}
+        )
 
     @classmethod
     def load(
@@ -248,11 +266,17 @@ class PalatalizationLexicon:
             spelling: Parsed segment to match.
 
         Returns:
-            Dots and source when snapshot forms and overrides agree on
-            one pattern, otherwise ``None``.
+            Dots and source. A macronless override wins over any snapshot
+            form (ADR 0029 order). Otherwise snapshot forms and overrides
+            must agree on one pattern, else ``None``.
 
         """
         bare = spelling.bare
+        bare_override = self._bare_overrides.get(bare, set())
+        if bare_override:
+            if len(bare_override) != 1:
+                return None
+            return next(iter(bare_override)), "override"
         override_patterns = self._overrides_by_bare.get(bare, set())
         patterns = self._snapshot_by_bare.get(bare, set()) | override_patterns
         if len(patterns) != 1:

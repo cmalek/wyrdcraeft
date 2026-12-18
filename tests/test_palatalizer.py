@@ -68,7 +68,24 @@ def test_every_snapshot_form_comes_out_as_the_snapshot_has_it(palatalizer):
         expected = word.render(dots)
         if palatalizer.palatalize(undotted, settled=True) != expected:
             wrong.append(expected)
-    assert sorted(wrong) == ["bæċ", "ċēne"]
+    # These snapshot forms are deliberately overridden: Wiktionary carries
+    # them hard, but the overrides restore the palatal reading (ċyld, ċyst)
+    # or the hard reading (bæċ, ċēne) that the project treats as correct.
+    assert sorted(wrong) == ["bæċ", "cyld", "cyst", "ċēne"]
+
+
+def test_palatal_ce_cy_variant_overrides(palatalizer):
+    # Palatal ċe-/ċy- variants that rule 2 cannot decide from spelling and
+    # that are not carried by the word list come from overrides.
+    assert palatalizer.palatalize("cyld", settled=False) == "ċyld"
+    assert palatalizer.palatalize("cyst", settled=False) == "ċyst"
+    assert palatalizer.palatalize("cyrrednysse", settled=False) == "ċyrrednysse"
+    assert palatalizer.palatalize("cygdan", settled=False) == "ċyġdan"
+    # cynn "chin" is a true homograph of cynn "kin"; it stays plain.
+    assert palatalizer.palatalize("cynn", settled=False) == "cynn"
+    # Hard cy-/ce- words keep plain c.
+    assert palatalizer.palatalize("cyning", settled=False) == "cyning"
+    assert palatalizer.palatalize("cene", settled=False) == "cene"
 
 
 def _undotted(text):
