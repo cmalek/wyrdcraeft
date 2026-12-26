@@ -19,12 +19,8 @@ from ..db.runtime import (
 from ..settings import Settings
 from .utils import console, print_error
 
-# install(show_locals=True)
-
 #: Top-level commands that never need the canonical DB readiness gate.
-DATABASE_GATE_SKIP_COMMANDS = frozenset(
-    {"version", "settings", "source", "diacritic"}
-)
+DATABASE_GATE_SKIP_COMMANDS = frozenset({"version", "settings", "source", "diacritic"})
 
 
 class _RootCLIGroup(click.Group):
@@ -77,7 +73,7 @@ def _configure_logging(settings: Settings) -> None:
 
 def should_run_database_readiness_gate(command_name: str | None) -> bool:
     """
-    Return whether one top-level CLI command should trigger DB readiness.
+    Return whether one top-level CLI command requires the database to be ready.
 
     Args:
         command_name: First subcommand chosen by Click, if any.
