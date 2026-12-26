@@ -52,6 +52,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinxcontrib.autodoc_pydantic",
     "sphinxcontrib.mermaid",
+    "sphinxcontrib.images",
 ]
 
 # Mock optional dependencies so autodoc can import the package without them.

@@ -28,6 +28,7 @@ wyrdcraeft
    runbook/contributing
    runbook/coding_standards
    runbook/bt_dictionary_structuring_workflow
+   runbook/macron_list_generation
    architecture/index
 
 .. toctree::
@@ -37,9 +38,9 @@ wyrdcraeft
 
    changelog
    overview/format
+   overview/workflow_scan_to_diacritics
    overview/wright_paradigms
    overview/palatalization
-   runbook/macron_list_generation
    overview/morphology_perl_quirks_ledger
 
 .. toctree::

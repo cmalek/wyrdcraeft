@@ -102,6 +102,7 @@ The following pages document the CLI commands in detail:
 .. toctree::
    :maxdepth: 1
 
+   workflow_scan_to_diacritics
    command_source_convert
    command_convert_mark_diacritics
    command_diacritic_disambiguate
