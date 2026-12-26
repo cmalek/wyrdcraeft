@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palatalization Rules and Latin Runs: Implementation Plan</title>
+<style>
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<style type="text/css">:root {
+--ink: #1f2328;
+--muted: #59636e;
+--rule: #d1d9e0;
+--panel: #f6f8fa;
+--accent: #8a3b12;
+--accent-soft: #fbf1ea;
+}
+html { font-size: 16px; }
+body {
+margin: 0;
+color: var(--ink);
+font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+line-height: 1.55;
+display: grid;
+grid-template-columns: 19rem minmax(0, 1fr);
+}
+nav#TOC {
+position: sticky;
+top: 0;
+height: 100vh;
+overflow-y: auto;
+padding: 1.5rem 1rem 2rem 1.25rem;
+border-right: 1px solid var(--rule);
+background: var(--panel);
+font-family: -apple-system, "Helvetica Neue", sans-serif;
+font-size: 0.82rem;
+}
+nav#TOC::before {
+content: "Contents";
+display: block;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(--muted);
+margin-bottom: 0.75rem;
+}
+nav#TOC ul { list-style: none; padding-left: 0.8rem; margin: 0; }
+nav#TOC > ul { padding-left: 0; }
+nav#TOC li { margin: 0.25rem 0; }
+nav#TOC a { color: var(--ink); text-decoration: none; }
+nav#TOC a:hover { color: var(--accent); }
+main, body > header, body > section, body > p, body > h1, body > h2, body > h3 { grid-column: 2; }
+.content {
+grid-column: 2;
+max-width: 58rem;
+padding: 2rem 3rem 6rem;
+}
+h1, h2, h3, h4 {
+font-family: -apple-system, "Helvetica Neue", sans-serif;
+line-height: 1.25;
+}
+h1 { font-size: 1.9rem; margin-top: 0; }
+h2 {
+font-size: 1.4rem;
+margin-top: 2.5rem;
+padding-bottom: 0.3rem;
+border-bottom: 1px solid var(--rule);
+}
+h3 {
+font-size: 1.15rem;
+margin-top: 3rem;
+padding: 0.5rem 0.75rem;
+background: var(--accent-soft);
+border-left: 4px solid var(--accent);
+}
+a { color: var(--accent); }
+blockquote {
+margin: 1rem 0;
+padding: 0.5rem 1rem;
+border-left: 4px solid var(--rule);
+color: var(--muted);
+}
+code {
+font-family: "SF Mono", Menlo, Consolas, monospace;
+font-size: 0.86em;
+background: var(--panel);
+padding: 0.1em 0.3em;
+border-radius: 4px;
+}
+pre {
+background: var(--panel);
+border: 1px solid var(--rule);
+border-radius: 6px;
+padding: 0.9rem 1rem;
+overflow-x: auto;
+line-height: 1.4;
+}
+pre code { background: none; padding: 0; font-size: 0.8rem; }
+table {
+border-collapse: collapse;
+margin: 1rem 0;
+font-size: 0.88rem;
+width: 100%;
+}
+th, td {
+border: 1px solid var(--rule);
+padding: 0.4rem 0.6rem;
+vertical-align: top;
+text-align: left;
+}
+th { background: var(--panel); font-family: -apple-system, "Helvetica Neue", sans-serif; }
+ul.task-list { list-style: none; padding-left: 0.5rem; }
+li.task-list-item input { margin-right: 0.5rem; }
+li > p { margin: 0.3rem 0; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+@media print {
+body { display: block; }
+nav#TOC { display: none; }
+.content { padding: 0; max-width: none; }
+}
+</style>
+</head>
+<body>
+<nav id="TOC">
+<ul>
+<li><a href="#palatalization-rules-and-latin-runs-implementation-plan" id="toc-palatalization-rules-and-latin-runs-implementation-plan">Palatalization
+Rules and Latin Runs Implementation Plan</a>
+<ul>
+<li><a href="#ruling-made-while-planning-confirmed-by-the-user-2026-12-17" id="toc-ruling-made-while-planning-confirmed-by-the-user-2026-12-17">Ruling
+(made while planning, confirmed by the user 2026-12-17)</a></li>
+<li><a href="#global-constraints" id="toc-global-constraints">Global
+Constraints</a></li>
+<li><a href="#file-structure" id="toc-file-structure">File
+Structure</a></li>
+<li><a href="#review-focus" id="toc-review-focus">Review Focus</a>
+<ul>
+<li><a href="#task-1-spelling-model-and-word-parts" id="toc-task-1-spelling-model-and-word-parts">Task 1: Spelling model and
+word parts</a></li>
+<li><a href="#task-2-palatalization-rules" id="toc-task-2-palatalization-rules">Task 2: Palatalization
+rules</a></li>
+<li><a href="#task-3-wiktionary-snapshot" id="toc-task-3-wiktionary-snapshot">Task 3: Wiktionary snapshot</a></li>
+<li><a href="#task-4-lexicon-and-compound-split" id="toc-task-4-lexicon-and-compound-split">Task 4: Lexicon and compound
+split</a></li>
+<li><a href="#task-5-generated-word-list-and-the-snapshot-scoreboard" id="toc-task-5-generated-word-list-and-the-snapshot-scoreboard">Task 5:
+Generated word list and the snapshot scoreboard</a></li>
+<li><a href="#task-6-palatalizer-facade-replaces-the-old-palatalizers" id="toc-task-6-palatalizer-facade-replaces-the-old-palatalizers">Task 6:
+<code>Palatalizer</code> facade replaces the old palatalizers</a></li>
+<li><a href="#task-7-latin-form-list" id="toc-task-7-latin-form-list">Task 7: Latin form list</a></li>
+<li><a href="#task-8-known-old-english-forms-and-the-database-requirement" id="toc-task-8-known-old-english-forms-and-the-database-requirement">Task
+8: Known Old English forms and the database requirement</a></li>
+<li><a href="#task-9-latin-run-detector" id="toc-task-9-latin-run-detector">Task 9: Latin run detector</a></li>
+<li><a href="#task-10-restorer-skips-latin-runs-cli-requires-the-database" id="toc-task-10-restorer-skips-latin-runs-cli-requires-the-database">Task
+10: Restorer skips Latin runs; CLI requires the database</a></li>
+<li><a href="#task-11-accuracy-scorer-and-report-script" id="toc-task-11-accuracy-scorer-and-report-script">Task 11: Accuracy
+scorer and report script</a></li>
+<li><a href="#task-12-documentation-spec-updates-and-the-one-time-measurement" id="toc-task-12-documentation-spec-updates-and-the-one-time-measurement">Task
+12: Documentation, spec updates and the one-time measurement</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<div class="content">
+<h1 id="palatalization-rules-and-latin-runs-implementation-plan">Palatalization
+Rules and Latin Runs Implementation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use
+superpowers:subagent-driven-development (recommended) or
+superpowers:executing-plans to implement this plan task-by-task. Steps
+use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> Replace <code>mark-diacritics</code>&#39; guessed
+<code>c</code>/<code>g</code> palatalizers with the ADR 0029 pipeline
+(override, word list, compound split, rules), and leave Latin runs
+unmarked as ADR 0030 describes, with the dictionary database required at
+startup.</p>
+<p><strong>Architecture:</strong> A new
+<code>wyrdcraeft.services.palatalization</code> package holds the
+word-part splitter, the rules, the Wiktionary snapshot, the lexicon
+(overrides, word list, snapshot), the compound splitter and a
+<code>Palatalizer</code> facade. A new
+<code>wyrdcraeft.services.latin</code> package holds the Latin form
+list, the known-Old-English lookup and the run detector.
+<code>DiacriticRestorer</code> calls the detector per line and the
+palatalizer per token; the CLI checks the database and wires both in.
+Value types live in <code>wyrdcraeft.models.palatalization</code> and
+<code>wyrdcraeft.models.latin</code>.</p>
+<p><strong>Tech Stack:</strong> Python 3.11+, stdlib <code>lzma</code>,
+<code>unicodedata</code>, <code>re</code>; SQLAlchemy (existing) for the
+<code>forms</code> lookup; click; pytest.</p>
+<p><strong>Spec:</strong>
+<code>docs/adr/0029-palatalization-dots-mark-the-sound-outcome.md</code>
+and <code>docs/adr/0030-latin-words-are-left-unmarked.md</code>, plus
+the ruling below.</p>
+<h2 id="ruling-made-while-planning-confirmed-by-the-user-2026-12-17">Ruling
+(made while planning, confirmed by the user 2026-12-17)</h2>
+<p>ADR 0029 says a segment without macrons uses a word-list entry if
+every entry with that bare spelling agrees. Checking the Wright fixture
+showed two problems with that:</p>
+<ul>
+<li>The list holds only forms the rules get wrong, so the agreement
+check never sees the correct forms. <code>sige</code> (short, the word
+the macron index knows) matches the list&#39;s plain <code>sīge</code> and
+loses its dot.</li>
+<li>After the macron step, a word without macrons is usually a word the
+index <em>knows</em> to have short vowels, so matching it against
+long-vowel spellings is wrong.</li>
+</ul>
+<p>This plan uses a different rule. A token is <strong>settled</strong>
+when the macron step found it in the index and wrote one form (not
+unknown, not unaligned, not an unresolved ambiguity). A segment with
+macrons, or of a settled token, matches exactly. Only a segment without
+macrons of an unsettled token uses bare matching, and then the agreement
+check runs over every snapshot form and override with that bare
+spelling. Measured on the snapshot: every form of a settled token comes
+out as the snapshot has it except <code>ċēne</code> and
+<code>bæċ</code>, which overrides change on purpose (52,958 of 52,960).
+Macronless copies of the snapshot forms whose spelling is unanimous come
+out 100% right (51,998), against 97.70% under the ADR&#39;s rule. Task 12
+rewrites the ADR paragraph.</p>
+<p>The same check found that the ADR&#39;s &quot;every fixture word passes&quot; claim
+was false. The claim holds after three changes in this plan: overrides
+for <code>æcer</code> and <code>hnecca</code> (Wright §310), expected
+<code>ġealga</code> rather than <code>ġealġa</code> (Wright&#39;s §316 class
+is about the initial <code>g</code>), and Wright&#39;s <code>bīegan</code>
+rather than the handoff&#39;s macronless <code>biegan</code>.</p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>The dot is U+0307 and is only ever added; source letters, case and
+existing marks are never changed (ADR 0015). A <code>c</code> or
+<code>g</code> carrying any combining mark in the source
+(<code>ċ</code>, <code>ġ</code>, CLASP&#39;s <code>ĝ</code>) is left as it
+is.</li>
+<li>Data models go in <code>wyrdcraeft.models</code>, business logic in
+<code>wyrdcraeft.services</code>, click code only in
+<code>wyrdcraeft.cli</code>.</li>
+<li>Methods and functions ≤ 60 lines. Napoleon docstrings per
+<code>AGENTS.md</code>; <code>#:</code> comments on class attributes,
+<code>__init__</code> attributes and module globals.</li>
+<li><code>wyrdcraeft.services.palatalization</code> and
+<code>wyrdcraeft.services.latin</code> must not import
+<code>wyrdcraeft.services.markup</code> (markup imports them). Pass
+macron index keys and token spans in as arguments.</li>
+<li>Held-out texts and the <em>Institutes of Polity</em> are never
+committed, not even as excerpts in fixtures. They live in
+<code>data/sources/.exclude/</code> (git-ignored by
+<code>.gitignore:133</code>).</li>
+<li>Every Wiktionary-derived file starts with comment lines naming
+Wiktionary and kaikki.org, the extract URL, the retrieval date
+<code>2026-12-17</code> and
+<code>CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/</code>.</li>
+<li>Old English extract URL:
+<code>https://kaikki.org/dictionary/Old%20English/kaikki.org-dictionary-OldEnglish.jsonl</code>;
+local copy
+<code>data/sources/.exclude/wiktionary/kaikki.org-dictionary-OldEnglish-2026-12-17.jsonl</code>.
+Latin extract URL:
+<code>https://kaikki.org/dictionary/Latin/kaikki.org-dictionary-Latin.jsonl</code>;
+the 2026-12-17 build of the Latin list is at
+<code>data/sources/.exclude/wiktionary/latin_forms-2026-12-17.txt.xz</code>.</li>
+<li>Wiktextract tags dropped everywhere: <code>table-tags</code>,
+<code>inflection-template</code>, <code>class</code>,
+<code>romanization</code>.</li>
+<li>Reference prototypes (scratch code, not to be copied wholesale) are
+in
+<code>docs/superpowers/handoffs/2026-12-17-palatalization-prototype/</code>.
+<code>rules_v4.py</code> with the flags set in <code>compound.py</code>
+(<code>g_long_plain=False</code>, <code>liquid_g</code>,
+<code>liquid_c</code>, <code>cc_front</code>, <code>g_init_y</code> all
+true, plus its <code>cbf</code> patch) and the short-<code>e</code>
+wrapper in <code>final_numbers.py</code> is the rule set that scores
+85.93%. <code>rules_v2.py</code> holds <code>letters</code>,
+<code>part_starts</code> and <code>gold_mask</code>.
+<code>final_numbers.py</code> holds the compound split;
+<code>hybrid.py</code> the settled-token matching;
+<code>latin_final.py</code> the Latin detector.</li>
+<li>Leave <code>doc/source/changelog.rst</code>, <code>uv.lock</code>
+and <code>graphify-out/</code> unstaged. <code>CONTEXT.md</code> and
+<code>doc/source/overview/command_convert_mark_diacritics.rst</code>
+already carry this project&#39;s uncommitted edits; commit them in Task
+12.</li>
+<li>Run <code>ruff format</code>/<code>ruff check</code> on named files
+only, never a whole directory.</li>
+<li>Quality gate after each task:
+<code>.venv/bin/ruff format &lt;files&gt;</code>,
+<code>.venv/bin/ruff check &lt;files&gt;</code>,
+<code>.venv/bin/mypy &lt;files&gt;</code>,
+<code>make napoleon-gate</code>, then <code>graphify update .</code>.
+<code>make napoleon-gate</code> already exits 1 on master: the baseline
+keys are absolute paths under
+<code>/Users/cmalek/src/workspace/wyrdcraeft</code>, the repo&#39;s old
+location, so every current violation counts as new (78 violations
+against 81 baseline keys after the <code>OESyllableBreaker</code>
+removal). A task passes the gate when it adds no violation in a file it
+touched.</li>
+</ul>
+<p><strong>Setup (once, before Task 1):</strong>
+<code>uv sync --frozen --group dev</code> (the lock is left as it is),
+then confirm <code>.venv/bin/ruff --version</code> and
+<code>.venv/bin/mypy --version</code> work.</p>
+<h2 id="file-structure">File Structure</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wyrdcraeft/models/palatalization.py</code> (new)</td>
+<td><code>SpelledLetter</code>, <code>Spelling</code>,
+<code>RuleDecision</code>, <code>WiktionarySnapshot</code>,
+<code>DotCounts</code>, <code>TextAccuracy</code>, type aliases</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/models/latin.py</code> (new)</td>
+<td><code>TokenClass</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/models/diacritics.py</code></td>
+<td><code>DiacriticRestorationResult.latin_skipped</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/word_parts.py</code>
+(new)</td>
+<td><code>WordPartSplitter</code>, with its <code>PREFIXES</code> and
+<code>PREFIX_ONSETS</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/rules.py</code> (new)</td>
+<td><code>PalatalizationRules</code> (g rules 1–6, c rules 1–8)</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/snapshot.py</code>
+(new)</td>
+<td><code>WiktionarySnapshotBuilder</code>,
+<code>WiktionarySnapshotFiles</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/lexicon.py</code>
+(new)</td>
+<td><code>PalatalizationLexicon</code> (overrides, word list, snapshot
+matching)</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/compounds.py</code>
+(new)</td>
+<td><code>CompoundSplitter</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/word_list.py</code>
+(new)</td>
+<td><code>PalatalizationWordListGenerator</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/palatalizer.py</code>
+(new)</td>
+<td><code>Palatalizer</code> facade</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/palatalization/accuracy.py</code>
+(new)</td>
+<td><code>PalatalizationAccuracy</code> scorer</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/latin/forms.py</code> (new)</td>
+<td><code>LatinFormList</code>, <code>LatinFormListBuilder</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/latin/known_old_english.py</code>
+(new)</td>
+<td><code>FormKeyLookup</code>, <code>FormsTableLookup</code>,
+<code>KnownOldEnglishForms</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/latin/detector.py</code> (new)</td>
+<td><code>LatinRunDetector</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/oe_normalize.py</code> (new)</td>
+<td><code>normalize_old_english</code>, <code>INTERNAL_DASH_RE</code>,
+moved from <code>markup</code> and imported back there</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/dictionary/query.py</code></td>
+<td><code>require_populated_dictionary_index(..., tables=)</code>,
+<code>MARK_DIACRITICS_REQUIRED_TABLES</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/services/markup.py</code></td>
+<td>old palatalizers removed; <code>DiacriticRestorer</code> uses
+<code>Palatalizer</code> and <code>LatinRunDetector</code></td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/cli/source.py</code></td>
+<td>database check, <code>--no-latin-detection</code>, skip count</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/etc/diacritic/palatalization/{wiktionary_forms.txt, wiktionary_known_words.txt, word_list.txt, overrides.txt}</code>
+(new)</td>
+<td>data</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/etc/diacritic/latin/latin_forms.txt.xz</code>
+(new)</td>
+<td>data</td>
+</tr>
+<tr>
+<td><code>wyrdcraeft/etc/diacritic/g/frontal.txt</code>,
+<code>c_palatalization_force_*.txt</code></td>
+<td>deleted</td>
+</tr>
+<tr>
+<td><code>scripts/diacritic/{build_palatalization_snapshot.py, build_palatalization_word_list.py, build_latin_forms.py, palatalization_accuracy.py}</code>
+(new)</td>
+<td>thin command-line wrappers</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code>, <code>MANIFEST.in</code></td>
+<td>package the <code>.xz</code> file</td>
+</tr>
+<tr>
+<td><code>tests/test_palatalization_spelling.py</code>,
+<code>tests/test_palatalization_rules.py</code>,
+<code>tests/test_palatalization_snapshot.py</code>,
+<code>tests/test_palatalization_lexicon.py</code>,
+<code>tests/test_palatalization_word_list.py</code>,
+<code>tests/test_palatalizer.py</code>,
+<code>tests/test_palatalization_accuracy.py</code>,
+<code>tests/test_latin_forms.py</code>,
+<code>tests/test_known_old_english.py</code>,
+<code>tests/test_latin_detection.py</code> (new)</td>
+<td>tests</td>
+</tr>
+<tr>
+<td><code>tests/fixtures/palatalization/wright_309_324.json</code>,
+<code>tests/fixtures/latin/known_form_keys.txt</code> (new)</td>
+<td>owned fixtures</td>
+</tr>
+<tr>
+<td><code>doc/source/overview/palatalization.rst</code>,
+<code>doc/source/overview/palatalization_accuracy.inc</code> (new)</td>
+<td>docs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="review-focus">Review Focus</h2>
+<ol type="1">
+<li>Upper-case and mixed-case tokens (<code>GECYNDE</code>,
+<code>Cild</code>, <code>ǢGhwā</code>) must get dots on the right
+letters without changing case. Test: Task 6
+<code>test_palatalizer_keeps_case_and_only_adds_dots</code>.</li>
+<li>Text in decomposed (NFD) form, and source letters that already carry
+a mark, must come out with the source&#39;s marks intact and no doubled dot.
+Test: Task 6
+<code>test_palatalizer_keeps_existing_marks_and_nfd_input</code>.</li>
+<li>A dash-joined token (<code>cild—cild</code>,
+<code>middan-geard</code>) is palatalized per segment, and a skipped
+Latin token keeps its word number so later report rows still point at
+the right word. Tests: Task 6
+<code>test_palatalizer_keeps_case_and_only_adds_dots</code> (dash case)
+and Task 10 <code>test_restorer_skips_latin_runs_unchanged</code>.</li>
+<li>A database that exists but lacks the <code>forms</code> table (built
+without <code>--with-morphology</code>) must fail before the source is
+read, naming the command to run. Test: Task 10
+<code>test_mark_diacritics_fails_when_forms_table_is_missing</code>.</li>
+<li>Text with no sentence punctuation, or a parenthesis inside a word
+gap (<code>(iustitia)</code>), must still split sentences at
+<code>(</code> and <code>)</code>. Test: Task 9
+<code>test_parentheses_start_a_new_sentence</code>.</li>
+</ol>
+<hr />
+<h3 id="task-1-spelling-model-and-word-parts">Task 1: Spelling model and
+word parts</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/models/palatalization.py</code>,
+<code>wyrdcraeft/services/palatalization/__init__.py</code>,
+<code>wyrdcraeft/services/palatalization/word_parts.py</code></li>
+<li>Test: <code>tests/test_palatalization_spelling.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: nothing from earlier tasks.</li>
+<li>Produces:
+<ul>
+<li><code>SpellingKey = tuple[tuple[str, bool], ...]</code> (base
+letter, long) and <code>DotPattern = tuple[bool, ...]</code> (one per
+<code>c</code>/<code>g</code>, in order).</li>
+<li><code>PalatalizationSource = Literal[&quot;override&quot;, &quot;word_list&quot;, &quot;snapshot&quot;, &quot;compound&quot;, &quot;rules&quot;]</code>.</li>
+<li><code>@dataclass(frozen=True) SpelledLetter(base: str, long: bool, dotted: bool, marked: bool)</code>.</li>
+<li><code>@dataclass(frozen=True) Spelling(letters: tuple[SpelledLetter, ...])</code>
+with <code>Spelling.from_text(text: str) -&gt; Spelling</code>,
+properties <code>key: SpellingKey</code>, <code>bare: str</code>,
+<code>has_macron: bool</code>,
+<code>cg_positions: tuple[int, ...]</code>,
+<code>dots: DotPattern</code>, and methods
+<code>render(dots: DotPattern) -&gt; str</code>,
+<code>slice(start: int, stop: int | None = None) -&gt; Spelling</code>.</li>
+<li><code>@dataclass(frozen=True) RuleDecision(position: int, dotted: bool, rule: str)</code>.</li>
+<li><code>WordPartSplitter.PREFIXES: Final[tuple[str, ...]]</code>,
+<code>WordPartSplitter.PREFIX_ONSETS: Final[frozenset[str]]</code>.</li>
+<li><code>WordPartSplitter.starts(spelling: Spelling) -&gt; tuple[int, ...]</code>
+(always starts with 0) and
+<code>WordPartSplitter.is_prefix(bare: str) -&gt; bool</code>.</li>
+</ul></li>
+</ul>
+<p><code>Spelling.from_text</code> lowercases, reads <code>ð</code> as
+<code>þ</code>, NFD-decomposes, and gives one letter per base character.
+A macron, acute or circumflex sets <code>long</code>; U+0307 sets
+<code>dotted</code>; any combining mark sets <code>marked</code>; other
+marks (ogonek, grave, breve) are otherwise ignored, so <code>ę</code> is
+<code>e</code>. <code>dots</code> returns the dotted flags at
+<code>cg_positions</code> with the <code>c</code> after <code>s</code>,
+and both letters of <code>cg</code>, set to <code>False</code>
+(prototype <code>gold_mask</code>). <code>render</code> writes lowercase
+NFC with a macron on long letters and the given dots, so
+<code>Spelling.from_text(s.render(s.dots))</code> round-trips
+<code>key</code> and <code>dots</code>.</p>
+<p><code>PREFIXES</code> is
+<code>(&quot;ā&quot;, &quot;æf&quot;, &quot;æt&quot;, &quot;and&quot;, &quot;be&quot;, &quot;bī&quot;, &quot;ed&quot;, &quot;for&quot;, &quot;fore&quot;, &quot;ge&quot;, &quot;geond&quot;, &quot;in&quot;, &quot;mid&quot;, &quot;mis&quot;, &quot;of&quot;, &quot;ofer&quot;, &quot;on&quot;, &quot;or&quot;, &quot;oþ&quot;, &quot;sam&quot;, &quot;tō&quot;, &quot;þurh&quot;, &quot;un&quot;, &quot;under&quot;, &quot;ūp&quot;, &quot;ūt&quot;, &quot;ūþ&quot;, &quot;wan&quot;, &quot;wiþ&quot;, &quot;ymb&quot;)</code>.
+<code>PREFIX_ONSETS</code> is
+<code>frozenset({&quot;bl&quot;, &quot;br&quot;, &quot;cl&quot;, &quot;cn&quot;, &quot;cr&quot;, &quot;cw&quot;, &quot;dr&quot;, &quot;dw&quot;, &quot;fl&quot;, &quot;fr&quot;, &quot;gl&quot;, &quot;gn&quot;, &quot;gr&quot;, &quot;hl&quot;, &quot;hn&quot;, &quot;hr&quot;, &quot;hw&quot;, &quot;pl&quot;, &quot;pr&quot;, &quot;sc&quot;, &quot;scr&quot;, &quot;sl&quot;, &quot;sm&quot;, &quot;sn&quot;, &quot;sp&quot;, &quot;spr&quot;, &quot;st&quot;, &quot;str&quot;, &quot;sw&quot;, &quot;tr&quot;, &quot;tw&quot;, &quot;wl&quot;, &quot;wr&quot;, &quot;þr&quot;, &quot;þw&quot;})</code>
+(the old <code>OESyllableBreaker.LEGAL_ONSETS</code>, deleted
+2026-12-17, plus the ten clusters the prototype added). Splitting
+follows ADR 0029 &quot;Word parts&quot; and prototype <code>part_starts</code>:
+longest prefix first, repeat after each split, a macronless prefix
+matches either length, a macroned one only a long vowel, and what
+follows must start with a vowel, a consonant plus a vowel, or a
+<code>PREFIX_ONSETS</code> cluster plus a vowel.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.models.palatalization <span class="im">import</span> Spelling</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.word_parts <span class="im">import</span> WordPartSplitter</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_spelling_folds_letters_and_marks():</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> Spelling.from_text(<span class="st">&quot;Ðǣġ&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> s.key <span class="op">==</span> ((<span class="st">&quot;þ&quot;</span>, <span class="va">False</span>), (<span class="st">&quot;æ&quot;</span>, <span class="va">True</span>), (<span class="st">&quot;g&quot;</span>, <span class="va">False</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> s.bare <span class="op">==</span> <span class="st">&quot;þæg&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> s.dots <span class="op">==</span> (<span class="va">True</span>,)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;cêne&quot;</span>).key <span class="op">==</span> Spelling.from_text(<span class="st">&quot;cēne&quot;</span>).key</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;céne&quot;</span>).key <span class="op">==</span> Spelling.from_text(<span class="st">&quot;cēne&quot;</span>).key</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;ęge&quot;</span>).bare <span class="op">==</span> <span class="st">&quot;ege&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="kw">not</span> Spelling.from_text(<span class="st">&quot;sige&quot;</span>).has_macron</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_spelling_clears_sc_and_cg_dots():</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;sċip&quot;</span>).dots <span class="op">==</span> (<span class="va">False</span>,)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;hryċġ&quot;</span>).dots <span class="op">==</span> (<span class="va">False</span>, <span class="va">False</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_spelling_marks_and_render():</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;ĝeard&quot;</span>).letters[<span class="dv">0</span>].marked</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> Spelling.from_text(<span class="st">&quot;sēcan&quot;</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> s.render((<span class="va">True</span>,)) <span class="op">==</span> <span class="st">&quot;sēċan&quot;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    again <span class="op">=</span> Spelling.from_text(s.render((<span class="va">True</span>,)))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> again.key <span class="op">==</span> s.key <span class="kw">and</span> again.dots <span class="op">==</span> (<span class="va">True</span>,)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_word_part_starts():</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    split <span class="op">=</span> WordPartSplitter()</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    cases <span class="op">=</span> {</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;ungelīc&quot;</span>: (<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>),</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;forebēodan&quot;</span>: (<span class="dv">0</span>, <span class="dv">4</span>),</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;forgiefan&quot;</span>: (<span class="dv">0</span>, <span class="dv">3</span>),</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;agen&quot;</span>: (<span class="dv">0</span>,),</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;āgen&quot;</span>: (<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;ætgædere&quot;</span>: (<span class="dv">0</span>, <span class="dv">2</span>),</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;onstellan&quot;</span>: (<span class="dv">0</span>, <span class="dv">2</span>),</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;andswaru&quot;</span>: (<span class="dv">0</span>, <span class="dv">3</span>),</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;unwlite&quot;</span>: (<span class="dv">0</span>, <span class="dv">2</span>),</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;oncnāwan&quot;</span>: (<span class="dv">0</span>, <span class="dv">2</span>),</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;ofst&quot;</span>: (<span class="dv">0</span>,),</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> word, starts <span class="kw">in</span> cases.items():</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> split.starts(Spelling.from_text(word)) <span class="op">==</span> starts, word</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.is_prefix(<span class="st">&quot;ge&quot;</span>) <span class="kw">and</span> <span class="kw">not</span> split.is_prefix(<span class="st">&quot;middan&quot;</span>)</span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_spelling.py -v</code>
+Expected: FAIL with
+<code>ModuleNotFoundError: No module named &#39;wyrdcraeft.models.palatalization&#39;</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement the
+model, the constants and <code>WordPartSplitter</code></strong> in the
+files above.</label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_spelling.py -v</code>
+Expected: PASS</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/ruff</span> format wyrdcraeft/models/palatalization.py wyrdcraeft/services/palatalization/__init__.py wyrdcraeft/services/palatalization/word_parts.py tests/test_palatalization_spelling.py</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/ruff</span> check wyrdcraeft/models/palatalization.py wyrdcraeft/services/palatalization tests/test_palatalization_spelling.py</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/mypy</span> wyrdcraeft/models/palatalization.py wyrdcraeft/services/palatalization</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> napoleon-gate<span class="kw">;</span> <span class="ex">graphify</span> update .</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add wyrdcraeft/models/palatalization.py wyrdcraeft/services/palatalization tests/test_palatalization_spelling.py</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add OE spelling model and word-part splitter for palatalization&quot;</span></span></code></pre></div>
+<h3 id="task-2-palatalization-rules">Task 2: Palatalization rules</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create:
+<code>wyrdcraeft/services/palatalization/rules.py</code></li>
+<li>Test: <code>tests/test_palatalization_rules.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: <code>Spelling</code>, <code>RuleDecision</code>,
+<code>WordPartSplitter</code> (Task 1).</li>
+<li>Produces:
+<code>PalatalizationRules(splitter: WordPartSplitter | None = None)</code>
+with
+<code>decide(spelling: Spelling) -&gt; tuple[RuleDecision, ...]</code>
+(one per <code>cg_positions</code> entry, <code>rule</code> in
+<code>&quot;g1&quot;</code>–<code>&quot;g6&quot;</code>,
+<code>&quot;c1&quot;</code>–<code>&quot;c8&quot;</code>) and
+<code>dots(spelling: Spelling) -&gt; DotPattern</code>.</li>
+</ul>
+<p>The rules are ADR 0029 &quot;The g rules&quot; and &quot;The c rules&quot;, first match
+wins, with these details from the prototype that the ADR text leaves
+implicit:</p>
+<ul>
+<li>Vowel classes use base letters: front <code>e i y æ</code>, back
+<code>a o u</code>. The letter before a <code>c</code>/<code>g</code> is
+the one checked, so <code>ēa</code>/<code>ēo</code> count as back.</li>
+<li><code>gg</code> and <code>cc</code> are one unit. For
+<code>gg</code> the rule sees the word with the second <code>g</code>
+removed; for <code>cc</code> &quot;next letter&quot; means the letter after the
+pair. Both letters get the same decision.</li>
+<li>g2 dots before <code>i</code>, before <code>e</code> followed by
+<code>a</code>/<code>o</code>, and before <code>y</code>. Before other
+<code>e</code>/<code>æ</code> it dots only when the part is exactly
+<code>ge</code> (the next part starts after it, or the word ends).</li>
+<li>g3 requires the letter before the <code>n</code> to be a short
+<code>e</code> (<code>long</code> false). c3 accepts <code>e</code> or
+<code>y</code> of either length.</li>
+<li>g4 applies when the previous letter is a consonant other than
+<code>n c g l r</code>, the next letter is <code>e</code>, and the
+letter after that exists and is a consonant.</li>
+<li>g5 and c7 count &quot;after a front vowel&quot; only when that vowel is in the
+same word part; &quot;after <code>l</code>/<code>r</code> after a front
+vowel&quot; needs both in the same part.</li>
+<li>c6 applies only to a single <code>c</code> (not
+<code>cc</code>).</li>
+<li>c7: a front vowel next gives a dot; for <code>cc</code> directly
+after a front vowel, any vowel next gives a dot; at the end of the word,
+a dot only if that vowel is long; otherwise plain.</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.models.palatalization <span class="im">import</span> Spelling</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.rules <span class="im">import</span> PalatalizationRules</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">#: ADR 0029 rule examples, written as the rules must produce them.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>RULE_EXAMPLES <span class="op">=</span> [</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;ġiefan&quot;</span>, <span class="st">&quot;ġeard&quot;</span>, <span class="st">&quot;ġeong&quot;</span>, <span class="st">&quot;ġyldan&quot;</span>, <span class="st">&quot;ġyft&quot;</span>, <span class="st">&quot;gēs&quot;</span>, <span class="st">&quot;gǣten&quot;</span>, <span class="st">&quot;gærsum&quot;</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;gōd&quot;</span>, <span class="st">&quot;glæd&quot;</span>, <span class="st">&quot;ġe&quot;</span>, <span class="st">&quot;strenġ&quot;</span>, <span class="st">&quot;enġel&quot;</span>, <span class="st">&quot;singan&quot;</span>, <span class="st">&quot;þing&quot;</span>, <span class="st">&quot;cyning&quot;</span>, <span class="st">&quot;cyng&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fēng&quot;</span>, <span class="st">&quot;mōdġeþanc&quot;</span>, <span class="st">&quot;gūþġewǣde&quot;</span>, <span class="st">&quot;dæġ&quot;</span>, <span class="st">&quot;hāliġ&quot;</span>, <span class="st">&quot;weġ&quot;</span>, <span class="st">&quot;dæġes&quot;</span>, <span class="st">&quot;stīġ&quot;</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;stiġen&quot;</span>, <span class="st">&quot;līġes&quot;</span>, <span class="st">&quot;byrġe&quot;</span>, <span class="st">&quot;fylġe&quot;</span>, <span class="st">&quot;herġe&quot;</span>, <span class="st">&quot;dagas&quot;</span>, <span class="st">&quot;swīgian&quot;</span>, <span class="st">&quot;stīgan&quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;belgan&quot;</span>, <span class="st">&quot;mearg&quot;</span>, <span class="st">&quot;plōg&quot;</span>, <span class="st">&quot;dogga&quot;</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fisc&quot;</span>, <span class="st">&quot;licgan&quot;</span>, <span class="st">&quot;wicg&quot;</span>, <span class="st">&quot;ċild&quot;</span>, <span class="st">&quot;ċīese&quot;</span>, <span class="st">&quot;ċierran&quot;</span>, <span class="st">&quot;ċeaster&quot;</span>, <span class="st">&quot;ċēap&quot;</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;beċeorfan&quot;</span>, <span class="st">&quot;cēne&quot;</span>, <span class="st">&quot;cempa&quot;</span>, <span class="st">&quot;cwic&quot;</span>, <span class="st">&quot;benċ&quot;</span>, <span class="st">&quot;benċe&quot;</span>, <span class="st">&quot;drynċ&quot;</span>, <span class="st">&quot;drincan&quot;</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;þanc&quot;</span>, <span class="st">&quot;swincen&quot;</span>, <span class="st">&quot;hwylcne&quot;</span>, <span class="st">&quot;rīcne&quot;</span>, <span class="st">&quot;līcnes&quot;</span>, <span class="st">&quot;rīcsian&quot;</span>, <span class="st">&quot;macian&quot;</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;lōcian&quot;</span>, <span class="st">&quot;wīciġe&quot;</span>, <span class="st">&quot;līċ&quot;</span>, <span class="st">&quot;ġelīċe&quot;</span>, <span class="st">&quot;eġeslīċan&quot;</span>, <span class="st">&quot;orsorglīċo&quot;</span>, <span class="st">&quot;rīċe&quot;</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;sēċe&quot;</span>, <span class="st">&quot;tǣċe&quot;</span>, <span class="st">&quot;myċel&quot;</span>, <span class="st">&quot;bryċe&quot;</span>, <span class="st">&quot;wyrċe&quot;</span>, <span class="st">&quot;ċiriċe&quot;</span>, <span class="st">&quot;wiċċe&quot;</span>, <span class="st">&quot;reċċan&quot;</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;wiċċan&quot;</span>, <span class="st">&quot;dīċ&quot;</span>, <span class="st">&quot;ǣlċ&quot;</span>, <span class="st">&quot;blæc&quot;</span>, <span class="st">&quot;mec&quot;</span>, <span class="st">&quot;sprecan&quot;</span>, <span class="st">&quot;wicu&quot;</span>, <span class="st">&quot;folc&quot;</span>, <span class="st">&quot;weorc&quot;</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">&quot;expected&quot;</span>, RULE_EXAMPLES)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_rules_reproduce_adr_examples(expected):</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    plain <span class="op">=</span> Spelling.from_text(expected)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> plain.render(PalatalizationRules().dots(plain)) <span class="op">==</span> expected</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_rules_name_the_deciding_rule():</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">=</span> PalatalizationRules()</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> [d.rule <span class="cf">for</span> d <span class="kw">in</span> rules.decide(Spelling.from_text(<span class="st">&quot;dagas&quot;</span>))] <span class="op">==</span> [<span class="st">&quot;g5&quot;</span>]</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> [d.rule <span class="cf">for</span> d <span class="kw">in</span> rules.decide(Spelling.from_text(<span class="st">&quot;fisc&quot;</span>))] <span class="op">==</span> [<span class="st">&quot;c1&quot;</span>]</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> [d.rule <span class="cf">for</span> d <span class="kw">in</span> rules.decide(Spelling.from_text(<span class="st">&quot;fēng&quot;</span>))] <span class="op">==</span> [<span class="st">&quot;g3&quot;</span>]</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> [(d.position, d.dotted) <span class="cf">for</span> d <span class="kw">in</span> rules.decide(Spelling.from_text(<span class="st">&quot;wiccan&quot;</span>))] <span class="op">==</span> [</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        (<span class="dv">2</span>, <span class="va">True</span>),</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>        (<span class="dv">3</span>, <span class="va">True</span>),</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    ]</span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_rules.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement
+<code>PalatalizationRules</code></strong> in <code>rules.py</code>, one
+private method per letter (<code>_g_rule</code>, <code>_c_rule</code>)
+returning <code>RuleDecision</code>, each ≤ 60 lines.</label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_rules.py -v</code>
+Expected: PASS (the snapshot score is pinned in Task 5)</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (same commands as Task 1 with this task&#39;s files; message
+<code>feat: add ADR 0029 palatalization rules</code>).</label></li>
+</ul>
+<h3 id="task-3-wiktionary-snapshot">Task 3: Wiktionary snapshot</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/services/palatalization/snapshot.py</code>,
+<code>scripts/diacritic/build_palatalization_snapshot.py</code>,
+<code>wyrdcraeft/etc/diacritic/palatalization/wiktionary_forms.txt</code>,
+<code>wyrdcraeft/etc/diacritic/palatalization/wiktionary_known_words.txt</code></li>
+<li>Modify: <code>wyrdcraeft/models/palatalization.py</code> (add
+<code>WiktionarySnapshot</code>)</li>
+<li>Test: <code>tests/test_palatalization_snapshot.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: <code>Spelling</code> (Task 1).</li>
+<li>Produces:
+<ul>
+<li><code>@dataclass(frozen=True) WiktionarySnapshot(forms: Mapping[SpellingKey, DotPattern], known_words: frozenset[str], spellings: int, conflicting: int, retrieved: str)</code>.</li>
+<li><code>DEFAULT_PALATALIZATION_DIR: Final[Path]</code> = package
+<code>etc/diacritic/palatalization</code>.</li>
+<li><code>WiktionarySnapshotBuilder.build(lines: Iterable[str], *, retrieved: str) -&gt; WiktionarySnapshot</code>.</li>
+<li><code>WiktionarySnapshotFiles(directory: Path = DEFAULT_PALATALIZATION_DIR)</code>
+with <code>read() -&gt; WiktionarySnapshot</code> and
+<code>write(snapshot: WiktionarySnapshot) -&gt; None</code>.</li>
+</ul></li>
+</ul>
+<p>Building follows the prototype <code>snapshot.py</code> and
+<code>compound2.py</code>:</p>
+<ul>
+<li>Per JSONL entry, the kept forms are the <code>forms[].form</code>
+values (NFC, stripped) whose tags miss the dropped set, that are all
+letters (<code>[^\W\d_]+</code>) and contain one of
+<code>cgċġCGĊĠ</code>. The headword field <code>word</code> is not a
+scored form.</li>
+<li>An entry counts only if one of its kept forms contains
+<code>ċ</code> or <code>ġ</code>.</li>
+<li>Each kept form adds <code>Spelling.dots</code> (sc/cg cleared) under
+its <code>key</code>. A key with more than one pattern is dropped and
+counted in <code>conflicting</code>; <code>spellings</code> counts all
+keys.</li>
+<li><code>known_words</code> holds <code>Spelling.bare</code> of every
+all-letter headword and form of every entry (dropped tags excluded,
+dotted or not).</li>
+</ul>
+<p><code>wiktionary_forms.txt</code> holds the Global Constraints
+header, <code># Spellings: N</code>,
+<code># Conflicting spellings dropped: N</code>, then one
+<code>render(dots)</code> per line, sorted.
+<code>wiktionary_known_words.txt</code> holds the same header and one
+bare spelling per line, sorted. <code>read()</code> parses lines through
+<code>Spelling.from_text</code>.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.models.palatalization <span class="im">import</span> Spelling</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.snapshot <span class="im">import</span> (</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    WiktionarySnapshotBuilder,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    WiktionarySnapshotFiles,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _line(word, <span class="op">*</span>forms):</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> json.dumps(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        {<span class="st">&quot;word&quot;</span>: word, <span class="st">&quot;forms&quot;</span>: [{<span class="st">&quot;form&quot;</span>: f, <span class="st">&quot;tags&quot;</span>: t} <span class="cf">for</span> f, t <span class="kw">in</span> forms]},</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        ensure_ascii<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>LINES <span class="op">=</span> [</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    _line(<span class="st">&quot;sēċan&quot;</span>, (<span class="st">&quot;sēċan&quot;</span>, [<span class="st">&quot;canonical&quot;</span>]), (<span class="st">&quot;sēcþ&quot;</span>, [<span class="st">&quot;present&quot;</span>]), (<span class="st">&quot;Table&quot;</span>, [<span class="st">&quot;table-tags&quot;</span>])),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    _line(<span class="st">&quot;cin&quot;</span>, (<span class="st">&quot;cin&quot;</span>, [<span class="st">&quot;canonical&quot;</span>])),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    _line(<span class="st">&quot;hring&quot;</span>, (<span class="st">&quot;hring&quot;</span>, [<span class="st">&quot;canonical&quot;</span>]), (<span class="st">&quot;hrinġ&quot;</span>, [<span class="st">&quot;alternative&quot;</span>])),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    _line(<span class="st">&quot;sċip&quot;</span>, (<span class="st">&quot;sċip&quot;</span>, [<span class="st">&quot;canonical&quot;</span>]), (<span class="st">&quot;ġe-&quot;</span>, [<span class="st">&quot;prefix&quot;</span>])),</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_builder_keeps_dotted_entries_and_drops_conflicts():</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    snap <span class="op">=</span> WiktionarySnapshotBuilder().build(LINES, retrieved<span class="op">=</span><span class="st">&quot;2026-12-17&quot;</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> snap.forms[Spelling.from_text(<span class="st">&quot;sēcan&quot;</span>).key] <span class="op">==</span> (<span class="va">True</span>,)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> snap.forms[Spelling.from_text(<span class="st">&quot;sēcþ&quot;</span>).key] <span class="op">==</span> (<span class="va">False</span>,)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> snap.forms[Spelling.from_text(<span class="st">&quot;scip&quot;</span>).key] <span class="op">==</span> (<span class="va">False</span>,)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;cin&quot;</span>).key <span class="kw">not</span> <span class="kw">in</span> snap.forms</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> Spelling.from_text(<span class="st">&quot;hring&quot;</span>).key <span class="kw">not</span> <span class="kw">in</span> snap.forms</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (snap.spellings, snap.conflicting) <span class="op">==</span> (<span class="dv">4</span>, <span class="dv">1</span>)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> {<span class="st">&quot;cin&quot;</span>, <span class="st">&quot;secan&quot;</span>, <span class="st">&quot;hring&quot;</span>, <span class="st">&quot;scip&quot;</span>} <span class="op">&lt;=</span> snap.known_words</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;table&quot;</span> <span class="kw">not</span> <span class="kw">in</span> snap.known_words</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_snapshot_files_round_trip(tmp_path):</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    snap <span class="op">=</span> WiktionarySnapshotBuilder().build(LINES, retrieved<span class="op">=</span><span class="st">&quot;2026-12-17&quot;</span>)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>    files <span class="op">=</span> WiktionarySnapshotFiles(tmp_path)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    files.write(snap)</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> files.read() <span class="op">==</span> snap</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    header <span class="op">=</span> (tmp_path <span class="op">/</span> <span class="st">&quot;wiktionary_forms.txt&quot;</span>).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;CC BY-SA 4.0&quot;</span> <span class="kw">in</span> header <span class="kw">and</span> <span class="st">&quot;kaikki.org&quot;</span> <span class="kw">in</span> header <span class="kw">and</span> <span class="st">&quot;2026-12-17&quot;</span> <span class="kw">in</span> header</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_packaged_snapshot_counts():</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    snap <span class="op">=</span> WiktionarySnapshotFiles().read()</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (snap.spellings, snap.conflicting, <span class="bu">len</span>(snap.forms)) <span class="op">==</span> (<span class="dv">53399</span>, <span class="dv">439</span>, <span class="dv">52960</span>)</span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_snapshot.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 3: Implement the
+builder, the files class and the script</strong></label></li>
+</ul>
+<p><code>scripts/diacritic/build_palatalization_snapshot.py JSONL --retrieved YYYY-MM-DD [--output-dir DIR]</code>
+streams the file, builds, writes and prints
+<code>spellings=N conflicting=N forms=N known_words=N</code>.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 4: Generate the
+packaged snapshot</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python scripts/diacritic/build_palatalization_snapshot.py data/sources/.exclude/wiktionary/kaikki.org-dictionary-OldEnglish-2026-12-17.jsonl --retrieved 2026-12-17</code>
+Expected: <code>spellings=53399 conflicting=439 forms=52960</code>. If
+these differ, stop and compare against prototype
+<code>snapshot.py</code>; the later floors depend on them.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Run the tests to
+verify they pass</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_snapshot.py -v</code>
+Expected: PASS</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 6: Quality gate and
+commit</strong> (message
+<code>feat: add Wiktionary palatalization snapshot</code>; include both
+data files).</label></li>
+</ul>
+<h3 id="task-4-lexicon-and-compound-split">Task 4: Lexicon and compound
+split</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/services/palatalization/lexicon.py</code>,
+<code>wyrdcraeft/services/palatalization/compounds.py</code>,
+<code>wyrdcraeft/etc/diacritic/palatalization/overrides.txt</code></li>
+<li>Test: <code>tests/test_palatalization_lexicon.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: <code>Spelling</code>, <code>WiktionarySnapshot</code>,
+<code>WiktionarySnapshotFiles</code>, <code>PalatalizationRules</code>,
+<code>WordPartSplitter</code>.</li>
+<li>Produces:
+<ul>
+<li><code>PalatalizationLexicon(snapshot: WiktionarySnapshot, word_list: Mapping[SpellingKey, DotPattern], overrides: Mapping[SpellingKey, DotPattern], index_keys: Iterable[str])</code>.</li>
+<li><code>PalatalizationLexicon.load(*, index_keys: Iterable[str], directory: Path = DEFAULT_PALATALIZATION_DIR) -&gt; PalatalizationLexicon</code>
+(reads all four files; used from Task 5 on).</li>
+<li><code>PalatalizationLexicon.read_forms(path: Path) -&gt; dict[SpellingKey, DotPattern]</code>
+(static; shared by overrides and word list; <code>#</code> starts a
+comment, blank lines skipped).</li>
+<li><code>match(spelling: Spelling, *, settled: bool) -&gt; tuple[DotPattern, PalatalizationSource] | None</code>.</li>
+<li><code>first_element(spelling: Spelling) -&gt; DotPattern | None</code>
+(word list, exact key).</li>
+<li><code>final_element(spelling: Spelling) -&gt; DotPattern | None</code>
+(snapshot, exact key).</li>
+<li><code>is_known_word(bare: str) -&gt; bool</code> (snapshot
+<code>known_words</code> plus <code>Spelling.from_text(k).bare</code> of
+each index key).</li>
+<li><code>CompoundSplitter(lexicon: PalatalizationLexicon, rules: PalatalizationRules, splitter: WordPartSplitter | None = None)</code>
+with <code>dots(spelling: Spelling) -&gt; DotPattern | None</code>.</li>
+</ul></li>
+</ul>
+<p><code>match</code> implements the ruling above. Exact path (segment
+has a macron, or <code>settled</code>): override by key, then word list
+by key, else <code>None</code>. Bare path: collect the dot patterns of
+every snapshot form and override whose <code>bare</code> equals the
+segment&#39;s; if exactly one pattern, return it with source
+<code>&quot;override&quot;</code> when an override contributed, else
+<code>&quot;snapshot&quot;</code>; otherwise <code>None</code>.</p>
+<p><code>CompoundSplitter.dots</code> tries split points left to right,
+<code>k</code> from 2 to <code>len - 5</code>, and uses the first where
+all hold: the first element&#39;s <code>bare</code> is a known word; the
+final element&#39;s <code>bare</code> does not start with <code>lic</code>
+and is not <code>cenne</code> or <code>cende</code>;
+<code>lexicon.final_element(final)</code> is not <code>None</code>. The
+first element&#39;s dots are the rules&#39; when its <code>bare</code> is a
+prefix, else <code>first_element(first)</code> or, failing that, the
+rules&#39;. The combined pattern then has sc/cg cleared across the boundary
+(build the combined <code>Spelling</code> with those dots and read
+<code>.dots</code>).</p>
+<p><code>overrides.txt</code> starts:</p>
+<pre><code># Palatalization overrides (ADR 0029). Hand-edited. Each line is a form as it
+# should come out, then a comment naming the source.
+gǣst  # Modern English &quot;guest&quot; keeps Norse hard g; Wiktionary also has ġæst
+iċ  # Wiktionary&#39;s entries disagree; Wright §311
+cēne  # Wright §310; Wiktionary has both cēne and ċēne
+bæc  # Wright §310; Wiktionary has both bæc and bæċ
+sticca  # Wright §310
+æcer  # Wright §310
+hnecca  # Wright §310
+nicea  # Latin place name, Institutes of Polity
+cicero  # Latin name, found while scoring held-out texts
+gildas  # Latin name, found while scoring held-out texts</code></pre>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.models.palatalization <span class="im">import</span> Spelling, WiktionarySnapshot</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.compounds <span class="im">import</span> CompoundSplitter</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.lexicon <span class="im">import</span> PalatalizationLexicon</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.rules <span class="im">import</span> PalatalizationRules</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _forms(<span class="op">*</span>words):</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {Spelling.from_text(w).key: Spelling.from_text(w).dots <span class="cf">for</span> w <span class="kw">in</span> words}</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _lexicon(snapshot<span class="op">=</span>(), known<span class="op">=</span>(), word_list<span class="op">=</span>(), overrides<span class="op">=</span>(), index_keys<span class="op">=</span>()):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    snap <span class="op">=</span> WiktionarySnapshot(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        forms<span class="op">=</span>_forms(<span class="op">*</span>snapshot), known_words<span class="op">=</span><span class="bu">frozenset</span>(known),</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        spellings<span class="op">=</span><span class="bu">len</span>(snapshot), conflicting<span class="op">=</span><span class="dv">0</span>, retrieved<span class="op">=</span><span class="st">&quot;2026-12-17&quot;</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> PalatalizationLexicon(snap, _forms(<span class="op">*</span>word_list), _forms(<span class="op">*</span>overrides), index_keys)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_settled_segments_match_exactly():</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    lex <span class="op">=</span> _lexicon(snapshot<span class="op">=</span>[<span class="st">&quot;sīge&quot;</span>], word_list<span class="op">=</span>[<span class="st">&quot;sīge&quot;</span>])</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> lex.match(Spelling.from_text(<span class="st">&quot;sige&quot;</span>), settled<span class="op">=</span><span class="va">True</span>) <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> lex.match(Spelling.from_text(<span class="st">&quot;sīge&quot;</span>), settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> ((<span class="va">False</span>,), <span class="st">&quot;word_list&quot;</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_unsettled_bare_match_needs_agreement_over_snapshot_and_overrides():</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    lex <span class="op">=</span> _lexicon(snapshot<span class="op">=</span>[<span class="st">&quot;ġæst&quot;</span>, <span class="st">&quot;sēċan&quot;</span>], overrides<span class="op">=</span>[<span class="st">&quot;gǣst&quot;</span>])</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> lex.match(Spelling.from_text(<span class="st">&quot;gæst&quot;</span>), settled<span class="op">=</span><span class="va">False</span>) <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> lex.match(Spelling.from_text(<span class="st">&quot;gǣst&quot;</span>), settled<span class="op">=</span><span class="va">False</span>) <span class="op">==</span> ((<span class="va">False</span>,), <span class="st">&quot;override&quot;</span>)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> lex.match(Spelling.from_text(<span class="st">&quot;secan&quot;</span>), settled<span class="op">=</span><span class="va">False</span>) <span class="op">==</span> ((<span class="va">True</span>,), <span class="st">&quot;snapshot&quot;</span>)</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> lex.match(Spelling.from_text(<span class="st">&quot;gæst&quot;</span>), settled<span class="op">=</span><span class="va">True</span>) <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_compound_split_uses_snapshot_final_element():</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    lex <span class="op">=</span> _lexicon(snapshot<span class="op">=</span>[<span class="st">&quot;ġeard&quot;</span>], known<span class="op">=</span>[<span class="st">&quot;middan&quot;</span>])</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    split <span class="op">=</span> CompoundSplitter(lex, PalatalizationRules())</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.dots(Spelling.from_text(<span class="st">&quot;middangeard&quot;</span>)) <span class="op">==</span> (<span class="va">True</span>,)</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    lex <span class="op">=</span> _lexicon(snapshot<span class="op">=</span>[<span class="st">&quot;ċeaster&quot;</span>, <span class="st">&quot;ġerēfa&quot;</span>], known<span class="op">=</span>[<span class="st">&quot;hūs&quot;</span>, <span class="st">&quot;wīc&quot;</span>, <span class="st">&quot;lēod&quot;</span>])</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    split <span class="op">=</span> CompoundSplitter(lex, PalatalizationRules())</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.dots(Spelling.from_text(<span class="st">&quot;lēodceaster&quot;</span>)) <span class="op">==</span> (<span class="va">True</span>,)</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.dots(Spelling.from_text(<span class="st">&quot;hūsceaster&quot;</span>)) <span class="op">==</span> (<span class="va">False</span>,)</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.dots(Spelling.from_text(<span class="st">&quot;wīcgerēfa&quot;</span>)) <span class="op">==</span> (<span class="va">False</span>, <span class="va">False</span>)</span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_compound_split_exclusions_and_first_element_sources():</span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    lex <span class="op">=</span> _lexicon(snapshot<span class="op">=</span>[<span class="st">&quot;licuma&quot;</span>, <span class="st">&quot;ċende&quot;</span>], known<span class="op">=</span>[<span class="st">&quot;fōr&quot;</span>, <span class="st">&quot;þen&quot;</span>], word_list<span class="op">=</span>[<span class="st">&quot;dæġ&quot;</span>])</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>    split <span class="op">=</span> CompoundSplitter(lex, PalatalizationRules())</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.dots(Spelling.from_text(<span class="st">&quot;fōrlicuma&quot;</span>)) <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> split.dots(Spelling.from_text(<span class="st">&quot;þencende&quot;</span>)) <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_packaged_compound_examples():</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> wyrdcraeft.services.palatalization.snapshot <span class="im">import</span> WiktionarySnapshotFiles</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>    lex <span class="op">=</span> PalatalizationLexicon(WiktionarySnapshotFiles().read(), {}, {}, ())</span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>    split <span class="op">=</span> CompoundSplitter(lex, PalatalizationRules())</span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> expected <span class="kw">in</span> [<span class="st">&quot;bēoċeorl&quot;</span>, <span class="st">&quot;ūhtċearu&quot;</span>]:</span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a>        plain <span class="op">=</span> Spelling.from_text(expected)</span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> plain.render(split.dots(plain)) <span class="op">==</span> expected</span></code></pre></div>
+<p>The split point <code>k</code> runs over
+<code>range(2, len(s) - 5 + 1)</code>, so the final element has at least
+5 letters and <code>middan|ġeard</code> splits.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_lexicon.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement
+<code>PalatalizationLexicon</code>, <code>CompoundSplitter</code> and
+<code>overrides.txt</code>.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_lexicon.py -v</code>
+Expected: PASS</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat: add palatalization lexicon, overrides and compound split</code>).</label></li>
+</ul>
+<h3 id="task-5-generated-word-list-and-the-snapshot-scoreboard">Task 5:
+Generated word list and the snapshot scoreboard</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create:
+<code>wyrdcraeft/services/palatalization/word_list.py</code>,
+<code>scripts/diacritic/build_palatalization_word_list.py</code>,
+<code>wyrdcraeft/etc/diacritic/palatalization/word_list.txt</code></li>
+<li>Test: <code>tests/test_palatalization_word_list.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: Tasks 1–4;
+<code>MacronApplicator.load_index(DEFAULT_MACRON_INDEX_PATH)</code> from
+<code>wyrdcraeft.services.markup</code> (scripts and tests only).</li>
+<li>Produces:
+<code>PalatalizationWordListGenerator(snapshot: WiktionarySnapshot, rules: PalatalizationRules, index_keys: Iterable[str])</code>
+with <code>generate() -&gt; dict[SpellingKey, DotPattern]</code>,
+<code>score() -&gt; tuple[float, float]</code> (rules alone, rules plus
+compound split, over all snapshot forms) and
+<code>write(entries: Mapping[SpellingKey, DotPattern], path: Path) -&gt; None</code>.</li>
+</ul>
+<p><code>generate</code> runs the compound split over a lexicon built
+with an empty word list and no overrides, falls back to the rules, and
+keeps every snapshot form where the result differs from the snapshot
+(prototype <code>final_numbers.py</code>). <code>word_list.txt</code>
+gets the Global Constraints header plus
+<code># Generated by scripts/diacritic/build_palatalization_word_list.py; do not edit.</code>,
+then sorted rendered forms.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.markup <span class="im">import</span> DEFAULT_MACRON_INDEX_PATH, MacronApplicator</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.lexicon <span class="im">import</span> PalatalizationLexicon</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.rules <span class="im">import</span> PalatalizationRules</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.snapshot <span class="im">import</span> (</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    DEFAULT_PALATALIZATION_DIR,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    WiktionarySnapshotFiles,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.word_list <span class="im">import</span> PalatalizationWordListGenerator</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span>(scope<span class="op">=</span><span class="st">&quot;module&quot;</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generator():</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> MacronApplicator.load_index(DEFAULT_MACRON_INDEX_PATH)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> <span class="bu">list</span>(index.unique) <span class="op">+</span> <span class="bu">list</span>(index.ambiguous)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> PalatalizationWordListGenerator(</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        WiktionarySnapshotFiles().read(), PalatalizationRules(), keys</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_word_list_is_fresh(generator):</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    packaged <span class="op">=</span> PalatalizationLexicon.read_forms(DEFAULT_PALATALIZATION_DIR <span class="op">/</span> <span class="st">&quot;word_list.txt&quot;</span>)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> generator.generate() <span class="op">==</span> packaged</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(packaged) <span class="op">==</span> <span class="dv">5352</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_snapshot_scoreboard(generator):</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    rules_alone, with_compounds <span class="op">=</span> generator.score()</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;rules alone </span><span class="sc">{</span>rules_alone<span class="sc">:.2%}</span><span class="ss">, with compound split </span><span class="sc">{</span>with_compounds<span class="sc">:.2%}</span><span class="ss">&quot;</span>)</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> rules_alone <span class="op">&gt;=</span> <span class="fl">0.8593</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> with_compounds <span class="op">&gt;=</span> <span class="fl">0.8989</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_word_list.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 3: Implement the
+generator and the script, then generate the list</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python scripts/diacritic/build_palatalization_word_list.py</code>
+Expected: prints
+<code>entries=5352 rules=85.93% rules+compounds=89.89%</code>. A
+different count means the rules or the split differ from the prototype;
+fix that, do not loosen the test.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_word_list.py -v -s</code>
+Expected: PASS, printing the two scores</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat: generate the palatalization word list from the snapshot</code>).</label></li>
+</ul>
+<h3 id="task-6-palatalizer-facade-replaces-the-old-palatalizers">Task 6:
+<code>Palatalizer</code> facade replaces the old palatalizers</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create:
+<code>wyrdcraeft/services/palatalization/palatalizer.py</code>,
+<code>tests/test_palatalizer.py</code>,
+<code>tests/fixtures/palatalization/wright_309_324.json</code></li>
+<li>Modify: <code>wyrdcraeft/services/markup.py</code> (delete
+<code>DEFAULT_C_FORCE_PALATALIZE_PATH</code>,
+<code>DEFAULT_C_FORCE_NON_PALATALIZE_PATH</code>,
+<code>DEFAULT_G_FRONTAL_PATH</code>, <code>_fold</code>,
+<code>_load_folded_word_list</code>, <code>_graft_dots</code>,
+<code>GPalatalizer</code>, <code>_possible_pre_iumlaut_sources</code>,
+<code>CPalatalizer</code>; rewrite
+<code>DiacriticRestorer.__init__</code> and
+<code>_restore_line</code>)</li>
+<li>Delete: <code>wyrdcraeft/etc/diacritic/g/frontal.txt</code>,
+<code>wyrdcraeft/etc/diacritic/c_palatalization_force_palatalize.txt</code>,
+<code>wyrdcraeft/etc/diacritic/c_palatalization_force_non_palatalize.txt</code></li>
+<li>Modify: <code>tests/test_markup.py</code> (remove the imports of the
+deleted names and the tests <code>test_g_palatalizer_*</code>,
+<code>test_c_palatalizer_*</code>,
+<code>test_palatalizers_only_add_dots_and_keep_case</code>,
+<code>test_load_folded_word_list_*</code>, the
+<code>DEFAULT_G_FRONTAL_PATH</code> test,
+<code>OLD_FRONTAL_G_EXCEPTIONS</code> and the tests using it),
+<code>doc/source/api/client.rst:46-55</code> (replace the two
+<code>autoclass</code> entries with
+<code>wyrdcraeft.services.palatalization.palatalizer.Palatalizer</code>)</li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: Tasks 1–5.</li>
+<li>Produces:
+<ul>
+<li><code>Palatalizer(lexicon: PalatalizationLexicon, rules: PalatalizationRules | None = None)</code>
+with <code>palatalize(token: str, *, settled: bool) -&gt; str</code> and
+<code>decide(segment: str, *, settled: bool) -&gt; tuple[DotPattern, PalatalizationSource]</code>.</li>
+<li><code>DiacriticRestorer(macron_applicator: MacronApplicator | None = None, palatalizer: Palatalizer | None = None, macron_index_path: Path = DEFAULT_MACRON_INDEX_PATH)</code>;
+the default palatalizer is
+<code>Palatalizer(PalatalizationLexicon.load(index_keys=&lt;applicator index unique + ambiguous keys&gt;))</code>.</li>
+</ul></li>
+</ul>
+<p><code>decide</code> runs ADR 0029&#39;s order:
+<code>lexicon.match</code>, then <code>CompoundSplitter.dots</code>
+(source <code>&quot;compound&quot;</code>), then the rules.
+<code>palatalize</code> splits the token on <code>-</code>,
+<code>–</code>, <code>—</code> (keeping them), decides each segment, and
+appends U+0307 to the source letter cluster of every
+<code>c</code>/<code>g</code> that should be dotted and is not
+<code>marked</code>, then NFC-normalizes that cluster. Clusters are the
+<code>[^\W\d_][\u0300-\u036f]*</code> matches of the NFD segment, one
+per <code>Spelling</code> letter, so case and every other mark come from
+the source.</p>
+<p>In <code>_restore_line</code>, a token is settled when
+<code>not is_unknown</code>, <code>index_form is None</code>, and
+<code>ambiguity is None or ambiguity.applied_form is not None</code>.
+The line
+<code>written = self.palatalizer.palatalize(macroned, settled=settled)</code>
+replaces the old two-palatalizer call.</p>
+<p>The Wright fixture is a list of
+<code>{&quot;section&quot;: str, &quot;word&quot;: str, &quot;expected&quot;: str, &quot;source&quot;: &quot;wiktionary&quot; | &quot;wright&quot;}</code>,
+built once from
+<code>docs/superpowers/handoffs/2026-12-17-wright-wiktionary-forms.json</code>:</p>
+<ul>
+<li><code>word</code> is the handoff key, except <code>biegan</code>,
+which becomes <code>bīegan</code>.</li>
+<li><code>expected</code> is the snapshot&#39;s rendered form when the
+snapshot has <code>word</code>&#39;s key and the handoff <code>heads</code>
+(alphabetic entries only) with <code>word</code>&#39;s bare spelling do not
+carry two dot patterns; <code>source</code> is
+<code>&quot;wiktionary&quot;</code>.</li>
+<li>Otherwise <code>expected</code> is <code>word</code> with every
+<code>c</code>/<code>g</code> dotted when <code>section</code> contains
+<code>palatal</code> and none when it contains <code>guttural</code>,
+sc/cg cleared; <code>source</code> is <code>&quot;wright&quot;</code>. The one
+exception is <code>gealga</code>, whose expected form is
+<code>ġealga</code>.</li>
+</ul>
+<p>Write that conversion as a throwaway script outside the repo
+(prototype <code>wright_check.py</code> has the logic) and commit only
+the JSON.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.models.palatalization <span class="im">import</span> Spelling</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.markup <span class="im">import</span> DEFAULT_MACRON_INDEX_PATH, MacronApplicator</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.lexicon <span class="im">import</span> PalatalizationLexicon</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.palatalizer <span class="im">import</span> Palatalizer</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.snapshot <span class="im">import</span> WiktionarySnapshotFiles</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>FIXTURES <span class="op">=</span> Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">&quot;fixtures&quot;</span> <span class="op">/</span> <span class="st">&quot;palatalization&quot;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span>(scope<span class="op">=</span><span class="st">&quot;module&quot;</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> palatalizer():</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> MacronApplicator.load_index(DEFAULT_MACRON_INDEX_PATH)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    lexicon <span class="op">=</span> PalatalizationLexicon.load(index_keys<span class="op">=</span><span class="bu">list</span>(index.unique) <span class="op">+</span> <span class="bu">list</span>(index.ambiguous))</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Palatalizer(lexicon)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_palatalizer_keeps_case_and_only_adds_dots(palatalizer):</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    cases <span class="op">=</span> {</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;ǢGhwā&quot;</span>: <span class="st">&quot;ǢĠhwā&quot;</span>, <span class="st">&quot;GECYNDE&quot;</span>: <span class="st">&quot;ĠECYNDE&quot;</span>, <span class="st">&quot;Giefan&quot;</span>: <span class="st">&quot;Ġiefan&quot;</span>,</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;CILD&quot;</span>: <span class="st">&quot;ĊILD&quot;</span>, <span class="st">&quot;Cild&quot;</span>: <span class="st">&quot;Ċild&quot;</span>, <span class="st">&quot;cild—cild&quot;</span>: <span class="st">&quot;ċild—ċild&quot;</span>,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;middan-geard&quot;</span>: <span class="st">&quot;middan-ġeard&quot;</span>,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> source, expected <span class="kw">in</span> cases.items():</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> palatalizer.palatalize(source, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> expected</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_palatalizer_keeps_existing_marks_and_nfd_input(palatalizer):</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> unicodedata</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.palatalize(<span class="st">&quot;ĝeard&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> <span class="st">&quot;ĝeard&quot;</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.palatalize(<span class="st">&quot;ċyning&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> <span class="st">&quot;ċyning&quot;</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.palatalize(<span class="st">&quot;sċip&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> <span class="st">&quot;sċip&quot;</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.palatalize(<span class="st">&quot;ġiefan&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> <span class="st">&quot;ġiefan&quot;</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    nfd <span class="op">=</span> unicodedata.normalize(<span class="st">&quot;NFD&quot;</span>, <span class="st">&quot;sēcan&quot;</span>)</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> unicodedata.normalize(<span class="st">&quot;NFC&quot;</span>, palatalizer.palatalize(nfd, settled<span class="op">=</span><span class="va">True</span>)) <span class="op">==</span> <span class="st">&quot;sēċan&quot;</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_decide_reports_the_step_that_decided(palatalizer):</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.decide(<span class="st">&quot;cēne&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> ((<span class="va">False</span>,), <span class="st">&quot;override&quot;</span>)</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.decide(<span class="st">&quot;sēcan&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> ((<span class="va">True</span>,), <span class="st">&quot;word_list&quot;</span>)</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.decide(<span class="st">&quot;dæg&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> ((<span class="va">True</span>,), <span class="st">&quot;rules&quot;</span>)</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.decide(<span class="st">&quot;sige&quot;</span>, settled<span class="op">=</span><span class="va">True</span>) <span class="op">==</span> ((<span class="va">True</span>,), <span class="st">&quot;rules&quot;</span>)</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.palatalize(<span class="st">&quot;gæst&quot;</span>, settled<span class="op">=</span><span class="va">False</span>) <span class="op">==</span> <span class="st">&quot;ġæst&quot;</span></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> palatalizer.palatalize(<span class="st">&quot;gǣst&quot;</span>, settled<span class="op">=</span><span class="va">False</span>) <span class="op">==</span> <span class="st">&quot;gǣst&quot;</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_every_snapshot_form_comes_out_as_the_snapshot_has_it(palatalizer):</span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>    wrong <span class="op">=</span> []</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> key, dots <span class="kw">in</span> WiktionarySnapshotFiles().read().forms.items():</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>        word <span class="op">=</span> Spelling.from_text(<span class="st">&quot;&quot;</span>.join(a <span class="op">+</span> (<span class="st">&quot;</span><span class="ch">\u0304</span><span class="st">&quot;</span> <span class="cf">if</span> <span class="bu">long</span> <span class="cf">else</span> <span class="st">&quot;&quot;</span>) <span class="cf">for</span> a, <span class="bu">long</span> <span class="kw">in</span> key))</span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>        undotted <span class="op">=</span> word.render(<span class="bu">tuple</span>(<span class="va">False</span> <span class="cf">for</span> _ <span class="kw">in</span> dots))</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>        expected <span class="op">=</span> word.render(dots)</span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> palatalizer.palatalize(undotted, settled<span class="op">=</span><span class="va">True</span>) <span class="op">!=</span> expected:</span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>            wrong.append(expected)</span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">sorted</span>(wrong) <span class="op">==</span> [<span class="st">&quot;bæċ&quot;</span>, <span class="st">&quot;ċēne&quot;</span>]</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _undotted(text):</span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>    spelling <span class="op">=</span> Spelling.from_text(text)</span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> spelling.render(<span class="bu">tuple</span>(<span class="va">False</span> <span class="cf">for</span> _ <span class="kw">in</span> spelling.cg_positions))</span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_wright_fixture_words_all_pass(palatalizer):</span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> json.loads((FIXTURES <span class="op">/</span> <span class="st">&quot;wright_309_324.json&quot;</span>).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>))</span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(rows) <span class="op">==</span> <span class="dv">258</span></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>    failing <span class="op">=</span> []</span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> row <span class="kw">in</span> rows:</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>        got <span class="op">=</span> palatalizer.palatalize(_undotted(row[<span class="st">&quot;word&quot;</span>]), settled<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> got <span class="op">!=</span> row[<span class="st">&quot;expected&quot;</span>]:</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a>            failing.append((row[<span class="st">&quot;word&quot;</span>], row[<span class="st">&quot;expected&quot;</span>], got))</span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> failing <span class="op">==</span> []</span></code></pre></div>
+<p>Add to <code>tests/test_markup.py</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_restorer_passes_settled_flag_to_palatalizer(tmp_path: Path):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    index_path <span class="op">=</span> tmp_path <span class="op">/</span> <span class="st">&quot;index.json&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    index_path.write_text(json.dumps({<span class="st">&quot;unique&quot;</span>: {<span class="st">&quot;sige&quot;</span>: <span class="st">&quot;sige&quot;</span>}, <span class="st">&quot;ambiguous&quot;</span>: {}}), encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    palatalizer <span class="op">=</span> MagicMock()</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    palatalizer.palatalize.side_effect <span class="op">=</span> <span class="kw">lambda</span> token, <span class="op">*</span>, settled: token</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    restorer <span class="op">=</span> DiacriticRestorer(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        macron_applicator<span class="op">=</span>MacronApplicator(index_path), palatalizer<span class="op">=</span>palatalizer</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    restorer.restore_text(<span class="st">&quot;sige blæh&quot;</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    calls <span class="op">=</span> [(c.args[<span class="dv">0</span>], c.kwargs[<span class="st">&quot;settled&quot;</span>]) <span class="cf">for</span> c <span class="kw">in</span> palatalizer.palatalize.call_args_list]</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> calls <span class="op">==</span> [(<span class="st">&quot;sige&quot;</span>, <span class="va">True</span>), (<span class="st">&quot;blæh&quot;</span>, <span class="va">False</span>)]</span></code></pre></div>
+<p>(import <code>MagicMock</code> and <code>json</code> if
+<code>tests/test_markup.py</code> does not already.)</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalizer.py tests/test_markup.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code> for
+<code>palatalizer</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement
+<code>Palatalizer</code>, rewire <code>DiacriticRestorer</code>, delete
+the old code, data files and tests, and update
+<code>client.rst</code>.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalizer.py tests/test_markup.py tests/test_cli_mark_diacritics.py -v</code>
+Expected: PASS. Then
+<code>rg -n &quot;GPalatalizer|CPalatalizer|frontal\.txt|c_palatalization_force&quot; wyrdcraeft tests doc/source/api</code>
+prints nothing.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat!: replace c/g palatalizers with the ADR 0029 pipeline</code>;
+<code>git add -A</code> on the deleted data files).</label></li>
+</ul>
+<h3 id="task-7-latin-form-list">Task 7: Latin form list</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/services/latin/__init__.py</code>,
+<code>wyrdcraeft/services/latin/forms.py</code>,
+<code>scripts/diacritic/build_latin_forms.py</code>,
+<code>wyrdcraeft/etc/diacritic/latin/latin_forms.txt.xz</code> (copy of
+<code>data/sources/.exclude/wiktionary/latin_forms-2026-12-17.txt.xz</code>)</li>
+<li>Modify: <code>pyproject.toml:90-93</code> (add
+<code>&quot;etc/diacritic/*/*.xz&quot;</code>), <code>MANIFEST.in:6</code> (add
+<code>*.xz</code> to the <code>wyrdcraeft/etc/diacritic</code>
+line)</li>
+<li>Test: <code>tests/test_latin_forms.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Produces:
+<ul>
+<li><code>DEFAULT_LATIN_FORMS_PATH: Final[Path]</code>.</li>
+<li><code>LatinFormList(forms: frozenset[str])</code> with
+<code>LatinFormList.load(path: Path = DEFAULT_LATIN_FORMS_PATH) -&gt; LatinFormList</code>,
+<code>LatinFormList.fold(token: str) -&gt; str</code> (static:
+lowercase, strip combining marks, <code>j</code>→<code>i</code>,
+<code>v</code>→<code>u</code>),
+<code>LatinFormList.variants(folded: str) -&gt; frozenset[str]</code>
+(static: itself, <code>ae</code>/<code>oe</code>→<code>e</code>, and
+that with <code>ti</code> before a vowel → <code>ci</code>),
+<code>contains(token: str) -&gt; bool</code> (any variant of the folded
+token is in <code>forms</code>), <code>__len__</code>.</li>
+<li><code>LatinFormListBuilder.build(lines: Iterable[str]) -&gt; frozenset[str]</code>
+(headwords and forms of each JSONL entry, dropped tags excluded, all
+letters, folded, plus variants) and
+<code>write(forms: frozenset[str], path: Path) -&gt; None</code>
+(sorted, one per line, the Global Constraints header with the Latin URL,
+<code>lzma</code> preset 9).</li>
+</ul></li>
+</ul>
+<p>The packaged file is the 2026-12-17 build, so its count is pinned;
+the script exists to regenerate it from a newer extract. The header
+lines in the <code>.xz</code> start with <code>#</code>;
+<code>load</code> skips them.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.latin.forms <span class="im">import</span> LatinFormList, LatinFormListBuilder</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_fold_and_variants():</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> LatinFormList.fold(<span class="st">&quot;Iūstitia&quot;</span>) <span class="op">==</span> <span class="st">&quot;iustitia&quot;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> LatinFormList.fold(<span class="st">&quot;Vivo&quot;</span>) <span class="op">==</span> <span class="st">&quot;uiuo&quot;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> LatinFormList.fold(<span class="st">&quot;Jesus&quot;</span>) <span class="op">==</span> <span class="st">&quot;iesus&quot;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> LatinFormList.variants(<span class="st">&quot;aequitas&quot;</span>) <span class="op">==</span> <span class="bu">frozenset</span>({<span class="st">&quot;aequitas&quot;</span>, <span class="st">&quot;equitas&quot;</span>})</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;iusticia&quot;</span> <span class="kw">in</span> LatinFormList.variants(<span class="st">&quot;iustitia&quot;</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_contains_matches_medieval_spellings():</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    forms <span class="op">=</span> LatinFormList(<span class="bu">frozenset</span>({<span class="st">&quot;equitas&quot;</span>, <span class="st">&quot;iudicii&quot;</span>}))</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> forms.contains(<span class="st">&quot;Aequitas&quot;</span>) <span class="kw">and</span> forms.contains(<span class="st">&quot;iudicii&quot;</span>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="kw">not</span> forms.contains(<span class="st">&quot;cyning&quot;</span>)</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_builder_folds_and_adds_variants():</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    lines <span class="op">=</span> [json.dumps({<span class="st">&quot;word&quot;</span>: <span class="st">&quot;aequitas&quot;</span>, <span class="st">&quot;forms&quot;</span>: [{<span class="st">&quot;form&quot;</span>: <span class="st">&quot;aequitātis&quot;</span>, <span class="st">&quot;tags&quot;</span>: [<span class="st">&quot;genitive&quot;</span>]}, {<span class="st">&quot;form&quot;</span>: <span class="st">&quot;x y&quot;</span>, <span class="st">&quot;tags&quot;</span>: []}]})]</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    built <span class="op">=</span> LatinFormListBuilder().build(lines)</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> {<span class="st">&quot;aequitas&quot;</span>, <span class="st">&quot;equitas&quot;</span>, <span class="st">&quot;aequitatis&quot;</span>, <span class="st">&quot;equitatis&quot;</span>} <span class="op">&lt;=</span> built</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;x y&quot;</span> <span class="kw">not</span> <span class="kw">in</span> built</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_packaged_latin_list():</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    forms <span class="op">=</span> LatinFormList.load()</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(forms) <span class="op">==</span> <span class="dv">1117359</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> forms.contains(<span class="st">&quot;domini&quot;</span>) <span class="kw">and</span> forms.contains(<span class="st">&quot;iudicii&quot;</span>)</span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_latin_forms.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement, copy
+the data file, and prepend the header</strong> (decompress, add the
+<code>#</code> lines, recompress with preset 9; the form count must stay
+1,117,359).</label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests,
+then check packaging</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_latin_forms.py -v</code> —
+Expected: PASS. Run:
+<code>uv build --wheel -o /tmp/wyrd-wheel &amp;&amp; unzip -l /tmp/wyrd-wheel/*.whl | rg &quot;latin_forms.txt.xz|palatalization/&quot;</code>
+— Expected: the <code>.xz</code> file and the four palatalization
+<code>.txt</code> files are listed.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat: package a Wiktionary Latin form list</code>).</label></li>
+</ul>
+<h3 id="task-8-known-old-english-forms-and-the-database-requirement">Task 8:
+Known Old English forms and the database requirement</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/services/oe_normalize.py</code>,
+<code>wyrdcraeft/services/latin/known_old_english.py</code>,
+<code>tests/test_known_old_english.py</code>,
+<code>tests/fixtures/latin/known_form_keys.txt</code></li>
+<li>Modify: <code>wyrdcraeft/services/dictionary/query.py:70-148</code>,
+<code>wyrdcraeft/services/markup.py:82-111</code> (move out
+<code>normalize_old_english</code> and <code>INTERNAL_DASH_RE</code>,
+import them back)</li>
+<li>Test: <code>tests/dictionary/test_query_service.py</code> (add
+tests)</li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: <code>normalize_old_english</code> from the new
+<code>wyrdcraeft.services.oe_normalize</code> (never from
+<code>markup</code>), <code>OENormalizer.normalize_output</code>,
+<code>create_sqlalchemy_engine</code>, <code>Form</code>.</li>
+<li>Produces:
+<ul>
+<li><code>require_populated_dictionary_index(db_path: Path, *, tables: Sequence[tuple[str, type]] = _DICTIONARY_INDEX_TABLES) -&gt; None</code>
+(unchanged behavior by default).</li>
+<li><code>MARK_DIACRITICS_REQUIRED_TABLES: Final = (*_DICTIONARY_INDEX_TABLES, (&quot;forms&quot;, Form))</code>.</li>
+<li><code>class FormKeyLookup(Protocol): def has_form_key(self, key: str) -&gt; bool</code>.</li>
+<li><code>FormsTableLookup(db_path: Path)</code> with
+<code>has_form_key(key: str) -&gt; bool</code>
+(<code>SELECT 1 FROM forms WHERE form_key = :key OR formi_key = :key LIMIT 1</code>,
+one connection, results cached) and
+<code>close() -&gt; None</code>.</li>
+<li><code>KnownOldEnglishForms(index_keys: frozenset[str], forms: FormKeyLookup)</code>
+with <code>contains(token: str) -&gt; bool</code> and static
+<code>index_key(token: str) -&gt; str</code>,
+<code>form_key(token: str) -&gt; str</code>
+(<code>OENormalizer.normalize_output(token.lower()).casefold()</code>,
+the key <code>MorphologyQueryService</code> uses).</li>
+</ul></li>
+</ul>
+<p><code>index_key</code> must fold a token exactly as
+<code>MacronApplicator</code> folds it before looking it up, so it calls
+<code>normalize_old_english</code>. Move
+<code>normalize_old_english</code> and <code>INTERNAL_DASH_RE</code>
+(<code>markup.py:82-111</code>) unchanged into
+<code>wyrdcraeft/services/oe_normalize.py</code>, and import both back
+into <code>markup</code> so the twenty existing
+<code>from ...markup import normalize_old_english</code> callers keep
+working.</p>
+<p><code>known_form_keys.txt</code> holds one key per line: the
+<code>form_key</code> of every token in
+<code>tests/fixtures/{beowulf,seafarer,caedmon,alfred-gregory-pastoral-care}.txt</code>
+that the macron index does not know and <code>FormsTableLookup</code> on
+the local database does. Generate it once with a throwaway snippet
+against <code>get_canonical_db_path()</code>; commit only the file.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sqlite3</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.latin.known_old_english <span class="im">import</span> FormsTableLookup, KnownOldEnglishForms</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SetLookup:</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, keys):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.keys <span class="op">=</span> <span class="bu">set</span>(keys)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> has_form_key(<span class="va">self</span>, key):</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> key <span class="kw">in</span> <span class="va">self</span>.keys</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_known_old_english_checks_index_then_forms():</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    known <span class="op">=</span> KnownOldEnglishForms(<span class="bu">frozenset</span>({<span class="st">&quot;cyning&quot;</span>}), SetLookup({KnownOldEnglishForms.form_key(<span class="st">&quot;Bōca&quot;</span>)}))</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> known.contains(<span class="st">&quot;Cyning&quot;</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> known.contains(<span class="st">&quot;bōca&quot;</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="kw">not</span> known.contains(<span class="st">&quot;domini&quot;</span>)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_forms_table_lookup_reads_both_key_columns(tmp_path):</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    db <span class="op">=</span> tmp_path <span class="op">/</span> <span class="st">&quot;w.sqlite3&quot;</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> sqlite3.<span class="ex">connect</span>(db) <span class="im">as</span> con:</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>        con.execute(<span class="st">&quot;CREATE TABLE forms (form_key TEXT, formi_key TEXT)&quot;</span>)</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>        con.execute(<span class="st">&quot;INSERT INTO forms VALUES (&#39;boca&#39;, &#39;bocai&#39;)&quot;</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    lookup <span class="op">=</span> FormsTableLookup(db)</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> lookup.has_form_key(<span class="st">&quot;boca&quot;</span>) <span class="kw">and</span> lookup.has_form_key(<span class="st">&quot;bocai&quot;</span>)</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="kw">not</span> lookup.has_form_key(<span class="st">&quot;domini&quot;</span>)</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">finally</span>:</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        lookup.close()</span></code></pre></div>
+<p>In <code>tests/dictionary/test_query_service.py</code>, add
+<code>test_require_populated_index_reports_missing_forms_table</code>:
+build a database the way the existing tests there build a populated
+<code>bt_*</code> index, call
+<code>require_populated_dictionary_index(db, tables=MARK_DIACRITICS_REQUIRED_TABLES)</code>,
+and assert <code>DictionaryIndexNotPopulated</code> with
+<code>exc.empty_tables == (&quot;forms&quot;,)</code>; and assert the default call
+still passes on the same database.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_known_old_english.py tests/dictionary/test_query_service.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code> /
+<code>TypeError: unexpected keyword argument &#39;tables&#39;</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement, then
+generate <code>known_form_keys.txt</code>.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_known_old_english.py tests/dictionary -v</code>
+Expected: PASS</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat: look up known Old English forms for Latin detection</code>).</label></li>
+</ul>
+<h3 id="task-9-latin-run-detector">Task 9: Latin run detector</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/models/latin.py</code>,
+<code>wyrdcraeft/services/latin/detector.py</code>,
+<code>tests/test_latin_detection.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: <code>LatinFormList</code> (Task 7),
+<code>KnownOldEnglishForms</code> (Task 8).</li>
+<li>Produces:
+<ul>
+<li><code>TokenClass = Literal[&quot;oe_certain&quot;, &quot;known_oe&quot;, &quot;latin&quot;, &quot;neutral&quot;]</code>.</li>
+<li><code>LatinRunDetector(latin_forms: LatinFormList, known_old_english: KnownOldEnglishForms)</code>
+with <code>classify(token: str) -&gt; TokenClass</code> and
+<code>skipped_indexes(line: str, spans: Sequence[tuple[int, int]]) -&gt; frozenset[int]</code>
+(indexes into <code>spans</code>).</li>
+</ul></li>
+</ul>
+<p>Classes and run rules are ADR 0030 &quot;Token classes&quot; and &quot;Finding Latin
+runs&quot;, in that order: <code>oe_certain</code> (base letters include
+<code>þ ð æ ƿ</code>, or <code>ä</code> in the NFC token, or a
+<code>c</code>/<code>g</code> carrying U+0307), then one-letter tokens
+are <code>neutral</code>, then <code>known_oe</code>, then
+<code>latin</code>, else <code>neutral</code>. A new sentence starts at
+a token when the text between it and the previous token matches
+<code>[.;:!?]\s</code> or contains <code>(</code> or <code>)</code>.
+Rule 1 looks at the nearest non-neutral token on each side within the
+sentence, and only promotes a <code>known_oe</code> token that
+<code>latin_forms.contains</code>.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.latin.detector <span class="im">import</span> LatinRunDetector</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.latin.forms <span class="im">import</span> LatinFormList</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.latin.known_old_english <span class="im">import</span> KnownOldEnglishForms</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>TOKEN <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r&quot;</span>(?:<span class="pp">[^</span><span class="dv">\W\d</span><span class="pp">_][</span><span class="ch">\u0300</span><span class="pp">-</span><span class="ch">\u036f</span><span class="pp">]</span><span class="op">*</span>)<span class="op">+</span><span class="vs">&quot;</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>LATIN <span class="op">=</span> {<span class="st">&quot;in&quot;</span>, <span class="st">&quot;nomine&quot;</span>, <span class="st">&quot;domini&quot;</span>, <span class="st">&quot;gloria&quot;</span>, <span class="st">&quot;deo&quot;</span>, <span class="st">&quot;patri&quot;</span>, <span class="st">&quot;excelsis&quot;</span>, <span class="st">&quot;oratores&quot;</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>         <span class="st">&quot;fennas&quot;</span>, <span class="st">&quot;moras&quot;</span>, <span class="st">&quot;iustitia&quot;</span>, <span class="st">&quot;et&quot;</span>, <span class="st">&quot;equitas&quot;</span>, <span class="st">&quot;sermo&quot;</span>, <span class="st">&quot;lupi&quot;</span>, <span class="st">&quot;ad&quot;</span>, <span class="st">&quot;anglos&quot;</span>}</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>KNOWN_OE <span class="op">=</span> {<span class="st">&quot;in&quot;</span>, <span class="st">&quot;he&quot;</span>, <span class="st">&quot;to&quot;</span>, <span class="st">&quot;him&quot;</span>, <span class="st">&quot;ond&quot;</span>, <span class="st">&quot;is&quot;</span>, <span class="st">&quot;god&quot;</span>, <span class="st">&quot;wæron&quot;</span>, <span class="st">&quot;lærde&quot;</span>, <span class="st">&quot;ælce&quot;</span>, <span class="st">&quot;dæge&quot;</span>}</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> NoForms:</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> has_form_key(<span class="va">self</span>, key):</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _detector():</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    known <span class="op">=</span> KnownOldEnglishForms(<span class="bu">frozenset</span>(KNOWN_OE), NoForms())</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> LatinRunDetector(LatinFormList(<span class="bu">frozenset</span>(LATIN)), known)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> skipped(line):</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    spans <span class="op">=</span> [m.span() <span class="cf">for</span> m <span class="kw">in</span> TOKEN.finditer(line)]</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    words <span class="op">=</span> [line[a:b] <span class="cf">for</span> a, b <span class="kw">in</span> spans]</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [words[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">sorted</span>(_detector().skipped_indexes(line, spans))]</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_classify():</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> _detector()</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;cwæð&quot;</span>) <span class="op">==</span> <span class="st">&quot;oe_certain&quot;</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;ǣr&quot;</span>) <span class="op">==</span> <span class="st">&quot;oe_certain&quot;</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;wäs&quot;</span>) <span class="op">==</span> <span class="st">&quot;oe_certain&quot;</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;ċild&quot;</span>) <span class="op">==</span> <span class="st">&quot;oe_certain&quot;</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;a&quot;</span>) <span class="op">==</span> <span class="st">&quot;neutral&quot;</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;him&quot;</span>) <span class="op">==</span> <span class="st">&quot;known_oe&quot;</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;domini&quot;</span>) <span class="op">==</span> <span class="st">&quot;latin&quot;</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> d.classify(<span class="st">&quot;blah&quot;</span>) <span class="op">==</span> <span class="st">&quot;neutral&quot;</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_latin_sentence_without_oe_certain_token_is_skipped_whole():</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;In nomine domini&quot;</span>) <span class="op">==</span> [<span class="st">&quot;In&quot;</span>, <span class="st">&quot;nomine&quot;</span>, <span class="st">&quot;domini&quot;</span>]</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Sermo Lupi ad Anglos&quot;</span>) <span class="op">==</span> [<span class="st">&quot;Sermo&quot;</span>, <span class="st">&quot;Lupi&quot;</span>, <span class="st">&quot;ad&quot;</span>, <span class="st">&quot;Anglos&quot;</span>]</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_single_latin_word_in_old_english_is_marked():</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Þā cwæð he oratores to him&quot;</span>) <span class="op">==</span> []</span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_neutral_and_latin_known_tokens_between_latin_join_the_run():</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Þæt cwæð gloria a deo patri&quot;</span>) <span class="op">==</span> [<span class="st">&quot;gloria&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;deo&quot;</span>, <span class="st">&quot;patri&quot;</span>]</span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Þæt cwæð gloria in excelsis&quot;</span>) <span class="op">==</span> [<span class="st">&quot;gloria&quot;</span>, <span class="st">&quot;in&quot;</span>, <span class="st">&quot;excelsis&quot;</span>]</span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_known_old_english_word_that_is_not_latin_breaks_a_run():</span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Þǣr wæron fennas ond moras&quot;</span>) <span class="op">==</span> []</span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_sentences_split_at_punctuation():</span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Þæt is god. Gloria patri&quot;</span>) <span class="op">==</span> [<span class="st">&quot;Gloria&quot;</span>, <span class="st">&quot;patri&quot;</span>]</span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_parentheses_start_a_new_sentence():</span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> skipped(<span class="st">&quot;Hē lærde(iustitia et equitas)ælce dæge&quot;</span>) <span class="op">==</span> [<span class="st">&quot;iustitia&quot;</span>, <span class="st">&quot;et&quot;</span>, <span class="st">&quot;equitas&quot;</span>]</span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_repo_old_english_fixtures_skip_nothing():</span>
+<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> wyrdcraeft.services.markup <span class="im">import</span> DEFAULT_MACRON_INDEX_PATH, MacronApplicator</span>
+<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a>    fixtures <span class="op">=</span> Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">&quot;fixtures&quot;</span></span>
+<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> <span class="bu">set</span>((fixtures <span class="op">/</span> <span class="st">&quot;latin&quot;</span> <span class="op">/</span> <span class="st">&quot;known_form_keys.txt&quot;</span>).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>).split())</span>
+<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a>    <span class="kw">class</span> FixtureForms:</span>
+<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a>        <span class="kw">def</span> has_form_key(<span class="va">self</span>, key):</span>
+<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> key <span class="kw">in</span> keys</span>
+<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-79"><a href="#cb12-79" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> MacronApplicator.load_index(DEFAULT_MACRON_INDEX_PATH)</span>
+<span id="cb12-80"><a href="#cb12-80" aria-hidden="true" tabindex="-1"></a>    known <span class="op">=</span> KnownOldEnglishForms(<span class="bu">frozenset</span>(index.unique) <span class="op">|</span> <span class="bu">frozenset</span>(index.ambiguous), FixtureForms())</span>
+<span id="cb12-81"><a href="#cb12-81" aria-hidden="true" tabindex="-1"></a>    detector <span class="op">=</span> LatinRunDetector(LatinFormList.load(), known)</span>
+<span id="cb12-82"><a href="#cb12-82" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name <span class="kw">in</span> [<span class="st">&quot;beowulf.txt&quot;</span>, <span class="st">&quot;seafarer.txt&quot;</span>, <span class="st">&quot;caedmon.txt&quot;</span>, <span class="st">&quot;alfred-gregory-pastoral-care.txt&quot;</span>]:</span>
+<span id="cb12-83"><a href="#cb12-83" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> line <span class="kw">in</span> (fixtures <span class="op">/</span> name).read_text(encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>).splitlines():</span>
+<span id="cb12-84"><a href="#cb12-84" aria-hidden="true" tabindex="-1"></a>            spans <span class="op">=</span> [m.span() <span class="cf">for</span> m <span class="kw">in</span> TOKEN.finditer(line)]</span>
+<span id="cb12-85"><a href="#cb12-85" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> detector.skipped_indexes(line, spans) <span class="op">==</span> <span class="bu">frozenset</span>(), (name, line)</span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_latin_detection.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement
+<code>TokenClass</code> and
+<code>LatinRunDetector</code>.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_latin_detection.py -v</code>
+Expected: PASS</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat: detect Latin runs in Old English text</code>).</label></li>
+</ul>
+<h3 id="task-10-restorer-skips-latin-runs-cli-requires-the-database">Task
+10: Restorer skips Latin runs; CLI requires the database</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Modify: <code>wyrdcraeft/models/diacritics.py</code>
+(<code>DiacriticRestorationResult.latin_skipped: int = 0</code>),
+<code>wyrdcraeft/services/markup.py</code>
+(<code>DiacriticRestorer</code>),
+<code>wyrdcraeft/cli/source.py:137-279</code></li>
+<li>Test: <code>tests/test_markup.py</code>,
+<code>tests/test_cli_mark_diacritics.py</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: Tasks 6–9; <code>get_canonical_db_path</code>,
+<code>Settings</code> (as in
+<code>cli/dictionary.py:476-491</code>).</li>
+<li>Produces:
+<code>DiacriticRestorer(macron_applicator=None, palatalizer=None, latin_detector: LatinRunDetector | None = None, macron_index_path=...)</code>.
+With a detector, <code>_restore_line</code> asks it once per line for
+the spans of <code>LEXICAL_TOKEN_RE</code> matches; a skipped token is
+written unchanged, is not looked up, is not reported, still consumes its
+word number, and adds 1 to <code>latin_skipped</code>. With
+<code>None</code>, nothing is skipped.</li>
+</ul>
+<p>CLI changes to <code>reading_mark_diacritics</code>:</p>
+<ul>
+<li>Add <code>@click.pass_context</code> and
+<code>--no-latin-detection</code> (flag, help
+<code>&quot;Mark Latin runs as if they were Old English.&quot;</code>).</li>
+<li>Before reading the source:
+<code>db_path = get_canonical_db_path(app_data_dir=settings.app_data_dir if settings is not None else None)</code>,
+then
+<code>require_populated_dictionary_index(db_path, tables=MARK_DIACRITICS_REQUIRED_TABLES)</code>.
+On <code>FileNotFoundError</code> raise
+<code>click.ClickException(f&quot;Dictionary database not found: {db_path}. Run </code>wyrdcraeft
+dictionary build --with-morphology<code>.&quot;)</code>; on
+<code>DictionaryIndexNotPopulated</code> raise
+<code>click.ClickException(f&quot;Dictionary database {exc.db_path} is missing required tables: {&#39;, &#39;.join(exc.empty_tables)}. Run </code>wyrdcraeft
+dictionary build --with-morphology<code>.&quot;)</code>. The check runs with
+and without <code>--no-latin-detection</code>.</li>
+<li>Build
+<code>applicator = MacronApplicator(policy=ambiguity_policy)</code>;
+unless the flag is given,
+<code>lookup = FormsTableLookup(db_path)</code> and
+<code>detector = LatinRunDetector(LatinFormList.load(), KnownOldEnglishForms(frozenset(applicator.index.unique) | frozenset(applicator.index.ambiguous), lookup))</code>;
+call
+<code>DiacriticRestorer(macron_applicator=applicator, latin_detector=detector)</code>
+and close the lookup in <code>finally</code>.</li>
+<li>Append <code>f&quot;, Latin skipped: {result.latin_skipped}&quot;</code> to
+the <code>print_info</code> message.</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+tests</strong></label></li>
+</ul>
+<p>In <code>tests/test_markup.py</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_restorer_skips_latin_runs_unchanged(tmp_path: Path):</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    index_path <span class="op">=</span> tmp_path <span class="op">/</span> <span class="st">&quot;index.json&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    index_path.write_text(json.dumps({<span class="st">&quot;unique&quot;</span>: {}, <span class="st">&quot;ambiguous&quot;</span>: {}}), encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    detector <span class="op">=</span> MagicMock()</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    detector.skipped_indexes.side_effect <span class="op">=</span> <span class="kw">lambda</span> line, spans: <span class="bu">frozenset</span>({<span class="dv">0</span>, <span class="dv">1</span>})</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    restorer <span class="op">=</span> DiacriticRestorer(</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        macron_applicator<span class="op">=</span>MacronApplicator(index_path), latin_detector<span class="op">=</span>detector</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> restorer.restore_text(<span class="st">&quot;gloria deo blæh&quot;</span>)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.marked_text.startswith(<span class="st">&quot;gloria deo &quot;</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.latin_skipped <span class="op">==</span> <span class="dv">2</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> [(u.word, u.word_number) <span class="cf">for</span> u <span class="kw">in</span> result.unknowns] <span class="op">==</span> [(<span class="st">&quot;blæh&quot;</span>, <span class="dv">3</span>)]</span></code></pre></div>
+<p>In <code>tests/test_cli_mark_diacritics.py</code>, add an autouse
+fixture that patches
+<code>wyrdcraeft.cli.source.require_populated_dictionary_index</code>,
+<code>LatinFormList</code>, <code>FormsTableLookup</code> and
+<code>LatinRunDetector</code> (with
+<code>LatinRunDetector.return_value.skipped_indexes.return_value = frozenset()</code>),
+so existing tests keep passing, and these tests:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_mark_diacritics_fails_when_database_is_missing(runner, temp_dir, isolated_morphology_app_data, monkeypatch):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> wyrdcraeft.cli.source <span class="im">as</span> source_module</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> wyrdcraeft.services.dictionary.query <span class="im">import</span> require_populated_dictionary_index</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    monkeypatch.<span class="bu">setattr</span>(source_module, <span class="st">&quot;require_populated_dictionary_index&quot;</span>, require_populated_dictionary_index)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    source_file <span class="op">=</span> temp_dir <span class="op">/</span> <span class="st">&quot;poem.txt&quot;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    source_file.write_text(<span class="st">&quot;cild&quot;</span>, encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> runner.invoke(cli, [<span class="st">&quot;source&quot;</span>, <span class="st">&quot;mark-diacritics&quot;</span>, <span class="bu">str</span>(source_file)])</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.exit_code <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">&quot;dictionary build --with-morphology&quot;</span> <span class="kw">in</span> result.output</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="kw">not</span> (temp_dir <span class="op">/</span> <span class="st">&quot;poem.fixed.txt&quot;</span>).exists()</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_mark_diacritics_fails_when_forms_table_is_missing(runner, temp_dir, monkeypatch):</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> wyrdcraeft.cli.source <span class="im">as</span> source_module</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> wyrdcraeft.services.dictionary.query <span class="im">import</span> DictionaryIndexNotPopulated</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> missing_forms(db_path, <span class="op">*</span>, tables):</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> DictionaryIndexNotPopulated(db_path, (<span class="st">&quot;forms&quot;</span>,))</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    monkeypatch.<span class="bu">setattr</span>(source_module, <span class="st">&quot;require_populated_dictionary_index&quot;</span>, missing_forms)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    source_file <span class="op">=</span> temp_dir <span class="op">/</span> <span class="st">&quot;poem.txt&quot;</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    source_file.write_text(<span class="st">&quot;cild&quot;</span>, encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> extra <span class="kw">in</span> ([], [<span class="st">&quot;--no-latin-detection&quot;</span>]):</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>        result <span class="op">=</span> runner.invoke(cli, [<span class="st">&quot;source&quot;</span>, <span class="st">&quot;mark-diacritics&quot;</span>, <span class="bu">str</span>(source_file), <span class="op">*</span>extra])</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> result.exit_code <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="st">&quot;missing required tables: forms&quot;</span> <span class="kw">in</span> result.output</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="st">&quot;dictionary build --with-morphology&quot;</span> <span class="kw">in</span> result.output</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="at">@patch</span>(<span class="st">&quot;wyrdcraeft.cli.source.DiacriticRestorer&quot;</span>)</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_no_latin_detection_builds_no_detector(mock_restorer_cls, runner, temp_dir):</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> wyrdcraeft.cli.source <span class="im">as</span> source_module</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>    mock_restorer_cls.return_value.restore_text.return_value <span class="op">=</span> DiacriticRestorationResult(marked_text<span class="op">=</span><span class="st">&quot;x&quot;</span>)</span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>    source_file <span class="op">=</span> temp_dir <span class="op">/</span> <span class="st">&quot;s.txt&quot;</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>    source_file.write_text(<span class="st">&quot;x&quot;</span>, encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> runner.invoke(cli, [<span class="st">&quot;source&quot;</span>, <span class="st">&quot;mark-diacritics&quot;</span>, <span class="bu">str</span>(source_file), <span class="st">&quot;--no-latin-detection&quot;</span>])</span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.exit_code <span class="op">==</span> <span class="dv">0</span>, result.output</span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> mock_restorer_cls.call_args.kwargs[<span class="st">&quot;latin_detector&quot;</span>] <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>    source_module.LatinRunDetector.assert_not_called()</span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a><span class="at">@patch</span>(<span class="st">&quot;wyrdcraeft.cli.source.DiacriticRestorer&quot;</span>)</span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_mark_diacritics_prints_latin_skip_count(mock_restorer_cls, runner, temp_dir, monkeypatch):</span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> wyrdcraeft.cli.source <span class="im">as</span> source_module</span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a>    mock_restorer_cls.return_value.restore_text.return_value <span class="op">=</span> DiacriticRestorationResult(marked_text<span class="op">=</span><span class="st">&quot;x&quot;</span>, latin_skipped<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>    messages: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">=</span> []</span>
+<span id="cb14-50"><a href="#cb14-50" aria-hidden="true" tabindex="-1"></a>    monkeypatch.<span class="bu">setattr</span>(source_module, <span class="st">&quot;print_info&quot;</span>, messages.append)</span>
+<span id="cb14-51"><a href="#cb14-51" aria-hidden="true" tabindex="-1"></a>    source_file <span class="op">=</span> temp_dir <span class="op">/</span> <span class="st">&quot;s.txt&quot;</span></span>
+<span id="cb14-52"><a href="#cb14-52" aria-hidden="true" tabindex="-1"></a>    source_file.write_text(<span class="st">&quot;x&quot;</span>, encoding<span class="op">=</span><span class="st">&quot;utf-8&quot;</span>)</span>
+<span id="cb14-53"><a href="#cb14-53" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> runner.invoke(cli, [<span class="st">&quot;source&quot;</span>, <span class="st">&quot;mark-diacritics&quot;</span>, <span class="bu">str</span>(source_file)])</span>
+<span id="cb14-54"><a href="#cb14-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.exit_code <span class="op">==</span> <span class="dv">0</span>, result.output</span>
+<span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">any</span>(<span class="st">&quot;Latin skipped: 3&quot;</span> <span class="kw">in</span> m <span class="cf">for</span> m <span class="kw">in</span> messages)</span></code></pre></div>
+<p><code>isolated_morphology_app_data</code> points the canonical path
+at an empty temporary directory, so the real check raises
+<code>FileNotFoundError</code>.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the tests to
+verify they fail</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_markup.py tests/test_cli_mark_diacritics.py -v</code>
+Expected: FAIL
+(<code>unexpected keyword argument &#39;latin_detector&#39;</code>, missing CLI
+option)</p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement the
+model field, the restorer change and the CLI
+change.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the tests to
+verify they pass, then try the real command</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests -q -p no:randomly -x</code>
+Expected: PASS (whole suite) Run:
+<code>.venv/bin/wyrdcraeft source mark-diacritics tests/fixtures/caedmon.txt /tmp/caedmon.fixed.txt</code>
+Expected: succeeds against the local database and reports
+<code>Latin skipped: 0</code>.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Quality gate and
+commit</strong> (message
+<code>feat: skip Latin runs and require the dictionary database in mark-diacritics</code>).</label></li>
+</ul>
+<h3 id="task-11-accuracy-scorer-and-report-script">Task 11: Accuracy
+scorer and report script</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>wyrdcraeft/services/palatalization/accuracy.py</code>,
+<code>scripts/diacritic/palatalization_accuracy.py</code>,
+<code>tests/test_palatalization_accuracy.py</code></li>
+<li>Modify: <code>wyrdcraeft/models/palatalization.py</code> (add
+<code>DotCounts</code>, <code>TextAccuracy</code>),
+<code>wyrdcraeft/etc/diacritic/palatalization/overrides.txt</code>
+(Institutes readings)</li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: <code>Palatalizer.decide</code>,
+<code>PalatalizationRules.decide</code>,
+<code>LatinRunDetector.skipped_indexes</code>,
+<code>LEXICAL_TOKEN_RE</code>.</li>
+<li>Produces:
+<ul>
+<li><code>@dataclass DotCounts(true_positive: int = 0, false_positive: int = 0, false_negative: int = 0)</code>
+with <code>precision</code> and <code>recall</code> properties (1.0 when
+the denominator is 0).</li>
+<li><code>@dataclass TextAccuracy(title: str, words: int, rules_correct: int, pipeline_correct: int, c: DotCounts, g: DotCounts, errors_by_source: Counter[str], errors_by_rule: Counter[str], misses: Counter[tuple[str, str, str]], latin_skipped: int)</code>
+with <code>rules_accuracy</code> and <code>pipeline_accuracy</code>
+properties.</li>
+<li><code>PalatalizationAccuracy(palatalizer: Palatalizer, rules: PalatalizationRules, latin_detector: LatinRunDetector | None = None)</code>
+with
+<code>score(text: str, *, title: str) -&gt; TextAccuracy</code>.</li>
+</ul></li>
+</ul>
+<p><code>score</code> works per dash segment of each
+<code>LEXICAL_TOKEN_RE</code> token that the detector does not skip and
+that has a <code>c</code>/<code>g</code>. Gold is
+<code>Spelling.from_text(segment).dots</code>; the input is the segment
+with U+0307 removed from <code>c</code>/<code>g</code> only; the
+pipeline is <code>decide(input, settled=True)</code> (the editors
+settled vowel length); rules alone are <code>rules.dots</code>. Dot
+counts are per letter, kept separately for <code>c</code> and
+<code>g</code>. A pipeline miss adds 1 to
+<code>errors_by_source[source]</code>, to
+<code>errors_by_rule[rule]</code> for each wrong letter when the source
+is <code>&quot;rules&quot;</code>, and to
+<code>misses[(expected, got, source)]</code>.</p>
+<p>The script holds the text catalog and renders RST:</p>
+<table>
+<thead>
+<tr>
+<th>File in <code>--texts-dir</code> (default
+<code>data/sources/.exclude</code>)</th>
+<th>Title</th>
+<th>Source</th>
+<th>Role</th>
+<th>Normalization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boetheus.txt</code></td>
+<td>Boethius on Fame</td>
+<td>Peter S. Baker, <em>Old English Aerobics</em>, <a href="https://www.oldenglishaerobics.net/boethius.php">https://www.oldenglishaerobics.net/boethius.php</a></td>
+<td>held out</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>sermo lupi ad anglos.txt</code></td>
+<td>Sermo Lupi ad Anglos</td>
+<td>Peter S. Baker, <em>Old English Aerobics</em>, <a href="https://www.oldenglishaerobics.net/sermo.php">https://www.oldenglishaerobics.net/sermo.php</a></td>
+<td>held out</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>beowulf.txt</code></td>
+<td>Beowulf</td>
+<td>CLASP, University of Oxford, poem A.4.1, <a href="https://clasp.ell.ox.ac.uk/db-latest/poem/A.4.1">https://clasp.ell.ox.ac.uk/db-latest/poem/A.4.1</a></td>
+<td>held out</td>
+<td>drop U+0302 on <code>g</code>; <code>ₒ</code>→<code>o</code>,
+<code>ₑ</code>→<code>e</code>, <code>ᵤ</code>→<code>u</code></td>
+</tr>
+<tr>
+<td><code>The_Institutes_of_Polity_(2)-oe.txt</code></td>
+<td>Institutes of Polity</td>
+<td>Andrew Rabin (ed.), <em>Old English Legal Writings: Wulfstan</em>,
+Dumbarton Oaks Medieval Library 66, 2020, pp. 60–99</td>
+<td>tuning</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>All retrieved 2026-12-17. Options: <code>--output PATH</code> writes
+the RST fragment (a header line with the measurement date,
+<code>wyrdcraeft</code> version and snapshot retrieval date; a table
+with c/g words, rules alone, full pipeline, <code>c</code> and
+<code>g</code> precision and recall, Latin skipped; then errors by
+source and by rule per text, tuning text in its own table; then each
+text&#39;s source, role and normalization from the catalog above; no words
+or lines from the texts); <code>--misses N</code> prints each text&#39;s top
+N misses to stdout. It builds the detector and lookup the way the CLI
+does, so it needs the local database.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Write the failing
+test</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.markup <span class="im">import</span> DEFAULT_MACRON_INDEX_PATH, MacronApplicator</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.accuracy <span class="im">import</span> PalatalizationAccuracy</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.lexicon <span class="im">import</span> PalatalizationLexicon</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.palatalizer <span class="im">import</span> Palatalizer</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> wyrdcraeft.services.palatalization.rules <span class="im">import</span> PalatalizationRules</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_score_counts_words_dots_and_sources():</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> MacronApplicator.load_index(DEFAULT_MACRON_INDEX_PATH)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    lexicon <span class="op">=</span> PalatalizationLexicon.load(index_keys<span class="op">=</span><span class="bu">list</span>(index.unique) <span class="op">+</span> <span class="bu">list</span>(index.ambiguous))</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    scorer <span class="op">=</span> PalatalizationAccuracy(Palatalizer(lexicon), PalatalizationRules())</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> scorer.score(<span class="st">&quot;sēċan ċēne, dæġ.&quot;</span>, title<span class="op">=</span><span class="st">&quot;t&quot;</span>)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (result.words, result.pipeline_correct, result.rules_correct) <span class="op">==</span> (<span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (result.c.true_positive, result.c.false_negative, result.c.false_positive) <span class="op">==</span> (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.c.recall <span class="op">==</span> <span class="fl">0.5</span> <span class="kw">and</span> result.g.precision <span class="op">==</span> <span class="fl">1.0</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.errors_by_source <span class="op">==</span> {<span class="st">&quot;override&quot;</span>: <span class="dv">1</span>}</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> result.misses <span class="op">==</span> {(<span class="st">&quot;ċēne&quot;</span>, <span class="st">&quot;cēne&quot;</span>, <span class="st">&quot;override&quot;</span>): <span class="dv">1</span>}</span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 2: Run the test to
+verify it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_accuracy.py -v</code>
+Expected: FAIL with <code>ModuleNotFoundError</code></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 3: Implement the
+models, the scorer and the script.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 4: Run the test to
+verify it passes</strong></label></p></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python -m pytest tests/test_palatalization_accuracy.py -v</code>
+Expected: PASS</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5: Add the Institutes
+readings to the overrides</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python scripts/diacritic/palatalization_accuracy.py --misses 200 | rg -A200 &quot;Institutes&quot;</code>
+For each miss whose expected form belongs to a family ADR 0029 lists
+(<code>ċyriċ-</code> compounds, <code>ætgædere</code>,
+<code>ǣlċere</code>, <code>eġleslīċan</code>, <code>dyrnlīċan</code>,
+<code>areċċan</code>, <code>woruldġestrēona</code>), add the expected
+form, lowercased, to <code>overrides.txt</code> with
+<code># user&#39;s reading, Institutes of Polity (Rabin 2020)</code>. Add
+nothing else. Re-run <code>tests/test_palatalizer.py</code> and
+<code>tests/test_palatalization_word_list.py</code>; both must still
+pass (the snapshot test&#39;s expected mismatches stay
+<code>[&quot;bæċ&quot;, &quot;ċēne&quot;]</code>, or grow only by forms whose override the
+user&#39;s reading sets; list any such form in the commit message).</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 6: Quality gate and
+commit</strong> (message
+<code>feat: score palatalization against held-out texts</code>).</label></li>
+</ul>
+<h3 id="task-12-documentation-spec-updates-and-the-one-time-measurement">Task
+12: Documentation, spec updates and the one-time measurement</h3>
+<p><strong>Files:</strong></p>
+<ul>
+<li>Create: <code>doc/source/overview/palatalization.rst</code>,
+<code>doc/source/overview/palatalization_accuracy.inc</code>
+(generated)</li>
+<li>Modify:
+<code>doc/source/overview/command_convert_mark_diacritics.rst</code>
+(replace the &quot;Palatalization rules&quot; section through its &quot;Known
+limitations&quot; with a summary and a link to the new page; add
+&quot;Requirements&quot; and &quot;Latin runs&quot; sections; document
+<code>--no-latin-detection</code> and the skip count),
+<code>doc/source/index.rst</code> (toctree entry after
+<code>overview/wright_paradigms</code>; a &quot;Wiktionary&quot; licensing
+subsection), <code>doc/source/api/client.rst</code> (add
+<code>LatinRunDetector</code>), <code>THIRD_PARTY_NOTICES.md</code>,
+<code>doc/source/changelog.rst</code> (edit, leave unstaged),
+<code>docs/adr/0029-...md</code>, <code>docs/adr/0030-...md</code>,
+<code>CONTEXT.md</code></li>
+</ul>
+<p><strong>Interfaces:</strong></p>
+<ul>
+<li>Consumes: the accuracy script (Task 11).</li>
+</ul>
+<p>Content the pages must carry:</p>
+<ul>
+<li><code>palatalization.rst</code>: what a dot means and the source
+ranking; the order of work; word parts with the prefix and onset lists;
+the compound split; vowel classes; every <code>g</code> and
+<code>c</code> rule with its examples; the word list (snapshot,
+generation, counts 53,399 / 439 / 52,960 / 5,352, regeneration
+commands); the overrides (the file&#39;s entries with sources); matching,
+with the settled-token rule;
+<code>.. include:: palatalization_accuracy.inc</code>; a statement that
+Wiktionary was used on 2026-12-17 to spot-check words; the bibliography;
+the CC BY-SA 4.0 notice.</li>
+<li>Bibliography entries: Wright and Wright, <em>Old English
+Grammar</em>, 3rd ed., 1925, pp. 162–169; Marsden, <em>The Cambridge Old
+English Reader</em>, 2nd ed., 2015, pp. 405, 407; Mitchell and Robinson,
+<em>A Guide to Old English</em>, 8th ed., 2012, p. 16; Hasenfratz and
+Jambeck, <em>Reading Old English</em>, rev. ed., 2011, pp. 21–23 (the
+earlier draft&#39;s &quot;i_Reading&quot; typo is fixed); Campbell, <em>Old English
+Grammar</em>, 1959, pp. 173–178; Kijak, Studia Anglica Posnaniensia
+57(1):315–336, 2023, doi:10.14746/stap.2022.57.13 (note that the DOI
+carries 2022); &quot;Old English phonology&quot;, liquisearch, retrieved
+2026-12-10; <em>An account of Old English palatalization based on
+secondary and tertiary sources</em> (PDF, strikingly.com), retrieved
+2026-12-17; Rabin (ed.), <em>Old English Legal Writings: Wulfstan</em>,
+DOML 66, 2020; CLASP Beowulf, poem A.4.1; Baker, <em>Old English
+Aerobics</em>, Boethius and Sermo Lupi pages, each with the edition the
+page says it rests on (fetch both pages and copy that statement);
+Wiktionary via kaikki.org, retrieved 2026-12-17.</li>
+<li><code>command_convert_mark_diacritics.rst</code> &quot;Requirements&quot;: the
+command needs the database built with
+<code>wyrdcraeft dictionary build --with-morphology</code> and fails at
+startup otherwise; the database comes from a flawed Bosworth-Toller OCR
+still being cleaned up in <code>boslexicon</code> (the name ADRs 0025
+and 0027 use), morphology covers only part of the lemmas, and late Old
+English spelling varies, so the detector never treats a missing word as
+Latin by itself; Latin forms come from the packaged list, never from the
+database, which is built for an Old English dictionary.</li>
+<li>ADR 0029: in &quot;Word parts&quot;, change &quot;<code>OESyllableBreaker</code>
+holds the prefixes&quot; to &quot;<code>WordPartSplitter</code> holds the
+prefixes&quot;; in the &quot;Fix syllabification and use syllables&quot; option,
+replace the sentence about the breaker&#39;s other bugs with
+&quot;<code>OESyllableBreaker</code> was unused and has been deleted.&quot;;
+replace the &quot;Matching lowercases…&quot; paragraph with the ruling&#39;s
+settled-token rule and its two measurements; name
+<code>wiktionary_known_words.txt</code> as the second snapshot file; add
+<code>æcer</code> and <code>hnecca</code> to the Wright §310 override
+bullet; restate the Wright fixture bullet with the expected-form rule
+from Task 6 (<code>gealga</code>, <code>bīegan</code>). ADR 0030:
+replace &quot;The <em>Institutes of Polity</em> text is the test fixture for
+Latin detection.&quot; with &quot;Latin detection is tested on hand-written mixed
+lines and on the four Old English fixtures, with the known
+<code>forms</code> keys of those fixtures in
+<code>tests/fixtures/latin/known_form_keys.txt</code>; the
+<em>Institutes of Polity</em> stays local.&quot;</li>
+<li><code>CONTEXT.md</code>: confirm the ADR 0029 terms, &quot;Latin run&quot; and
+&quot;settled token&quot; (added during planning) match the shipped code.</li>
+<li><code>THIRD_PARTY_NOTICES.md</code> and the <code>index.rst</code>
+licensing subsection: Wiktionary content via kaikki.org Wiktextract, CC
+BY-SA 4.0, used in the palatalization snapshot, word list and Latin form
+list.</li>
+<li>Changelog under Unreleased: Enhancements for the new palatalization
+pipeline and Latin runs; a breaking-change note that
+<code>mark-diacritics</code> now needs the database built with
+<code>--with-morphology</code>, and that <code>GPalatalizer</code>,
+<code>CPalatalizer</code> and the old list files are gone.</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 1: Run the measurement
+once</strong></label></li>
+</ul>
+<p>Run:
+<code>.venv/bin/python scripts/diacritic/palatalization_accuracy.py --output doc/source/overview/palatalization_accuracy.inc --misses 40</code>
+Expected: a table for the three held-out texts and the tuning text, with
+Latin skipped 0 for Boethius and Beowulf. Do not change rules, lists or
+overrides after this run; if a figure looks wrong, report it
+instead.</p>
+<ul class="task-list">
+<li><p><label><input type="checkbox"></input><strong>Step 2: Write the pages
+and the spec updates listed above.</strong></label></p></li>
+<li><p><label><input type="checkbox"></input><strong>Step 3: Build the
+docs</strong></label></p></li>
+</ul>
+<p>Run:
+<code>rm -rf doc/build &amp;&amp; make -C doc html 2&gt;&amp;1 | rg -i &quot;warning|error&quot; | rg -i &quot;palataliz|mark_diacritics|index.rst|client.rst&quot;</code>
+Expected: no lines.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 4: Final
+checks</strong></label></li>
+</ul>
+<p>Run: <code>.venv/bin/python -m pytest tests -q</code> Expected: PASS
+Run: <code>make napoleon-gate</code>; <code>graphify update .</code>
+Expected: no new violations in files this plan touched.</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input><strong>Step 5:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add doc/source/overview/palatalization.rst doc/source/overview/palatalization_accuracy.inc doc/source/overview/command_convert_mark_diacritics.rst doc/source/index.rst doc/source/api/client.rst THIRD_PARTY_NOTICES.md docs/adr/0029-palatalization-dots-mark-the-sound-outcome.md docs/adr/0030-latin-words-are-left-unmarked.md CONTEXT.md docs/superpowers/handoffs/2026-12-17-palatalization-prototype docs/superpowers/handoffs/2026-12-17-wright-wiktionary-forms.json docs/superpowers/plans/2026-12-17-palatalization-and-latin-runs.md</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;docs: document palatalization rules, Latin runs and accuracy&quot;</span></span></code></pre></div>
+</div>
+</body>
+</html>
