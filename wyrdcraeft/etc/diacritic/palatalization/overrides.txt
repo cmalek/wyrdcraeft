@@ -19,4 +19,8 @@ eġleslīċan  # user's reading, Institutes of Polity (Rabin 2020)
 ċyst  # choice/chest, variant of ċist; Mitchell/Campbell/Hasenfratz glossaries
 ċȳġdan  # variant of ċīeġan; Mitchell/Campbell/Hasenfratz glossaries
 ċyrrednysse  # conversion, palatal ċ; Mitchell/Campbell/Hasenfratz glossaries
-
+aċirran # the prefix is a-, and ċirran is a word with a palatal consonant
+ċiriċan # Both c's should be palatalized
+ċiriċgrið # Both c's should be palatalized
+angelcynne # the c is not palatalized
+angelcynn # the c is not palatalized
