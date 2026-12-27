@@ -134,3 +134,6 @@ data/
 anglosaxondictio00bosw_jp2.zip
 work_index_list.csv.zstd
 .worktrees/
+
+# Graphify cache (per-machine state)
+graphify-out/cache/

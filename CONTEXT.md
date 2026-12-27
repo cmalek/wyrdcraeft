@@ -203,6 +203,9 @@ Out of scope:
   dots against these rules (`gǣst` against `ġæst`, `cēne` and `sticca` from
   Wright §310, names such as `Gildas`, a reading from a translated text);
   each entry carries a comment naming its source
+- answer key: the files the palatalization export writes, whose every value
+  is what production code returns, and against which the TypeScript port is
+  tested
 - mark pattern: a form reduced to its letters and combining marks, ignoring case,
   hyphens/dashes and eth/thorn, with a diphthong's macron on its first vowel;
   `DiacriticTransfer.mark_pattern` computes it
