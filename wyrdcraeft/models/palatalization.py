@@ -16,6 +16,8 @@ SpellingKey = tuple[tuple[str, bool], ...]
 DotPattern = tuple[bool, ...]
 #: Where a palatalization decision came from.
 PalatalizationSource = Literal["override", "word_list", "snapshot", "compound", "rules"]
+#: Whether an accuracy text is held out or used to tune the rules.
+CatalogRole = Literal["held out", "tuning"]
 
 #: Combining macron.
 _MACRON = "\u0304"
@@ -257,6 +259,24 @@ class ScoredLine:
     skips: LineSkips
     #: Scored segments in line order.
     segments: tuple[ScoredSegment, ...]
+
+
+@dataclass(frozen=True)
+class CatalogText:
+    """One accuracy-catalog row: file, citation, role and normalization."""
+
+    #: Short stable identifier of the text.
+    slug: str
+    #: File name under the local texts directory.
+    filename: str
+    #: Report title.
+    title: str
+    #: Edition or site citation.
+    source: str
+    #: ``held out`` or ``tuning``.
+    role: CatalogRole
+    #: Text preparation and scoring extents declared in the report.
+    normalization: str
 
 
 @dataclass
