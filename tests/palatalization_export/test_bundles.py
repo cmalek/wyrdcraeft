@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import lzma
+from itertools import takewhile
 from typing import TYPE_CHECKING
 
 import pytest
@@ -17,6 +18,75 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from wyrdcraeft.models.palatalization_export import ExportSources
+
+
+#: Expected URL, date bullet and license URL of the Old English Wiktionary files.
+_WIKTIONARY: tuple[str, str, str] = (
+    (
+        "https://kaikki.org/dictionary/Old%20English/"
+        "kaikki.org-dictionary-OldEnglish.jsonl"
+    ),
+    "Retrieved: 2026-12-17",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+)
+
+#: Expected URL, date bullet and license URL of every data file.
+_CREDITS: dict[str, tuple[str, str, str]] = {
+    "wiktionary_forms.txt": _WIKTIONARY,
+    "wiktionary_known_words.txt": _WIKTIONARY,
+    "word_list.txt": _WIKTIONARY,
+    "overrides.txt": (
+        "https://github.com/cmalek/wyrdcraeft",
+        "In wyrdcraeft since: 2026-12-17",
+        "https://creativecommons.org/licenses/by-sa/4.0/",
+    ),
+    "macron_index_keys.txt": (
+        "https://www.germanic-lexicon-project.org/",
+        "In wyrdcraeft since: 2026-02-28",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+    ),
+    "latin_forms.txt.gz": (
+        "https://kaikki.org/dictionary/Latin/kaikki.org-dictionary-Latin.jsonl",
+        "Retrieved: 2026-12-17",
+        "https://creativecommons.org/licenses/by-sa/4.0/",
+    ),
+    "form_keys.txt.gz": (
+        "https://github.com/madeleineth/tichy_oe_generator",
+        "In wyrdcraeft since: 2026-03-01",
+        "https://creativecommons.org/licenses/by/4.0/",
+    ),
+}
+
+#: Data files of each package, without ``ATTRIBUTION.md``.
+_FILES: dict[str, tuple[str, ...]] = {
+    "packages/prica-data/data": (
+        "wiktionary_forms.txt",
+        "wiktionary_known_words.txt",
+        "word_list.txt",
+        "overrides.txt",
+        "macron_index_keys.txt",
+    ),
+    "packages/latin-detector-data/data": (
+        "latin_forms.txt.gz",
+        "form_keys.txt.gz",
+        "macron_index_keys.txt",
+    ),
+}
+
+#: Header block of the macron index key file.
+_MACRON_HEADER: list[str] = [
+    "# Keys of the Bosworth-Toller macron index (oe_bt_macron_index.json)",
+    "# Source: Germanic Lexicon Project Bosworth-Toller text (public domain)",
+    "# https://www.germanic-lexicon-project.org/",
+]
+
+#: Header block of the form key file.
+_FORM_HEADER: list[str] = [
+    "# Distinct form_key and formi_key values of the wyrdcraeft forms table",
+    "# Derived from Ondřej Tichý's Old English morphology generator data",
+    "# https://github.com/madeleineth/tichy_oe_generator",
+    "# CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+]
 
 
 @pytest.fixture
@@ -81,35 +151,41 @@ def test_copies_are_byte_identical_and_latin_bytes_survive(
 
 
 def test_key_files_have_headers_then_sorted_distinct_keys(bundle_dir: Path) -> None:
-    macron = (
-        (bundle_dir / "packages/prica-data/data/macron_index_keys.txt")
-        .read_text(encoding="utf-8")
-        .splitlines()
+    packages = bundle_dir / "packages"
+    macron = (packages / "prica-data/data/macron_index_keys.txt").read_bytes()
+    forms = gzip.decompress(
+        (packages / "latin-detector-data/data/form_keys.txt.gz").read_bytes()
     )
-    forms = (
-        gzip.decompress(
-            (
-                bundle_dir / "packages/latin-detector-data/data/form_keys.txt.gz"
-            ).read_bytes()
-        )
-        .decode()
-        .splitlines()
-    )
-    for lines, keys in ((macron, ["ac", "godes"]), (forms, ["cyning"])):
-        assert lines[0].startswith("# ")
-        assert [x for x in lines if not x.startswith("#")] == keys
+    for data, header, keys in (
+        (macron, _MACRON_HEADER, ["ac", "godes"]),
+        (forms, _FORM_HEADER, ["cyning"]),
+    ):
+        lines = data.decode().splitlines()
+        assert list(takewhile(lambda x: x.startswith("#"), lines)) == header
+        assert lines[len(header) :] == keys
 
 
-def test_every_data_file_is_attributed(bundle_dir: Path) -> None:
-    for data in bundle_dir.glob("packages/*/data"):
-        text = (data / "ATTRIBUTION.md").read_text(encoding="utf-8")
-        for path in data.iterdir():
-            if path.name != "ATTRIBUTION.md":
-                section = text.split(f"## {path.name}\n", 1)[1].split("\n## ")[0]
-                for label in ("Source:", "URL:", "License:", "Changes:"):
-                    assert label in section
-                assert "Retrieved:" in section or "In wyrdcraeft since:" in section
-                assert section.count("https://") >= 2
-    assert "Retrieved: 2026-02-28" not in "".join(
-        p.read_text(encoding="utf-8") for p in bundle_dir.rglob("ATTRIBUTION.md")
-    )
+def test_each_data_directory_holds_exactly_the_contract_files(
+    bundle_dir: Path,
+) -> None:
+    for directory, names in _FILES.items():
+        written = {p.name for p in (bundle_dir / directory).iterdir()}
+        assert written == {*names, "ATTRIBUTION.md"}
+
+
+def test_every_data_file_is_attributed_to_its_own_source(bundle_dir: Path) -> None:
+    for directory, names in _FILES.items():
+        text = (bundle_dir / directory / "ATTRIBUTION.md").read_text(encoding="utf-8")
+        for name in names:
+            url, date, license_url = _CREDITS[name]
+            section = text.split(f"## {name}\n", 1)[1].split("\n## ")[0]
+            bullets = dict(
+                line.removeprefix("- ").split(": ", 1)
+                for line in section.splitlines()
+                if line.startswith("- ")
+            )
+            label, day = date.split(": ")
+            assert set(bullets) == {"Source", "URL", label, "License", "Changes"}
+            assert bullets["URL"] == url
+            assert bullets[label] == day
+            assert license_url in bullets["License"].split()
