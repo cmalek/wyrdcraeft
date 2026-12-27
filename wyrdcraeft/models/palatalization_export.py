@@ -1,0 +1,66 @@
+"""Records of the palatalization export."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Self
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+@dataclass(frozen=True)
+class ExportSources:
+    """
+    Every file and database the export reads.
+
+    Args:
+        repo_root: wyrdcraeft source checkout.
+        db_path: Canonical SQLite database that holds the ``forms`` table.
+        palatalization_dir: Directory that holds the palatalization files.
+        macron_index: Macron index JSON.
+        latin_forms: Compressed Latin form list.
+        wright_fixture: Wright sections 309 to 324 fixture.
+        fixtures_dir: Directory that holds the two export fixtures.
+
+    """
+
+    #: wyrdcraeft source checkout.
+    repo_root: Path
+    #: SQLite database that holds the ``forms`` table.
+    db_path: Path
+    #: Directory that holds the palatalization files.
+    palatalization_dir: Path
+    #: Macron index JSON.
+    macron_index: Path
+    #: Compressed Latin form list.
+    latin_forms: Path
+    #: Wright sections 309 to 324 fixture.
+    wright_fixture: Path
+    #: Directory that holds the two export fixtures.
+    fixtures_dir: Path
+
+    @classmethod
+    def default(cls, repo_root: Path, db_path: Path) -> Self:
+        """
+        Point at the production files of a source checkout.
+
+        Args:
+            repo_root: wyrdcraeft source checkout.
+            db_path: Canonical SQLite database.
+
+        Returns:
+            Sources for that checkout.
+
+        """
+        diacritic = repo_root / "wyrdcraeft" / "etc" / "diacritic"
+        fixtures = repo_root / "tests" / "fixtures" / "palatalization"
+        return cls(
+            repo_root=repo_root,
+            db_path=db_path,
+            palatalization_dir=diacritic / "palatalization",
+            macron_index=diacritic / "oe_bt_macron_index.json",
+            latin_forms=diacritic / "latin" / "latin_forms.txt.xz",
+            wright_fixture=fixtures / "wright_309_324.json",
+            fixtures_dir=fixtures / "export",
+        )

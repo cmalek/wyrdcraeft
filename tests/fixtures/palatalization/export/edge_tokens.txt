@@ -1,0 +1,48 @@
+# Composed tokens that stress normalization: token  # reason
+sēċan  # NFD spelling
+ċild  # NFD spelling
+dæġ  # NFD spelling
+cyriċē  # NFD spelling
+Cild  # Capitalized
+GODES  # Capitalized
+Sēċan  # Capitalized
+cweðan  # ð
+Ðing  # ð
+däg  # ä
+cräft  # ä
+cȳþan  # ȳ, īe
+scȳne  # ȳ, īe
+cīese  # ȳ, īe
+gīet  # ȳ, īe
+caelum  # Latin ae/oe
+poena  # Latin ae/oe
+saeculum  # Latin ae/oe
+coepit  # Latin ae/oe
+gratia  # Latin ti + vowel
+etiam  # Latin ti + vowel
+oratio  # Latin ti + vowel
+jejunium  # j, v
+evangelium  # j, v
+judex  # j, v
+Ċeaster  # Uppercase dotted
+Ġeorn  # Uppercase dotted
+Ċirice  # Uppercase dotted
+gód  # Acute length
+cýðan  # Acute length
+gôd  # Circumflex length
+cîld  # Circumflex length
+scip  # sc
+fisc  # sc
+ecg  # cg
+secgan  # cg
+frogga  # gg
+docga  # gg
+wicca  # cc
+reccan  # cc
+c͏ild  # U+034F
+c  # Single letter
+g  # Single letter
+a  # Single letter
+þ  # Single letter
+ge-cēas  # Hyphenated
+cyric-ġeard  # Hyphenated
