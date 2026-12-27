@@ -129,9 +129,10 @@ def test_nested_shapes_and_nulls(records: GoldenRecords) -> None:
     assert _first(records.compounds(["zzz"]))["dots"] is None
 
 
-def test_skipped_is_sorted(records: GoldenRecords) -> None:
-    row = _first(records.latin_skips("Dominus dixit and discipulis suis.\n"))
-    assert row["skipped"] == sorted(row["skipped"])
+def test_latin_skip_marks_a_latin_run(records: GoldenRecords) -> None:
+    row = _first(records.latin_skips("aqua lux\n"))
+    assert row["classes"] == ["latin", "latin"]
+    assert row["skipped"] == [0, 1]
 
 
 def test_values_come_from_production(
@@ -156,3 +157,61 @@ def test_latin_skip_numbers_physical_lines(records: GoldenRecords) -> None:
 def test_latin_skip_drops_blank_and_whitespace_lines(records: GoldenRecords) -> None:
     rows = list(records.latin_skips("\n  \t\n# c\nlux\n"))
     assert [r["line_no"] for r in rows] == [4]
+
+
+@pytest.mark.parametrize(
+    ("token", "in_latin", "in_old_english", "token_class"),
+    [("lux", True, False, "latin"), ("godes", False, True, "known_oe")],
+)
+def test_latin_classify_membership(
+    records: GoldenRecords,
+    token: str,
+    in_latin: bool,
+    in_old_english: bool,
+    token_class: str,
+) -> None:
+    row = _first(records.latin_classify([token]))
+    assert row["in_latin_forms"] is in_latin
+    assert row["in_known_old_english"] is in_old_english
+    assert row["class"] == token_class
+
+
+def test_latin_classify_keeps_index_and_form_keys_apart(
+    records: GoldenRecords,
+) -> None:
+    row = _first(records.latin_classify(["\u0233fel"]))
+    assert (row["index_key"], row["form_key"]) == ("yfel", "ifel")
+
+
+@pytest.mark.parametrize(
+    ("text", "elements", "matches"),
+    [
+        (
+            "d\u00e6\u0121",
+            ([True], None),
+            [None, {"dots": [True], "source": "word_list"}],
+        ),
+        (
+            "\u010bild",
+            (None, [True]),
+            [{"dots": [True], "source": "snapshot"}, None],
+        ),
+    ],
+)
+def test_lexicon_fields_by_table(
+    records: GoldenRecords,
+    text: str,
+    elements: tuple[list[bool] | None, list[bool] | None],
+    matches: list[dict[str, object] | None],
+) -> None:
+    rows = list(records.lexicon([text]))
+    assert [row["match"] for row in rows] == matches
+    assert [(row["first_element"], row["final_element"]) for row in rows] == [
+        elements,
+        elements,
+    ]
+
+
+def test_palatalizer_segments_follow_settled(records: GoldenRecords) -> None:
+    rows: list[Any] = list(records.palatalizer(["cild"]))
+    assert [row["segments"][0]["source"] for row in rows] == ["snapshot", "rules"]
