@@ -3,15 +3,54 @@
 from __future__ import annotations
 
 import gzip
+import re
 import unicodedata
 from collections import deque
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from wyrdcraeft.services.palatalization.tokens import LEXICAL_TOKEN_RE
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Callable, Iterable, Iterator
     from pathlib import Path
+
+#: One JSON string escape: a ``\\uXXXX`` code or a backslash and one character.
+_JSON_ESCAPE_RE: Final[re.Pattern[str]] = re.compile(r"\\(u[0-9a-fA-F]{4}|.)")
+#: Suffixes, before any ``.gz``, of the files whose escapes are also decoded.
+_JSON_SUFFIXES: Final[tuple[str, ...]] = (".json", ".jsonl")
+
+
+def _unescape(line: str) -> str:
+    """
+    Undo the JSON escapes of one line, so that none of them joins two words.
+
+    Args:
+        line: Line of a JSON or JSONL file.
+
+    Returns:
+        The line with control escapes as spaces and other escapes as their
+        character.
+
+    """
+    return _JSON_ESCAPE_RE.sub(_escaped_character, line)
+
+
+def _escaped_character(match: re.Match[str]) -> str:
+    """
+    Decode one matched JSON escape.
+
+    Args:
+        match: Match of :data:`_JSON_ESCAPE_RE`.
+
+    Returns:
+        The escaped character, or a space for ``b``, ``f``, ``n``, ``r`` and
+        ``t``.
+
+    """
+    body = match.group(1)
+    if len(body) > 1:
+        return chr(int(body[1:], 16))
+    return " " if body in "bfnrt" else body
 
 
 class LeakCheck:
@@ -51,6 +90,9 @@ class LeakCheck:
         """
         Search every file under ``root``; ``.gz`` files are decompressed.
 
+        JSON and JSONL files are searched as written and again with their
+        string escapes decoded.
+
         Args:
             root: Directory of the tree.
 
@@ -60,6 +102,9 @@ class LeakCheck:
 
         Raises:
             UnicodeDecodeError: A file is not UTF-8, so it cannot be cleared.
+            gzip.BadGzipFile: A ``.gz`` file is not gzip data.
+            EOFError: A ``.gz`` file is truncated.
+            zlib.error: The compressed data of a ``.gz`` file is damaged.
 
         """
         return sorted(
@@ -70,7 +115,7 @@ class LeakCheck:
 
     def _leaks(self, path: Path) -> bool:
         """
-        Stream one file and look for a known run.
+        Stream one file, once per reading of it, and look for a known run.
 
         Args:
             path: File to read.
@@ -80,8 +125,15 @@ class LeakCheck:
 
         """
         opener = gzip.open if path.suffix == ".gz" else open
-        with opener(path, "rt", encoding="utf-8") as lines:
-            return any(window in self._runs for window in self._windows(lines))
+        readings: list[Callable[[str], str]] = [str]  # the text exactly as written
+        if path.name.removesuffix(".gz").endswith(_JSON_SUFFIXES):
+            readings.append(_unescape)
+        for reading in readings:
+            with opener(path, "rt", encoding="utf-8") as lines:
+                windows = self._windows(map(reading, lines))
+                if any(window in self._runs for window in windows):
+                    return True
+        return False
 
     def _windows(self, lines: Iterable[str]) -> Iterator[tuple[str, ...]]:
         """

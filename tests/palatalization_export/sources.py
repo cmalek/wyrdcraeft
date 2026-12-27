@@ -26,7 +26,7 @@ TEXTS: dict[str, str] = {
         "Se ċēne gā, and ic ne wat.\n"
     ),
     "sermo-lupi": "Leofan menn, gecnawað þæt soð nu.\nAqua lux.\n",
-    "beowulf": "Hwæt, ĝₒd cyning geaf gold.\n",
+    "beowulf": "Hwæt, ĝₒd Cyning geaf gold.\n",
     "institutes": (
         "Se cyning sceal ċild lufian.\n" * 84
         + "Aqua vigesimus quadragesimus lux.\n" * 6

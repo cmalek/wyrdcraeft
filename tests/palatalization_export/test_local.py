@@ -134,7 +134,7 @@ def test_scored_is_prepared_and_skipscan_is_raw(local_dir: Path) -> None:
         ["Se cyning sceal ċild lufian."] * 84
     ).encode()
     assert (local_dir / "beowulf/scored.txt").read_bytes() == (
-        "Hwæt, god cyning geaf gold.\n".encode()
+        "Hwæt, god Cyning geaf gold.\n".encode()
     )
 
 
@@ -183,6 +183,30 @@ def test_segment_records(local_dir: Path) -> None:
     assert (len(on), len(off)) == (9, 11)
 
 
+def test_segments_keep_the_spelling_of_the_prepared_text(local_dir: Path) -> None:
+    boethius = _records(local_dir / "boethius/segments.on.jsonl")
+    assert [r["segment"] for r in boethius] == [
+        "dæg",
+        "sēċan",
+        "ċēne",
+        "cyning",
+        "ċild",
+        "cild",
+        "ċēne",
+        "gā",
+        "ic",
+    ]
+    for mode in ("on", "off"):
+        beowulf = _records(local_dir / f"beowulf/segments.{mode}.jsonl")
+        assert [r["segment"] for r in beowulf] == ["god", "Cyning", "geaf", "gold"]
+
+
+def test_segments_stop_at_the_gold_lines(local_dir: Path) -> None:
+    for mode in ("on", "off"):
+        records = _records(local_dir / f"institutes/segments.{mode}.jsonl")
+        assert records[-1]["line_no"] == 84
+
+
 def test_report_on(local_dir: Path) -> None:
     report = _report(local_dir / "boethius/report.on.json")
     assert report == _BOETHIUS_ON
@@ -194,6 +218,7 @@ def test_report_on(local_dir: Path) -> None:
 
 def test_report_off_scores_latin_and_skips_nothing(local_dir: Path) -> None:
     report = _report(local_dir / "boethius/report.off.json")
+    assert report["title"] == "Boethius on Fame"
     assert (report["words"], report["pipeline_correct"]) == (11, 4)
     assert (report["rules_correct"], report["latin_skipped"]) == (5, 0)
     institutes = _report(local_dir / "institutes/report.off.json")

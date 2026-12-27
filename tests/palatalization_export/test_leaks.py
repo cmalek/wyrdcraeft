@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 from typing import TYPE_CHECKING
 
 import pytest
@@ -41,8 +42,33 @@ def test_hits_are_sorted_relative_paths_from_the_whole_tree(tmp_path: Path) -> N
 
 def test_every_text_is_checked(tmp_path: Path) -> None:
     (tmp_path / "a.txt").write_text(_TEXT, encoding="utf-8")
-    other = "an two three four five"
-    assert LeakCheck(iter([other, _TEXT])).scan(tmp_path) == ["a.txt"]
+    others = ["an two three four five", "six seven eight nine ten"]
+    for position in range(3):
+        texts = [*others[:position], _TEXT, *others[position:]]
+        assert LeakCheck(iter(texts)).scan(tmp_path) == ["a.txt"]
+
+
+@pytest.mark.parametrize("separator", ["\t", "\n", "\r", "\f", "\b", "\x0b"])
+def test_json_escapes_do_not_hide_a_run(tmp_path: Path, separator: str) -> None:
+    record = {"line": _TEXT.replace(" ", separator)}
+    data = f"{json.dumps(record, ensure_ascii=False)}\n".encode()
+    (tmp_path / "a.json").write_bytes(data)
+    (tmp_path / "b.jsonl").write_bytes(data)
+    (tmp_path / "c.jsonl.gz").write_bytes(gzip.compress(data))
+    assert LeakCheck([_TEXT]).scan(tmp_path) == ["a.json", "b.jsonl", "c.jsonl.gz"]
+
+
+def test_the_literal_text_is_still_scanned(tmp_path: Path) -> None:
+    # Read as an escape, the backslash would eat the "t" of "to".
+    for name in ("a.txt", "b.jsonl"):
+        (tmp_path / name).write_text("se cyning cwæð \\to his\n", encoding="utf-8")
+    assert LeakCheck([_TEXT]).scan(tmp_path) == ["a.txt", "b.jsonl"]
+
+
+def test_a_corrupt_gzip_file_fails(tmp_path: Path) -> None:
+    (tmp_path / "a.gz").write_bytes(b"not gzip")
+    with pytest.raises(gzip.BadGzipFile):
+        LeakCheck([_TEXT]).scan(tmp_path)
 
 
 def test_window_does_not_cross_files_or_skip_words(tmp_path: Path) -> None:
