@@ -53,8 +53,11 @@ def test_only_tuning_counts_latin_skips_on_the_full_text(services):
     assert tuning.title == "Institutes of Polity"
 
 
-def test_services_scorers_differ_only_by_detector(services):
+def test_services_scorers_differ_only_by_detector(services, monkeypatch):
+    monkeypatch.setattr(
+        services.detector, "skipped_indexes", lambda _line, _spans: frozenset({0})
+    )
     (with_detector,) = services.scorer.skips("et")
     (without,) = services.scorer_without_detector.skips("et")
+    assert with_detector.skipped == frozenset({0})
     assert without.skipped == frozenset()
-    assert with_detector.skipped == services.detector.skipped_indexes("et", [(0, 2)])
