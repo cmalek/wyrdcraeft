@@ -16,6 +16,24 @@ if TYPE_CHECKING:
 _HEADER: str = "# Retrieved: 2026-12-17\n"
 
 
+#: Invented stand-ins for the four accuracy texts, keyed by catalog slug. The
+#: Boethius one misses in three sources and holds a Latin line; Beowulf needs
+#: normalizing; the Institutes one is longer than its 84 gold lines.
+TEXTS: dict[str, str] = {
+    "boethius": (
+        "On dæg sēċan wolde se ċēne cyning þæt ċild and cild.\n"
+        "Aqua vigesimus quadragesimus lux.\n"
+        "Se ċēne gā, and ic ne wat.\n"
+    ),
+    "sermo-lupi": "Leofan menn, gecnawað þæt soð nu.\nAqua lux.\n",
+    "beowulf": "Hwæt, ĝₒd cyning geaf gold.\n",
+    "institutes": (
+        "Se cyning sceal ċild lufian.\n" * 84
+        + "Aqua vigesimus quadragesimus lux.\n" * 6
+    ),
+}
+
+
 def _latin_lines() -> list[str]:
     """
     Data lines of the tiny Latin form list, with markers at lines 20 and 40.
