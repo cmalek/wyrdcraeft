@@ -124,6 +124,23 @@ class FileEntry:
 
 
 @dataclass(frozen=True)
+class ExportResult:
+    """
+    Manifest entries of everything one run published.
+
+    Args:
+        golden: Entries of the committed tree, keyed by relative path.
+        local: Entries of the local-only tree; empty without accuracy texts.
+
+    """
+
+    #: Entries of the committed tree, keyed by relative path.
+    golden: dict[str, FileEntry]
+    #: Entries of the local-only tree.
+    local: dict[str, FileEntry]
+
+
+@dataclass(frozen=True)
 class Attribution:
     """
     Credit for one file of a data bundle, in bullet order.

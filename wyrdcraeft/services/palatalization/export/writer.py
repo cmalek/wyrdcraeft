@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Final
 from wyrdcraeft.models.palatalization_export import FileEntry
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping
+    from collections.abc import Callable, Iterable, Iterator, Mapping
     from pathlib import Path
 
     from wyrdcraeft.models.palatalization_export import GitState
@@ -85,18 +85,28 @@ class TreeWriter:
     Args:
         root: Directory of the tree. Missing directories are created on write.
 
+    Keyword Args:
+        progress: Told the relative path of each file once it is written.
+
     """
 
-    def __init__(self, root: Path) -> None:
+    def __init__(
+        self, root: Path, *, progress: Callable[[str], None] | None = None
+    ) -> None:
         """
         Start an empty tree.
 
         Args:
             root: Directory of the tree.
 
+        Keyword Args:
+            progress: Told the relative path of each file once it is written.
+
         """
         #: Directory of the tree.
         self.root = root
+        #: Told the relative path of each written file.
+        self._progress = progress
         #: Manifest entry of every file written, keyed by relative POSIX path.
         self.entries: dict[str, FileEntry] = {}
 
@@ -210,6 +220,7 @@ class TreeWriter:
             },
         }
         self._path(rel).write_bytes(encode_record(manifest).encode())
+        self._report(rel)
 
     def _path(self, rel: str) -> Path:
         """
@@ -242,3 +253,15 @@ class TreeWriter:
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         self.entries[rel] = FileEntry(digest, path.stat().st_size, records)
+        self._report(rel)
+
+    def _report(self, rel: str) -> None:
+        """
+        Tell the progress listener, if any, about a written file.
+
+        Args:
+            rel: Path relative to the tree.
+
+        """
+        if self._progress is not None:
+            self._progress(rel)

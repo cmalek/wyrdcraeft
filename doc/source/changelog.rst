@@ -12,6 +12,7 @@ Breaking changes
 Enhancements
 ^^^^^^^^^^^^
 
+- Added ``wyrdcraeft palatalization export``, which writes the answer key that the TypeScript port of the palatalizer and Latin-run detector is tested against. It needs a clean source checkout and a dictionary database built with morphology.
 - ``wyrdcraeft source mark-diacritics`` now palatalizes ``c`` and ``g`` with the ADR 0029 pipeline: a palatalization override, then the generated palatalization word list, then a compound split, then the ``g`` and ``c`` rules on each word part. Matching uses the settled-token rule after the macron step.
 - ``wyrdcraeft source mark-diacritics`` now finds Latin runs and leaves those tokens unmarked. The command prints a Latin skip count. ``--no-latin-detection`` turns detection off.
 - ``wyrdcraeft source mark-diacritics`` now only adds diacritics and never alters the source text: ``ð``/``þ``, case and hyphenation are kept as written, existing marks are never removed, the ``c`` of ``sc`` is never dotted, and ``g`` before a back vowel stays velar. Tokens whose macron-index form cannot be aligned to the source are left unchanged and written to a new ``--unaligned-output`` report.

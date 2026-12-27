@@ -18,6 +18,7 @@ wyrdcraeft
    overview/configuration_cli
    overview/using_client
    overview/using_cli
+   overview/command_palatalization_export
    overview/faq
 
 .. toctree::

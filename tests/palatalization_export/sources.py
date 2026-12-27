@@ -5,12 +5,23 @@ from __future__ import annotations
 import json
 import lzma
 import sqlite3
+import sys
+from pathlib import Path
 from typing import TYPE_CHECKING
 
-from wyrdcraeft.models.palatalization_export import ExportSources
+from wyrdcraeft.models.palatalization_export import (
+    ExportRequest,
+    ExportSources,
+    GitState,
+)
+from wyrdcraeft.services.palatalization.export.exporter import PalatalizationExporter
+from wyrdcraeft.services.palatalization.export.preflight import ExportPreflight
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from collections.abc import Mapping
+
+#: Commit the stub preflight reports.
+STATE: GitState = GitState("a" * 40, "2026-01-02T03:04:05+00:00")
 
 #: Header of the tiny Wiktionary files.
 _HEADER: str = "# Retrieved: 2026-12-17\n"
@@ -82,6 +93,62 @@ def _write_database(path: Path) -> None:
     connection.close()
 
 
+class StubPreflight(ExportPreflight):
+    """
+    Pass every check, reporting a fixed commit and the given texts.
+
+    Args:
+        texts: Raw accuracy texts by slug.
+
+    """
+
+    def __init__(self, texts: Mapping[str, str] | None = None) -> None:
+        """
+        Remember the texts; nothing is checked.
+
+        Args:
+            texts: Raw accuracy texts by slug.
+
+        """
+        #: Texts that every check returns.
+        self._texts = dict(texts or {})
+
+    def check(self, request: ExportRequest) -> tuple[GitState, dict[str, str]]:  # noqa: ARG002
+        """
+        Skip the checks.
+
+        Args:
+            request: Ignored.
+
+        Returns:
+            The fixed commit and the texts.
+
+        """
+        return STATE, self._texts
+
+
+def layout(root: Path) -> ExportSources:
+    """
+    Name the tiny source files under ``root`` without writing them.
+
+    Args:
+        root: Directory of the sources.
+
+    Returns:
+        Sources that point into ``root``.
+
+    """
+    return ExportSources(
+        repo_root=root,
+        db_path=root / "forms.sqlite",
+        palatalization_dir=root / "palatalization",
+        macron_index=root / "macron_index.json",
+        latin_forms=root / "latin_forms.txt.xz",
+        wright_fixture=root / "wright.json",
+        fixtures_dir=root / "fixtures",
+    )
+
+
 def build(tmp_path: Path) -> ExportSources:
     """
     Write tiny export sources under ``tmp_path``.
@@ -96,15 +163,7 @@ def build(tmp_path: Path) -> ExportSources:
         Sources that point at the written files.
 
     """
-    sources = ExportSources(
-        repo_root=tmp_path,
-        db_path=tmp_path / "forms.sqlite",
-        palatalization_dir=tmp_path / "palatalization",
-        macron_index=tmp_path / "macron_index.json",
-        latin_forms=tmp_path / "latin_forms.txt.xz",
-        wright_fixture=tmp_path / "wright.json",
-        fixtures_dir=tmp_path / "fixtures",
-    )
+    sources = layout(tmp_path)
     data = sources.palatalization_dir
     _write(
         data / "wiktionary_forms.txt",
@@ -130,3 +189,9 @@ def build(tmp_path: Path) -> ExportSources:
     )
     _write_database(sources.db_path)
     return sources
+
+
+if __name__ == "__main__":
+    PalatalizationExporter(layout(Path(sys.argv[1])), StubPreflight()).run(
+        ExportRequest(Path(sys.argv[2]), None, None)
+    )
