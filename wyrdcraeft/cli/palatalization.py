@@ -62,4 +62,7 @@ def export_command(out: Path, texts_dir: Path | None, local_out: Path | None) ->
         exporter.run(ExportRequest(out, texts_dir, local_out))
     except ExportError as exc:
         click.echo(f"Error: {exc}", err=True)
+        # Cleanup names what it could not delete, perhaps leaked wording, in notes.
+        for note in getattr(exc, "__notes__", ()):
+            click.echo(note, err=True)
         raise click.exceptions.Exit(1) from exc

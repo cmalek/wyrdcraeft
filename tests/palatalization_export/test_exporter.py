@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import inspect
 import json
 import os
 import re
@@ -23,7 +24,7 @@ from . import sources as tiny
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from wyrdcraeft.models.palatalization_export import ExportSources
+    from wyrdcraeft.models.palatalization_export import ExportResult, ExportSources
 
 #: Checkout the subprocess imports the tests from.
 _REPO: Path = Path(__file__).resolve().parents[2]
@@ -316,6 +317,7 @@ def test_over_limit_leaves_nothing(sources, tmp_path):
     ("slug", "text"),
     [
         ("boethius", _LEAKED_LINE),
+        ("sermo-lupi", _LEAKED_LINE),
         # Only the raw text holds the line: it is past the 84 gold lines.
         ("institutes", tiny.TEXTS["institutes"] + _LEAKED_LINE),
         # Only the prepared text holds it: preparing folds the subscript.
@@ -330,6 +332,40 @@ def test_leaked_text_fails_both_trees(exporter_with, tmp_path, slug, text):
     words = {"dominus", "dixit", "and", "discipulis", "suis"}
     assert not words & set(re.findall(r"[^\W_]+", message.lower()))
     assert _nothing_left(tmp_path)
+
+
+def test_leak_through_a_data_bundle_fails(sources, exporter_with, tmp_path):
+    # A comment of a copied file: no golden file holds these words.
+    words = "alpha beta gamma delta epsilon"
+    overrides = sources.palatalization_dir / "overrides.txt"
+    with overrides.open("a", encoding="utf-8") as handle:
+        handle.write(f"# {words}\n")
+    with pytest.raises(ExportError) as caught:
+        exporter_with(boethius=f"{words}\n").run(_request(tmp_path))
+    assert str(caught.value) == (
+        "Accuracy text wording found in: packages/prica-data/data/overrides.txt"
+    )
+    assert _nothing_left(tmp_path)
+
+
+def test_size_limit_is_the_exact_golden_total(sources, tmp_path):
+    def run(name: str, limit: int = 50_000_000) -> ExportResult:
+        exporter = PalatalizationExporter(
+            sources, tiny.StubPreflight(), max_golden_bytes=limit
+        )
+        return exporter.run(ExportRequest(tmp_path / name, None, None))
+
+    total = sum(
+        entry.bytes
+        for name, entry in run("measure").golden.items()
+        if name.startswith("fixtures/golden/")
+    )
+    run("exact", total)
+    with pytest.raises(ExportError):
+        run("over", total - 1)
+    assert not (tmp_path / "over").exists()
+    parameters = inspect.signature(PalatalizationExporter).parameters
+    assert parameters["max_golden_bytes"].default == 50_000_000
 
 
 def test_failing_leak_check_publishes_nothing(exporter_with, tmp_path, monkeypatch):

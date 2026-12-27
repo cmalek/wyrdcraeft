@@ -10,6 +10,7 @@ import wyrdcraeft
 from wyrdcraeft.cli import palatalization
 from wyrdcraeft.cli.cli import cli, should_run_database_readiness_gate
 from wyrdcraeft.models.palatalization_export import ExportRequest, ExportResult
+from wyrdcraeft.services.palatalization.export.errors import ExportError
 
 
 @pytest.fixture(autouse=True)
@@ -77,3 +78,21 @@ def test_cli_exports_the_running_checkout(runner, monkeypatch, database):
     assert seen["preflight"]._package_dir == root / "wyrdcraeft"
     assert seen["sources"].db_path == database
     assert seen["request"] == ExportRequest(Path("o"), Path("t"), Path("l"))
+
+
+def test_cli_reports_what_cleanup_left_behind(runner, monkeypatch):
+    class Exporter:
+        def __init__(self, sources, preflight, *, progress):
+            pass
+
+        def run(self, _request):
+            msg = "leak"
+            error = ExportError(msg)
+            error.add_note("left behind: a")
+            error.add_note("left behind: b")
+            raise error
+
+    monkeypatch.setattr(palatalization, "PalatalizationExporter", Exporter)
+    result = runner.invoke(cli, ["palatalization", "export", "--out", "o"])
+    assert result.exit_code == 1
+    assert result.stderr == "Error: leak\nleft behind: a\nleft behind: b\n"
