@@ -67,6 +67,26 @@ class ExportSources:
 
 
 @dataclass(frozen=True)
+class ExportRequest:
+    """
+    What one run of the export was asked to write.
+
+    Args:
+        out: Destination of the committed tree.
+        texts_dir: Directory that holds the accuracy texts, if given.
+        local_out: Destination of the local-only tree, if given.
+
+    """
+
+    #: Destination of the committed tree.
+    out: Path
+    #: Directory that holds the accuracy texts.
+    texts_dir: Path | None
+    #: Destination of the local-only tree.
+    local_out: Path | None
+
+
+@dataclass(frozen=True)
 class GitState:
     """
     Commit that an export was produced from, in manifest field order.
