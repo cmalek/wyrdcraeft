@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 import subprocess
 from contextlib import closing
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
@@ -35,6 +37,8 @@ _GIT_REDIRECTS: Final[tuple[str, ...]] = (
 )
 #: What git says when a directory belongs to no repository at all.
 _NO_REPOSITORY: Final[str] = "not a git repository (or any"
+#: A full SHA-1 or SHA-256 commit hash.
+_COMMIT_HASH: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 #: Number of dirty paths the error names.
 _DIRTY_SHOWN: Final[int] = 10
 #: ``forms`` columns the lexicon matches exactly.
@@ -238,12 +242,34 @@ class ExportPreflight:
             shown = "\n".join(dirty[:_DIRTY_SHOWN])
             msg = f"{root} has {len(dirty)} uncommitted paths:\n{shown}"
             raise ExportError(msg)
-        log = _git(root, "log", "-1", "--format=%H%x00%cI")
+        return self._head(root)
+
+    def _head(self, root: Path) -> GitState:
+        """
+        Read the commit that the work tree is at.
+
+        Args:
+            root: Top of the work tree.
+
+        Raises:
+            ExportError: Git fails or prints no full commit hash.
+
+        Returns:
+            Commit, and committer date with a numeric UTC offset.
+
+        """
+        # log.showSignature would print the signature check before the hash.
+        log = _git(root, "log", "-1", "--no-show-signature", "--format=%H%x00%cI")
         if log.returncode != 0:
             msg = f"git log failed in {root}: {log.stderr}"
             raise ExportError(msg)
-        commit, committed_at = log.stdout.strip().split("\0")
-        return GitState(commit, committed_at)
+        commit, _, committed_at = log.stdout.removesuffix("\n").partition("\0")
+        if not _COMMIT_HASH.fullmatch(commit):
+            msg = f"git log printed no full commit hash in {root}: {commit!r}"
+            raise ExportError(msg)
+        # Git versions write a zero offset as "Z" or "+00:00"; the manifest
+        # must not depend on which.
+        return GitState(commit, datetime.fromisoformat(committed_at).isoformat())
 
     def _read_texts(self, texts_dir: Path | None) -> dict[str, str]:
         """

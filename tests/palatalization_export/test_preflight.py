@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import sqlite3
 import subprocess
-from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -352,9 +351,29 @@ def test_nocase_collation(data, repo, tmp_path, column):
 def test_clean_state(data, repo, tmp_path):
     state, raw = check(data, repo, ExportRequest(tmp_path / "out", None, None))
     assert state.commit == git(repo, "rev-parse", "HEAD")
-    # git writes a UTC offset as "Z" or "+00:00", depending on its version.
-    assert datetime.fromisoformat(state.committed_at) == datetime.fromisoformat(
-        _COMMITTED
-    )
+    assert state.committed_at == _COMMITTED
     assert raw == {}
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.usefixtures("stub_database")
+@pytest.mark.parametrize(
+    "output",
+    [
+        "gpg: Good signature\n" + "a" * 40 + "\0" + _COMMITTED,
+        "A" * 40 + "\0" + _COMMITTED,
+        "a" * 41 + "\0" + _COMMITTED,
+    ],
+)
+def test_unreadable_commit_hash(data, repo, tmp_path, monkeypatch, output):
+    real = preflight._git
+
+    def fake(path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        if args[0] == "log":
+            return subprocess.CompletedProcess(args, 0, output + "\n", "")
+        return real(path, *args)
+
+    monkeypatch.setattr(preflight, "_git", fake)
+    refused(
+        data, repo, ExportRequest(tmp_path / "out", None, None), "no full commit hash"
+    )
