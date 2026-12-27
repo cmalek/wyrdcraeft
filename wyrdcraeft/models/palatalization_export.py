@@ -101,3 +101,32 @@ class FileEntry:
     bytes: int
     #: Data line count, or ``None`` for files without records.
     records: int | None
+
+
+@dataclass(frozen=True)
+class Attribution:
+    """
+    Credit for one file of a data bundle, in bullet order.
+
+    Args:
+        source: Who the data comes from.
+        url: Where the source lives.
+        date_label: ``Retrieved`` or ``In wyrdcraeft since``.
+        date: Date in ISO 8601.
+        license: License name and URL.
+        changes: What was done to the source data.
+
+    """
+
+    #: Who the data comes from.
+    source: str
+    #: Where the source lives.
+    url: str
+    #: ``Retrieved`` or ``In wyrdcraeft since``.
+    date_label: str
+    #: Date in ISO 8601.
+    date: str
+    #: License name and URL.
+    license: str
+    #: What was done to the source data.
+    changes: str
