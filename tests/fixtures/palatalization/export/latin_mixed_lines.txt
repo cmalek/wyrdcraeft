@@ -1,45 +1,45 @@
 # Lines composed for this test; none is quoted from an edition.
 # sentence breaks
-Se cyning cwæð. Et ait rex ad eos. Hi ne gehyrdon.
-Men þa leofostan, audite verba domini; gehyrað godes word.
-Wa þam cynge! Vae vobis scribae et pharisaei. Swa hit awriten is.
-Hwæt secge we? Quid dicemus ergo? We secgað soð.
-Ic wat: scio quia verum est; ne tweoge ic.
+Se munuc sæt be þam fyre. Pluvia heri hortum nostrum rigavit. He ne aras.
+Broðor min, claude ianuam bibliothecae; se wind is to ceald.
+Hwær is seo sicol? Agricola eam in horreo reliquit. Gang and sec hi.
+Hwy slæpst þu git? Gallus iam ter cantavit in tecto. Aris nu hraðe.
+Ic wene: nix cras veniet ante vesperum; bring þone wudu inn.
 # parentheses
-Seo forme miht is wisdom (prima virtus est sapientia) and seo oðer is rihtwisnes.
-Ða þry hadas (pater et filius et spiritus sanctus) syndon an god.
-(Gloria tibi domine) cwædon þa munecas.
-Se sealmsceop sang (beatus vir qui timet) on þære bec.
-He nolde (noluit autem) þæt beon.
+Se gerefa tealde þa scep (oves numeravit vilicus) and wrat heora getel.
+Ure hors is eald (equus noster senex est) ac he drihð gyt þone wægn.
+(Claude librum, puer) cwæð se lareow to þam cnapan.
+Se cocc dælde þa hlafas (panes coquus divisit) ær þam middæge.
+Heo nolde (nam pedes dolebant) to þam mylne gan.
 # Latin runs interrupted by an Old English word
-Dominus dixit and discipulis suis.
-Benedictus qui venit on nomine domini.
-Misericordia domini plena est eorðe omnis terra.
-Ora pro nobis nu sancta virgo.
-Credo in unum swa deum patrem.
+Monachus scripsit and pictor litteras ornavit.
+Vaccae in prato on herbam recentem quaerunt.
+Puer parvus aquam de fonte nu portare temptat.
+Abbas senex fratribus swa poma distribuit.
+Ventus frigidus tegulas de culmine eft deiecit.
 # single Latin words inside Old English
-Se abbod sang þa completorium mid his broðrum.
-Þæt godspel hatte evangelium on Leden.
-He wæs gehalgod to diacon and syððan to presbiter.
-On þam dæge we singað alleluia.
-Seo cwen hæfde ane regol þe hatte benedictus.
+Se cnapa forgeat his stilum under þam bence.
+Þa bec licgað on þam armario wið þone weall.
+We habbað niwe atramentum on þissere wucan.
+Gang to þam cellarium and feccge sumne ceos.
+Min sweostor worhte þæt velamen of grenre wulle.
 # all Latin
-In principio creavit deus caelum et terram.
-Terra autem erat inanis et vacua.
-Dixitque deus fiat lux et facta est lux.
-Gratia vobis et pax a deo patre nostro.
-Iustitia et iudicium praeparatio sedis eius.
-Qui habet aures audiendi audiat.
-Oremus fratres carissimi pro salute animarum.
-Amen dico vobis quia unus vestrum me traditurus est.
+Hortulanus mane caules et cepas in area plantavit.
+Frater coquus ollam magnam super focum posuit.
+Post pluviam ranae in palude clamare coeperunt.
+Magister tabulas ceratas pueris reddidit et abiit.
+Boves fatigati sub quercu antiqua diu iacebant.
+Scriptor pennam fractam cultello parvo acuit.
+Hieme lupi prope saepem ovilis noctu ambulant.
+Cellerarius dolia vacua in angulo numerare solet.
 # all Old English
-On anginne gesceop god heofonan and eorðan.
-Seo eorðe soðlice wæs idel and æmtig.
-Men ða leofostan, us is mycel þearf þæt we god lufian.
-Se godcunda wisdom is eallra gesceafta ordfruma.
-Ælc man sceal his cild læran rihtne geleafan.
-Þa cwom se biscop to þære cyricean.
-Ne sceal nan cristen man wiccecræft began.
-We sculon fæstan and ælmessan syllan.
-Cyninge gebyreð þæt he sy cristenum folce to frofre.
-Se secg eode ofer brycge to þam scipe.
+Se smið beheow þæt isen oð hit wæs scearp genoh.
+Ure hlaford het us settan niwne hegge ymb þone orceard.
+Þy geare wæs se hærfest wæt and þæt corn lytel.
+Twegen fiscras drogon heora nett up on þæt sand.
+Seo ealde wifmann cuðe tellan be ælcum wyrte on hire tune.
+Ðonne se snaw mylt, we sculon þa dic clænsian.
+Min fæder bohte þreo gæt æt þam ceapstowe.
+Þa cild plegodon mid cyslyppe and mid stanum be þære ea.
+Nan man ne mihte þone hlidgeat openian butan cæge.
+Gistran dæge brohte min eam twa fodra heges ham.
