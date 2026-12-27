@@ -24,6 +24,7 @@ from ..models.macron_index import MacronIndex
 from .oe_normalize import INTERNAL_DASH_RE, normalize_old_english
 from .palatalization.lexicon import PalatalizationLexicon
 from .palatalization.palatalizer import Palatalizer
+from .palatalization.tokens import LEXICAL_TOKEN_RE
 from .standard_elements import StandardElements
 
 if TYPE_CHECKING:
@@ -41,12 +42,6 @@ DEFAULT_DIACRITIC_DIR: Final[Path] = PROJECT_ROOT / "wyrdcraeft" / "etc" / "diac
 #: Default macron index path.
 DEFAULT_MACRON_INDEX_PATH: Final[Path] = (
     DEFAULT_DIACRITIC_DIR / "oe_bt_macron_index.json"
-)
-#: Regex used to split lexical tokens while preserving separators.
-LEXICAL_TOKEN_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:[^\W\d_][\u0300-\u036f]*)+"
-    r"(?:[-\u2013\u2014](?:[^\W\d_][\u0300-\u036f]*)+)*",
-    re.UNICODE,
 )
 #: Regex splitting text into letter+combining-mark clusters and single others.
 CLUSTER_RE: Final[re.Pattern[str]] = re.compile(

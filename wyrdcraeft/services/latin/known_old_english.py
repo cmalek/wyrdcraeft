@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 _FORM_KEY_SQL: str = (
     "SELECT 1 FROM forms WHERE form_key = :key OR formi_key = :key LIMIT 1"
 )
+#: Every ``form_key`` and ``formi_key`` value, one per row.
+_ALL_KEYS_SQL: str = "SELECT form_key FROM forms UNION SELECT formi_key FROM forms"
 
 
 class FormKeyLookup(Protocol):
@@ -80,6 +82,17 @@ class FormsTableLookup:
         found = row is not None
         self._cache[key] = found
         return found
+
+    def all_keys(self) -> frozenset[str]:
+        """
+        Return every non-empty ``form_key`` and ``formi_key``.
+
+        Returns:
+            The keys that :meth:`has_form_key` accepts, except empty ones.
+
+        """
+        rows = self._connection.execute(text(_ALL_KEYS_SQL))
+        return frozenset(key for (key,) in rows if key)
 
     def close(self) -> None:
         """

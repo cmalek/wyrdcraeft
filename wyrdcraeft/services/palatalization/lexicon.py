@@ -150,6 +150,26 @@ class PalatalizationLexicon:
         return cls(snapshot, word_list, overrides, index_keys)
 
     @staticmethod
+    def read_data_lines(path: Path) -> list[str]:
+        """
+        Read the data lines of a word-list or override file.
+
+        ``#`` starts a comment. Lines are stripped and blank lines dropped.
+
+        Args:
+            path: Word-list or override file.
+
+        Returns:
+            Data lines in file order.
+
+        """
+        stripped = (
+            raw.split("#", 1)[0].strip()
+            for raw in path.read_text(encoding="utf-8").splitlines()
+        )
+        return [line for line in stripped if line]
+
+    @staticmethod
     def read_forms(path: Path) -> dict[SpellingKey, DotPattern]:
         """
         Read rendered forms from ``path`` into spelling keys and dots.
@@ -164,10 +184,7 @@ class PalatalizationLexicon:
 
         """
         forms: dict[SpellingKey, DotPattern] = {}
-        for raw in path.read_text(encoding="utf-8").splitlines():
-            line = raw.split("#", 1)[0].strip()
-            if not line:
-                continue
+        for line in PalatalizationLexicon.read_data_lines(path):
             spelling = Spelling.from_text(line)
             forms[spelling.key] = spelling.dots
         return forms

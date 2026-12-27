@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import unicodedata
 from collections import Counter
 from typing import TYPE_CHECKING, Final
@@ -14,21 +13,18 @@ from wyrdcraeft.models.palatalization import (
     Spelling,
     TextAccuracy,
 )
+from wyrdcraeft.services.palatalization.tokens import (
+    LEXICAL_TOKEN_RE,
+    split_segments,
+)
 
 if TYPE_CHECKING:
+    import re
+
     from wyrdcraeft.services.latin.detector import LatinRunDetector
     from wyrdcraeft.services.palatalization.palatalizer import Palatalizer
     from wyrdcraeft.services.palatalization.rules import PalatalizationRules
 
-#: Same lexical-token pattern as markup, kept local so this package
-#: does not import ``wyrdcraeft.services.markup``.
-LEXICAL_TOKEN_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:[^\W\d_][\u0300-\u036f]*)+"
-    r"(?:[-\u2013\u2014](?:[^\W\d_][\u0300-\u036f]*)+)*",
-    re.UNICODE,
-)
-#: Hyphen, en dash and em dash that split a token into segments.
-_DASH_SPLIT_RE: Final[re.Pattern[str]] = re.compile(r"[-\u2013\u2014]")
 #: Combining dot above, stripped from gold ``c``/``g`` before deciding.
 _DOT_ABOVE: Final[str] = "\u0307"
 #: Base letters whose palatal dots are removed from the scorer input.
@@ -105,9 +101,8 @@ class PalatalizationAccuracy:
             if index in skipped:
                 accum.latin_skipped += 1
                 continue
-            for segment in _DASH_SPLIT_RE.split(match.group(0)):
-                if segment:
-                    self._score_segment(segment, accum)
+            for segment in split_segments(match.group(0)):
+                self._score_segment(segment, accum)
 
     def _skipped_indexes(
         self, line: str, matches: list[re.Match[str]]

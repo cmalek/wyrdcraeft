@@ -149,15 +149,15 @@ class WiktionarySnapshotFiles:
             The snapshot parsed from the two text files.
 
         """
-        forms_lines = _read_lines(self._directory / _FORMS_NAME)
-        known_lines = _read_lines(self._directory / _KNOWN_WORDS_NAME)
+        forms_lines = read_lines(self._directory / _FORMS_NAME)
+        known_lines = read_lines(self._directory / _KNOWN_WORDS_NAME)
         retrieved, spellings, conflicting = _parse_forms_header(forms_lines)
         forms: dict[SpellingKey, DotPattern] = {}
-        for line in _data_lines(forms_lines):
+        for line in data_lines(forms_lines):
             spelling = Spelling.from_text(line)
             forms[spelling.key] = spelling.dots
         known_words = frozenset(
-            Spelling.from_text(line).bare for line in _data_lines(known_lines)
+            Spelling.from_text(line).bare for line in data_lines(known_lines)
         )
         return WiktionarySnapshot(
             forms=forms,
@@ -302,7 +302,7 @@ def _header_lines(retrieved: str) -> list[str]:
     ]
 
 
-def _read_lines(path: Path) -> list[str]:
+def read_lines(path: Path) -> list[str]:
     """
     Read ``path`` as stripped UTF-8 lines.
 
@@ -331,7 +331,7 @@ def _write_lines(path: Path, lines: list[str]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def _data_lines(lines: list[str]) -> list[str]:
+def data_lines(lines: list[str]) -> list[str]:
     """
     Return non-comment, non-blank lines.
 

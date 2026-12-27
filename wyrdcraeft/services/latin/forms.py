@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Iterator
 
 #: Packaged Latin form-list path.
 DEFAULT_LATIN_FORMS_PATH: Final[Path] = (
@@ -125,14 +125,25 @@ class LatinFormList:
             The loaded form list.
 
         """
-        forms: set[str] = set()
+        return cls(frozenset(cls.iter_lines(path)))
+
+    @staticmethod
+    def iter_lines(path: Path = DEFAULT_LATIN_FORMS_PATH) -> Iterator[str]:
+        """
+        Read the xz form list in file order, skipping blanks and ``#`` lines.
+
+        Args:
+            path: Compressed form-list file.
+
+        Yields:
+            Stripped form lines.
+
+        """
         with lzma.open(path, "rt", encoding="utf-8") as handle:
             for raw in handle:
                 line = raw.strip()
-                if not line or line.startswith("#"):
-                    continue
-                forms.add(line)
-        return cls(frozenset(forms))
+                if line and not line.startswith("#"):
+                    yield line
 
     @staticmethod
     def fold(token: str) -> str:
