@@ -9,7 +9,9 @@ from typing import TYPE_CHECKING, Final
 from wyrdcraeft.models.palatalization import (
     DotCounts,
     DotPattern,
-    PalatalizationSource,
+    LineSkips,
+    ScoredLine,
+    ScoredSegment,
     Spelling,
     TextAccuracy,
 )
@@ -19,7 +21,7 @@ from wyrdcraeft.services.palatalization.tokens import (
 )
 
 if TYPE_CHECKING:
-    import re
+    from collections.abc import Iterator
 
     from wyrdcraeft.services.latin.detector import LatinRunDetector
     from wyrdcraeft.services.palatalization.palatalizer import Palatalizer
@@ -82,104 +84,124 @@ class PalatalizationAccuracy:
 
         """
         accum = _ScoreAccum(title)
-        for line in text.splitlines():
-            self._score_line(line, accum)
+        for line in self.lines(text):
+            accum.latin_skipped += len(line.skips.skipped)
+            for segment in line.segments:
+                self._count_segment(segment, accum)
         return accum.freeze()
 
-    def _score_line(self, line: str, accum: _ScoreAccum) -> None:
+    def skips(self, text: str) -> Iterator[LineSkips]:
         """
-        Score every eligible dash segment on ``line``.
+        Tokenize each line of ``text`` and mark its Latin-run tokens.
 
         Args:
-            line: One line of gold text.
-            accum: Running counts for the current text.
+            text: Text to split with ``str.splitlines``.
+
+        Yields:
+            One record per line, in order. ``skipped`` is empty when there is
+            no Latin detector.
 
         """
-        matches = list(LEXICAL_TOKEN_RE.finditer(line))
-        skipped = self._skipped_indexes(line, matches)
-        for index, match in enumerate(matches):
-            if index in skipped:
-                accum.latin_skipped += 1
-                continue
-            for segment in split_segments(match.group(0)):
-                self._score_segment(segment, accum)
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            spans = tuple(match.span() for match in LEXICAL_TOKEN_RE.finditer(line))
+            skipped = (
+                frozenset()
+                if self._latin_detector is None
+                else self._latin_detector.skipped_indexes(line, list(spans))
+            )
+            yield LineSkips(line_no, line, spans, skipped)
 
-    def _skipped_indexes(
-        self, line: str, matches: list[re.Match[str]]
-    ) -> frozenset[int]:
+    def lines(self, text: str) -> Iterator[ScoredLine]:
         """
-        Indexes of ``matches`` that belong to a Latin run.
+        Score each line of ``text`` segment by segment.
 
         Args:
-            line: Source line that the matches index into.
-            matches: Lexical-token matches from ``LEXICAL_TOKEN_RE``.
+            text: Gold text with editor dots and settled vowel length.
+
+        Yields:
+            One record per line with the ``c``/``g`` segments of the tokens
+            that are not skipped.
+
+        """
+        for skips in self.skips(text):
+            segments = [
+                self._score_segment(index, segment)
+                for index, (start, stop) in enumerate(skips.spans)
+                if index not in skips.skipped
+                for segment in split_segments(skips.line[start:stop])
+            ]
+            yield ScoredLine(skips, tuple(filter(None, segments)))
+
+    def _score_segment(self, token_index: int, segment: str) -> ScoredSegment | None:
+        """
+        Decide one dash-free gold segment when it contains ``c`` or ``g``.
+
+        Args:
+            token_index: Index of the containing token on its line.
+            segment: Dash-free gold spelling.
 
         Returns:
-            Indexes into ``matches`` that should stay unmarked.
-
-        """
-        if self._latin_detector is None:
-            return frozenset()
-        return self._latin_detector.skipped_indexes(
-            line, [match.span() for match in matches]
-        )
-
-    def _score_segment(self, segment: str, accum: _ScoreAccum) -> None:
-        """
-        Score one dash-free gold segment when it contains ``c`` or ``g``.
-
-        Args:
-            segment: Dash-free gold spelling.
-            accum: Running counts for the current text.
+            The scored segment, or ``None`` when it has no ``c`` or ``g``.
 
         """
         gold_spelling = Spelling.from_text(segment)
         if not gold_spelling.cg_positions:
-            return
-        gold = gold_spelling.dots
+            return None
         undotted = _without_cg_dots(segment)
-        input_spelling = Spelling.from_text(undotted)
         pipeline, source = self._palatalizer.decide(undotted, settled=True)
-        rules = self._rules.dots(input_spelling)
+        return ScoredSegment(
+            token_index=token_index,
+            segment=segment,
+            gold=gold_spelling.dots,
+            pipeline=pipeline,
+            source=source,
+            rules=self._rules.dots(Spelling.from_text(undotted)),
+        )
+
+    def _count_segment(self, segment: ScoredSegment, accum: _ScoreAccum) -> None:
+        """
+        Add one scored segment to the running counts.
+
+        Args:
+            segment: Scored segment.
+            accum: Running counts for the current text.
+
+        """
+        gold_spelling = Spelling.from_text(segment.segment)
         accum.words += 1
-        accum.rules_correct += rules == gold
-        accum.pipeline_correct += pipeline == gold
-        _count_letters(gold_spelling, gold, pipeline, accum)
-        if pipeline != gold:
-            self._record_miss(
-                (gold_spelling, input_spelling),
-                (gold, pipeline),
-                source,
-                accum,
-            )
+        accum.rules_correct += segment.rules == segment.gold
+        accum.pipeline_correct += segment.pipeline == segment.gold
+        _count_letters(gold_spelling, segment.gold, segment.pipeline, accum)
+        if segment.pipeline != segment.gold:
+            self._record_miss(segment, gold_spelling, accum)
 
     def _record_miss(
         self,
-        spellings: tuple[Spelling, Spelling],
-        patterns: tuple[DotPattern, DotPattern],
-        source: PalatalizationSource,
+        segment: ScoredSegment,
+        gold_spelling: Spelling,
         accum: _ScoreAccum,
     ) -> None:
         """
         Record one pipeline miss by source, rule and rendered forms.
 
         Args:
-            spellings: Parsed gold segment and undotted input segment.
-            patterns: Gold dotted flags and pipeline dotted flags.
-            source: Pipeline step that decided the segment.
+            segment: Scored segment whose pipeline dots differ from gold.
+            gold_spelling: Parsed gold segment.
             accum: Running counts for the current text.
 
         """
-        gold_spelling, input_spelling = spellings
-        gold, pipeline = patterns
+        input_spelling = Spelling.from_text(_without_cg_dots(segment.segment))
+        source = segment.source
         accum.errors_by_source[source] += 1
-        expected = gold_spelling.render(gold)
-        got = input_spelling.render(pipeline)
+        expected = gold_spelling.render(segment.gold)
+        got = input_spelling.render(segment.pipeline)
         accum.misses[(expected, got, source)] += 1
         if source != "rules":
             return
         decisions = self._rules.decide(input_spelling)
-        for decision, gold_dot, got_dot in zip(decisions, gold, pipeline, strict=True):
+        for decision, gold_dot, got_dot in zip(
+            decisions, segment.gold, segment.pipeline, strict=True
+        ):
             if gold_dot != got_dot:
                 accum.errors_by_rule[decision.rule] += 1
 

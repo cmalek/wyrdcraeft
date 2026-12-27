@@ -217,6 +217,48 @@ class WiktionarySnapshot:
     retrieved: str
 
 
+@dataclass(frozen=True)
+class LineSkips:
+    """One text line, its lexical-token spans and the tokens left unmarked."""
+
+    #: Line number, counted from 1.
+    line_no: int
+    #: Line text without its line break.
+    line: str
+    #: ``(start, stop)`` of each lexical token in :attr:`line`.
+    spans: tuple[tuple[int, int], ...]
+    #: Indexes into :attr:`spans` of tokens in a Latin run.
+    skipped: frozenset[int]
+
+
+@dataclass(frozen=True)
+class ScoredSegment:
+    """One dash segment with ``c`` or ``g``, its gold dots and predictions."""
+
+    #: Index of the containing token in the line's spans.
+    token_index: int
+    #: Gold spelling of the segment as it appears in the line.
+    segment: str
+    #: Gold dotted flags.
+    gold: DotPattern
+    #: Dotted flags from the full pipeline.
+    pipeline: DotPattern
+    #: Pipeline step that decided the segment.
+    source: PalatalizationSource
+    #: Dotted flags from the rules alone.
+    rules: DotPattern
+
+
+@dataclass(frozen=True)
+class ScoredLine:
+    """One text line's skips and its scored segments."""
+
+    #: Line text, token spans and skipped tokens.
+    skips: LineSkips
+    #: Scored segments in line order.
+    segments: tuple[ScoredSegment, ...]
+
+
 @dataclass
 class DotCounts:
     """Per-letter palatal-dot true positives, false positives and false negatives."""
