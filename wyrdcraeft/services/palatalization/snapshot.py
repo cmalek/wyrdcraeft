@@ -304,7 +304,7 @@ def _header_lines(retrieved: str) -> list[str]:
 
 def read_lines(path: Path) -> list[str]:
     """
-    Read ``path`` as stripped UTF-8 lines.
+    Read ``path`` as UTF-8 lines.
 
     Args:
         path: Snapshot text file.
