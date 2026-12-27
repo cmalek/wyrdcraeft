@@ -119,3 +119,14 @@ def test_committed_fixtures_keep_their_code_points() -> None:
         "c\u034fild",
     }
     assert expected <= set(tokens)
+
+
+def test_acute_and_circumflex_go_only_with_the_length_marks(tmp_path: Path) -> None:
+    sources = tiny.build(tmp_path)
+    (sources.fixtures_dir / "edge_tokens.txt").write_text(
+        "c\u0307\u00f3d\nc\u0307\u00eap\n", encoding="utf-8"
+    )
+    index = MacronApplicator.load_index(sources.macron_index)
+    s = set(InputSets(sources, index).spellings())
+    assert {"c\u00f3d", "c\u00eap"} <= s  # dot removed, accent kept
+    assert {"cod", "cep"} <= s  # accent removed too
