@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import shutil
 import tempfile
-from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Self
 
+from wyrdcraeft.models.palatalization_export import StagedTree
 from wyrdcraeft.services.palatalization.export.errors import ExportError
 
 if TYPE_CHECKING:
@@ -36,6 +36,29 @@ def _identity(path: Path) -> tuple[int, int] | None:
     return status.st_dev, status.st_ino
 
 
+def _report(leftovers: Sequence[str], error: BaseException | None) -> None:
+    """
+    Tell the caller what cleanup could not undo, keeping the original failure.
+
+    Side Effects:
+        Adds a note to ``error``.
+
+    Args:
+        leftovers: One description per path that is left behind.
+        error: Exception already on its way to the caller, if any.
+
+    Raises:
+        ExportError: Something is left behind and there is no other exception.
+
+    """
+    if not leftovers:
+        return
+    msg = "Export cleanup left behind: " + "; ".join(leftovers)
+    if error is None:
+        raise ExportError(msg)
+    error.add_note(msg)
+
+
 class StagedTrees:
     """
     All-or-nothing output directories.
@@ -44,7 +67,9 @@ class StagedTrees:
     them all into place. Leaving the context without a successful publish removes
     the staging directories and any parent directories created for them. Only
     directories this object created are ever deleted with content. A process
-    that is killed outright gets no cleanup.
+    that is killed outright gets no cleanup. A path that cleanup cannot remove
+    or restore is named in a note on the original exception, or in an
+    :class:`ExportError` when there is none.
 
     Args:
         destinations: Output directories, each absent or empty.
@@ -61,16 +86,23 @@ class StagedTrees:
         """
         #: Destinations as given.
         self._requested = tuple(destinations)
-        #: Staging directories, in destination order.
-        self.roots: list[Path] = []
-        #: Destinations with symlinks resolved, in the same order.
-        self._targets: list[Path] = []
-        #: Device and inode of each staging directory, in the same order.
-        self._identities: list[tuple[int, int] | None] = []
+        #: One record per staging directory, in destination order.
+        self._trees: list[StagedTree] = []
         #: Parent directories this object created, outermost first.
         self._parents: list[Path] = []
         #: Whether every tree has been renamed into place.
         self._published = False
+
+    @property
+    def roots(self) -> list[Path]:
+        """
+        Staging directories to write into.
+
+        Returns:
+            One directory per destination, in destination order.
+
+        """
+        return [tree.root for tree in self._trees]
 
     def __enter__(self) -> Self:
         """
@@ -86,8 +118,8 @@ class StagedTrees:
         try:
             for destination in self._requested:
                 self._stage(destination.resolve())
-        except BaseException:
-            self._discard()
+        except BaseException as error:
+            self._discard(error)
             raise
         return self
 
@@ -108,9 +140,12 @@ class StagedTrees:
             exc: That exception.
             traceback: Its traceback.
 
+        Raises:
+            ExportError: Cleanup fails and no other exception is pending.
+
         """
         if not self._published:
-            self._discard()
+            self._discard(exc)
 
     def publish(self) -> None:
         """
@@ -129,14 +164,14 @@ class StagedTrees:
             raise ExportError(msg)
         removed: list[Path] = []
         try:
-            for root, target in zip(self.roots, self._targets, strict=True):
-                if target.is_dir():
-                    removed.append(target)
-                    target.rmdir()
-                root.rename(target)
+            for tree in self._trees:
+                if tree.target.is_dir():
+                    removed.append(tree.target)
+                    tree.target.rmdir()
+                tree.root.rename(tree.target)
             self._published = True
-        except BaseException:
-            self._unpublish(removed)
+        except BaseException as error:
+            self._unpublish(removed, error)
             raise
 
     def _stage(self, target: Path) -> None:
@@ -159,45 +194,71 @@ class StagedTrees:
                 prefix=f".{target.name}{STAGING_MARKER}", dir=target.parent
             )
         )
-        self.roots.append(root)
-        self._targets.append(target)
-        self._identities.append(_identity(root))
+        try:
+            self._trees.append(StagedTree(root, target, _identity(root)))
+        except BaseException:
+            root.rmdir()  # not recorded yet, so cleanup would miss it
+            raise
         root.chmod(0o755)
 
-    def _unpublish(self, removed: Sequence[Path]) -> None:
+    def _unpublish(self, removed: Sequence[Path], error: BaseException) -> None:
         """
-        Undo a partial publish.
+        Undo a partial publish, trying every tree even after a failure.
 
         The file system, not a log, tells which renames happened, so an
         interrupt right after a rename is undone too.
 
         Side Effects:
             Renames published trees back and recreates removed destinations.
+            Notes on ``error`` whatever could not be restored.
 
         Args:
             removed: Empty destinations that publishing removed.
+            error: Exception that stopped the publish.
 
         """
-        for root, target, identity in zip(
-            self.roots, self._targets, self._identities, strict=True
-        ):
-            if _identity(target) == identity:
-                target.rename(root)
+        leftovers: list[str] = []
+        for tree in self._trees:
+            try:
+                if _identity(tree.target) == tree.identity:
+                    tree.target.rename(tree.root)
+            except OSError as failure:
+                leftovers.append(f"published tree {tree.target} ({failure})")
         for target in removed:
-            target.mkdir(exist_ok=True)
+            try:
+                target.mkdir(exist_ok=True)
+            except OSError as failure:
+                leftovers.append(f"removed directory {target} ({failure})")
+        _report(leftovers, error)
 
-    def _discard(self) -> None:
+    def _discard(self, error: BaseException | None) -> None:
         """
-        Delete what this object created.
+        Delete what this object created, trying every path even after a failure.
 
         Side Effects:
             Deletes staging directories and the empty parents made for them.
+            Notes on ``error`` whatever could not be deleted.
+
+        Args:
+            error: Exception already on its way to the caller, if any.
+
+        Raises:
+            ExportError: A deletion fails and there is no other exception.
 
         """
-        for root, identity in zip(self.roots, self._identities, strict=True):
-            if _identity(root) == identity:
-                shutil.rmtree(root)
+        leftovers: list[str] = []
+        for tree in self._trees:
+            try:
+                if _identity(tree.root) == tree.identity:
+                    shutil.rmtree(tree.root)
+            except OSError as failure:
+                leftovers.append(f"staging directory {tree.root} ({failure})")
         for parent in reversed(self._parents):
-            # rmdir only removes empty directories; keep one that gained content.
-            with suppress(OSError):
+            # rmdir only removes empty directories; one with content stays.
+            try:
                 parent.rmdir()
+            except FileNotFoundError:
+                continue
+            except OSError as failure:
+                leftovers.append(f"created directory {parent} ({failure})")
+        _report(leftovers, error)

@@ -130,3 +130,23 @@ class Attribution:
     license: str
     #: What was done to the source data.
     changes: str
+
+
+@dataclass(frozen=True)
+class StagedTree:
+    """
+    One output tree that is being built beside its destination.
+
+    Args:
+        root: Staging directory.
+        target: Destination with symlinks resolved.
+        identity: Device and inode of the staging directory.
+
+    """
+
+    #: Staging directory.
+    root: Path
+    #: Destination with symlinks resolved.
+    target: Path
+    #: Device and inode of the staging directory.
+    identity: tuple[int, int] | None

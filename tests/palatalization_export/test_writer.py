@@ -6,10 +6,12 @@ import gzip
 import hashlib
 import json
 import os
+import shutil
 
 import pytest
 
 from wyrdcraeft.models.palatalization_export import GitState
+from wyrdcraeft.services.palatalization.export import staging
 from wyrdcraeft.services.palatalization.export.errors import ExportError
 from wyrdcraeft.services.palatalization.export.staging import StagedTrees
 from wyrdcraeft.services.palatalization.export.writer import TreeWriter
@@ -118,3 +120,88 @@ def test_second_rename_failure_undoes_the_first(tmp_path, monkeypatch, error):
         staged.publish()
     assert [p.name for p in tmp_path.iterdir()] == ["out"]
     assert list((tmp_path / "out").iterdir()) == []
+
+
+def _fail_first_rmtree(monkeypatch):
+    real, calls = shutil.rmtree, []
+
+    def rmtree(path):
+        calls.append(path)
+        if len(calls) == 1:
+            msg = "stuck"
+            raise OSError(msg)
+        real(path)
+
+    monkeypatch.setattr(shutil, "rmtree", rmtree)
+    return calls
+
+
+def test_cleanup_failure_keeps_the_original_error(tmp_path, monkeypatch):
+    calls = _fail_first_rmtree(monkeypatch)
+    destinations = [tmp_path / "out", tmp_path / "deep" / "local"]
+    with (  # noqa: PT012
+        pytest.raises(ValueError, match="original") as caught,
+        StagedTrees(destinations),
+    ):
+        msg = "original"
+        raise ValueError(msg)
+    assert len(calls) == 2
+    assert list(tmp_path.iterdir()) == [calls[0]]
+    assert str(calls[0]) in caught.value.__notes__[0]
+
+
+def test_cleanup_failure_surfaces_without_another_error(tmp_path, monkeypatch):
+    calls = _fail_first_rmtree(monkeypatch)
+    with (
+        pytest.raises(ExportError, match="left behind"),
+        StagedTrees([tmp_path / "out", tmp_path / "local"]),
+    ):
+        pass
+    assert list(tmp_path.iterdir()) == [calls[0]]
+
+
+def test_failed_undo_still_restores_the_other_trees(tmp_path, monkeypatch):
+    destinations = [tmp_path / name for name in ("out", "local", "third")]
+    for destination in destinations:
+        destination.mkdir()
+    real, calls = os.rename, []
+
+    def fail_third_and_first_undo(src, dst):
+        calls.append(dst)
+        if len(calls) in (3, 4):
+            msg = f"boom {len(calls)}"
+            raise OSError(msg)
+        real(src, dst)
+
+    monkeypatch.setattr(os, "rename", fail_third_and_first_undo)
+    with (  # noqa: PT012
+        pytest.raises(OSError, match="boom 3") as caught,
+        StagedTrees(destinations) as staged,
+    ):
+        for root in staged.roots:
+            (root / "f").write_text("x")
+        staged.publish()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["local", "out", "third"]
+    assert (destinations[0] / "f").exists()  # could not be moved back, so named
+    assert list(destinations[1].iterdir()) == []
+    assert list(destinations[2].iterdir()) == []
+    assert str(destinations[0].resolve()) in caught.value.__notes__[0]
+
+
+@pytest.mark.parametrize("call", [1, 2])
+def test_interrupt_while_staging_leaves_nothing(tmp_path, monkeypatch, call):
+    real, calls = staging._identity, []
+
+    def interrupt(path):
+        calls.append(path)
+        if len(calls) == call:
+            raise KeyboardInterrupt
+        return real(path)
+
+    monkeypatch.setattr(staging, "_identity", interrupt)
+    with (
+        pytest.raises(KeyboardInterrupt),
+        StagedTrees([tmp_path / "out", tmp_path / "local"]),
+    ):
+        pass
+    assert list(tmp_path.iterdir()) == []
