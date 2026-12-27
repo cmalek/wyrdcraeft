@@ -64,3 +64,40 @@ class ExportSources:
             wright_fixture=fixtures / "wright_309_324.json",
             fixtures_dir=fixtures / "export",
         )
+
+
+@dataclass(frozen=True)
+class GitState:
+    """
+    Commit that an export was produced from, in manifest field order.
+
+    Args:
+        commit: Full commit hash.
+        committed_at: Committer date in ISO 8601.
+
+    """
+
+    #: Full commit hash.
+    commit: str
+    #: Committer date in ISO 8601.
+    committed_at: str
+
+
+@dataclass(frozen=True)
+class FileEntry:
+    """
+    One file of a manifest, in manifest field order.
+
+    Args:
+        sha256: Hex digest of the file as written.
+        bytes: Size of the file as written.
+        records: Data line count, or ``None`` for files without records.
+
+    """
+
+    #: Hex digest of the file as written.
+    sha256: str
+    #: Size of the file as written.
+    bytes: int
+    #: Data line count, or ``None`` for files without records.
+    records: int | None
