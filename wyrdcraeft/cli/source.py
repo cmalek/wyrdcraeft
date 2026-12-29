@@ -37,11 +37,15 @@ if TYPE_CHECKING:
     from ..settings import Settings
 
 
-@click.group(name="source")
+@click.group(name="source", help="OE Source text-related commands.")
 @click.pass_context
 def reading_group(ctx: click.Context) -> None:
     """
     OE Source text-related commands.
+
+    Args:
+        ctx: Click context of the command.
+
     """
 
 

@@ -454,7 +454,8 @@ def main() -> int:
         return 0
 
     baseline_keys = _load_baseline_keys(baseline_path)
-    if not baseline_keys:
+    # An empty baseline is the clean state; only a missing file is an error.
+    if not baseline_path.exists():
         print(
             "No baseline found. Run with --write-baseline first or use --strict.",
             file=sys.stderr,

@@ -101,6 +101,8 @@ def canonical_sort_rows(
 
     Args:
         rows: The rows to sort.
+
+    Keyword Args:
         sort_fields: The fields to sort the rows by.
 
     Returns:
@@ -143,6 +145,8 @@ def write_jsonl_gz(
     Args:
         path: The path to write the compressed JSON lines to.
         rows: The rows to write.
+
+    Keyword Args:
         update: Whether to update the existing file.
 
     """
@@ -169,7 +173,7 @@ def build_session(
     :class:`~wyrdcraeft.services.morphology.GeneratorSession`  for a dictionary
     file.
 
-    Args:
+    Keyword Args:
         dictionary_path: The path to the dictionary file.
         manual_forms: The path to the manual forms file.
         verbal_paradigms: The path to the verbal paradigms file.
@@ -261,6 +265,8 @@ def form_rows_for_stage(
 
     Args:
         session: The session to run the generation stage on.
+
+    Keyword Args:
         stage_name: The name of the generation stage to run.
 
     Returns:
@@ -353,7 +359,7 @@ def generate_reference_snapshots(
     """
     Generate morphology reference snapshots for test fixtures.
 
-    Args:
+    Keyword Args:
         output_dir: The directory to write the snapshots to.
         update: Whether to update the existing snapshots.
         include_full: Whether to include the full dataset smoke metadata snapshot.

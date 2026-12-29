@@ -33,13 +33,18 @@ class Sentence(BaseModel):
     A sentence in an Old English text.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
+    #: Old English sentence text only.
     text: str = Field(..., description="Old English sentence text only.")
+    #: Sentence or verse number.
     number: Number | None = Field(None, description="Sentence/verse number (metadata).")
+    #: Source page or folio identifier.
     source_page: Number | None = Field(
         None, description="Source page/folio identifier."
     )
+    #: Extraction confidence score, if known.
     confidence: Confidence = Field(
         None,
         description=(
@@ -63,13 +68,18 @@ class Paragraph(BaseModel):
 
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
+    #: Speaker label, for dialogue.
     speaker: str | None = Field(None, description="Speaker label if dialogue.")
+    #: Sentences of the paragraph, at least one.
     sentences: list[Sentence] = Field(..., min_length=1)
+    #: Source page or folio where the paragraph begins.
     source_page: Number | None = Field(
         None, description="Source page/folio where paragraph begins."
     )
+    #: Extraction confidence score, if known.
     confidence: Confidence = Field(
         None,
         description=(
@@ -88,14 +98,20 @@ class Line(BaseModel):
 
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
+    #: Old English poetic line text only.
     text: str = Field(..., description="Old English poetic line text only.")
+    #: Poem line number.
     number: int | None = Field(None, description="Poem line number (metadata).")
+    #: Speaker label, for dialogue poetry.
     speaker: str | None = Field(None, description="Speaker label for dialogue poetry.")
+    #: Source page or folio identifier.
     source_page: Number | None = Field(
         None, description="Source page/folio identifier."
     )
+    #: Extraction confidence score, if known.
     confidence: Confidence = Field(
         None,
         description=(
@@ -115,18 +131,26 @@ class Section(BaseModel):
           subsections.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
+    #: Title or heading of the section.
     title: str | None = Field(None, description="Title or heading of the section.")
+    #: Section or chapter number or identifier.
     number: Number | None = Field(
         None, description="Section/chapter number or identifier."
     )
+    #: Nested subsections.
     sections: list[Section] | None = Field(None, description="Nested subsections.")
+    #: Prose content.
     paragraphs: list[Paragraph] | None = Field(None, description="Prose content.")
+    #: Verse content.
     lines: list[Line] | None = Field(None, description="Verse content.")
+    #: Source page or folio where the section begins.
     source_page: Number | None = Field(
         None, description="Source page/folio where section begins."
     )
+    #: Extraction confidence score, if known.
     confidence: Confidence = Field(
         None, description="Optional confidence score for section extraction."
     )
@@ -136,6 +160,13 @@ class Section(BaseModel):
         """
         Validate that a section does not contain both prose and verse.
         Also ensure that if lines are present, paragraphs are null and vice versa.
+
+        Raises:
+            ValueError: The section has both paragraphs and lines.
+
+        Returns:
+            The section, unchanged.
+
         """
         if self.paragraphs and self.lines:
             msg = (
@@ -154,24 +185,39 @@ class TextMetadata(BaseModel):
     Metadata for an Old English text.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
+    #: Title of the text.
     title: str = Field(..., description="Title of the text.")
+    #: Author of the text.
     author: str | None = Field(None, description="Author of the text.")
+    #: Bibliographic source or URL.
     source: str | None = Field(None, description="Bibliographic source or URL.")
+    #: Date or period of composition.
     year: str | None = Field(None, description="Date/period of composition.")
+    #: Language of the text.
     language: str = Field("Old English", description="Language of the text.")
+    #: Editor of the text.
     editor: str | None = Field(None, description="Editor of the text.")
+    #: License of the text.
     license: str | None = Field(None, description="License of the text.")
 
 
 class OldEnglishText(BaseModel):
+    """
+    A whole Old English text in the canonical schema: metadata and content.
+    """
+
     #: The current canonical schema version of our models.
     schema_version: str = "1.5"
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
+    #: Metadata for the text.
     metadata: TextMetadata = Field(..., description="Metadata for the text.")
+    #: Root section that holds the text's content.
     content: Section = Field(..., description="Content of the text.")
 
     def all_sentences(self) -> list[Sentence]:

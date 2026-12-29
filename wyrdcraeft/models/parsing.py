@@ -3,8 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+#: Fewest non-blank lines for a block to be inferred as verse.
 MIN_VERSE_LINES = 2
+#: Longest average line length that still reads as verse.
 MAX_VERSE_AVG_LINE_LEN = 60
+#: A block with this share of lines ending in a period, or more, reads as prose.
 MAX_PROSE_ENDING_RATIO = 0.8
 
 

@@ -12,7 +12,13 @@ class FormWriter(Protocol):
     """Minimal writer protocol used by morphology emitters."""
 
     def write(self, text: str) -> Any:
-        """Write text to the underlying output stream."""
+        """
+        Write text to the underlying output stream.
+
+        Args:
+            text: Text to write.
+
+        """
 
 
 class ParityFormOutput(Protocol):

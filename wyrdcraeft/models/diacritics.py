@@ -49,6 +49,7 @@ class AmbiguityOption(BaseModel):
     One candidate form for an ambiguous token, with POS and definitions when available.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: The marked form (candidate the user may choose).
@@ -64,6 +65,7 @@ class MacronAmbiguity(BaseModel):
     Ambiguity row for a token with multiple macron candidates.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: 1-based line number in the source text.
@@ -85,6 +87,7 @@ class UnknownToken(BaseModel):
     Token that was not found in the macron index (unrecognized word).
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: 1-based line number in the source text.
@@ -100,6 +103,7 @@ class UnalignedToken(BaseModel):
     Token found in the macron index whose index form could not be aligned.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: 1-based line number in the source text.
@@ -117,6 +121,7 @@ class DiacriticRestorationResult(BaseModel):
     Full diacritic restoration result payload.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: Fully transformed marked text.
@@ -136,6 +141,7 @@ class MacronFormAnnotation(BaseModel):
     Per-form annotation for an ambiguous normalized entry.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: One or more POS+meaning senses for this attested form.
@@ -180,6 +186,7 @@ class MacronFormSense(BaseModel):
     One POS+meaning sense for a single attested form.
     """
 
+    #: Reject unknown fields.
     model_config = ConfigDict(extra="forbid")
 
     #: Encoded part-of-speech tag.
@@ -193,6 +200,7 @@ class MacronIndexPayload(BaseModel):
     On-disk macron index payload.
     """
 
+    #: Keep unknown top-level fields.
     model_config = ConfigDict(extra="allow")
 
     #: Optional source/build metadata.

@@ -99,6 +99,9 @@ def _assign_verb_by_advanced_stem(
         assigned_words: The already assigned words.
         prefix_re: The prefix regular expression.
 
+    Returns:
+        The words that were assigned a paradigm by this step.
+
     """
     newly_assigned: list[Word] = []
     for word in words:

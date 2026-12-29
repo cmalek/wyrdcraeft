@@ -22,6 +22,13 @@ MIN_AVG_VERSE_LINE_LENGTH: Final[int] = 60
 def _is_heading_line(line: str) -> bool:
     """
     Test if a line looks like a heading.
+
+    Args:
+        line: Line to test.
+
+    Returns:
+        True if the line looks like a heading.
+
     """
     t = line.strip()
     if not t:
@@ -43,6 +50,16 @@ def _is_verse_line(line: str, *, max_len: int = 80) -> bool:
     """
     Heuristic: short, line-broken, non-empty lines
     typical of OE verse editions.
+
+    Args:
+        line: Line to test, with its leading whitespace.
+
+    Keyword Args:
+        max_len: Longest stripped line that can be verse.
+
+    Returns:
+        True if the line looks like a line of verse.
+
     """
     stripped = line.strip()
     if not stripped:
@@ -73,6 +90,13 @@ def _is_verse_line(line: str, *, max_len: int = 80) -> bool:
 def _is_number_line(line: str) -> bool:
     """
     Test if a line is just a numbering marker (e.g. "[12]" or "5").
+
+    Args:
+        line: Line to test.
+
+    Returns:
+        True if the line is only a numbering marker.
+
     """
     stripped = line.strip()
     return bool(

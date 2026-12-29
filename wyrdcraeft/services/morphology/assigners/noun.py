@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 
     from ..session import WordPool
 
+#: Paradigm of each r-stem noun, keyed by stem.
 R_STEM_PARADIGM_BY_STEM = {
     "fæder": "fæder",
     "brōþor": "brōþor",
@@ -18,7 +19,7 @@ R_STEM_PARADIGM_BY_STEM = {
     "sweostor": "sweostor",
 }
 
-# Ordered, parity-preserving Wright mapping rules.
+#: Ordered, parity-preserving Wright mapping rules.
 NOUN_WRIGHT_RULES: tuple[tuple[str, tuple[str, ...], bool], ...] = (
     (r"335|339|387|354|386|337|340|341|352", ("stán",), False),
     ("356", ("cynn",), True),

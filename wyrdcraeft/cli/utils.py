@@ -6,7 +6,9 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
+#: Console for command results, on standard output.
 console = Console()
+#: Console for progress and messages, on standard error.
 stderr_console = Console(file=sys.stderr)
 
 

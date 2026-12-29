@@ -9,11 +9,19 @@ from ..settings import Settings
 from .utils import console, print_info
 
 
-@click.group(name="settings", invoke_without_command=True)
+@click.group(
+    name="settings",
+    invoke_without_command=True,
+    help="Settings-related commands.",
+)
 @click.pass_context
 def settings_group(ctx: click.Context) -> None:
     """
     Settings-related commands.
+
+    Args:
+        ctx: Click context of the command.
+
     """
     if ctx.invoked_subcommand is None:
         ctx.invoke(show_settings)
@@ -24,6 +32,10 @@ def settings_group(ctx: click.Context) -> None:
 def show_settings(ctx: click.Context) -> None:
     """
     Settings-related commands.
+
+    Args:
+        ctx: Click context of the command.
+
     """
     output_format = ctx.obj.get("output", "table")
     verbose = ctx.obj.get("verbose", False)
@@ -54,6 +66,10 @@ def show_settings(ctx: click.Context) -> None:
 def create_settings(ctx: click.Context) -> None:
     """
     Create a new settings file.
+
+    Args:
+        ctx: Click context of the command.
+
     """
     settings_path = Settings.default_settings_path()
     settings_path.touch()

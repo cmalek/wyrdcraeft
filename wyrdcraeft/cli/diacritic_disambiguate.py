@@ -103,7 +103,7 @@ def _render_disambiguation_layout(  # noqa: PLR0913, PLR0915
     """
     Build one rich layout frame for a disambiguation step.
 
-    Args:
+    Keyword Args:
         normalized_form: Current normalized key.
         options: Candidate attested forms.
         annotations: Per-form annotations already stored for this key.

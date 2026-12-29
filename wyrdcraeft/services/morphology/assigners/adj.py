@@ -12,11 +12,20 @@ if TYPE_CHECKING:
 
 
 def _wright_rule_425(stem: str) -> str:
-    """Resolve the Wright 425 adjective paradigm using vowel-sensitive matching."""
+    """
+    Resolve the Wright 425 adjective paradigm using vowel-sensitive matching.
+
+    Args:
+        stem: Adjective stem.
+
+    Returns:
+        ``glæd`` for a stem with ``æ`` or ``ea``, otherwise ``til``.
+
+    """
     return "glæd" if re.search(r"[\u00E6\u00C6]|ea", stem) else "til"
 
 
-# Ordered, parity-preserving Wright token rules for adjective paradigms.
+#: Ordered, parity-preserving Wright token rules for adjective paradigms.
 ADJ_WRIGHT_RULES: tuple[tuple[str, str | Callable[[str], str]], ...] = (
     ("425", _wright_rule_425),
     ("426", "blind"),
@@ -30,7 +39,17 @@ ADJ_WRIGHT_RULES: tuple[tuple[str, str | Callable[[str], str]], ...] = (
 
 
 def _assign_by_wright(word_stem: str, wright: str) -> str | None:
-    """Apply ordered Wright-token rules and return the first matching paradigm."""
+    """
+    Apply ordered Wright-token rules and return the first matching paradigm.
+
+    Args:
+        word_stem: Adjective stem.
+        wright: Wright paragraph references of the word.
+
+    Returns:
+        The paradigm of the first matching rule, or None.
+
+    """
     for token, resolver in ADJ_WRIGHT_RULES:
         if token not in wright:
             continue
@@ -41,7 +60,16 @@ def _assign_by_wright(word_stem: str, wright: str) -> str | None:
 
 
 def set_adj_paradigm(word_pool: WordPool) -> None:  # noqa: PLR0912
-    """Set the adjective paradigm."""
+    """
+    Set the adjective paradigm.
+
+    Side Effects:
+        Sets each word's paradigm and the pool's adjective list.
+
+    Args:
+        word_pool: Words to assign paradigms to.
+
+    """
     # Perl ``set_adj_paradigm`` iterates over the full word list and returns it.
     # Keep a dedicated mutable pool (separate list, same objects) for
     # ``generate_adjforms`` so verb-generated participles can be appended there.
