@@ -54,8 +54,10 @@ def test_sample_fixture_contains_about_fifty_real_lines() -> None:
     ("line", "expected_kind"),
     [
         (
-            "aawarnian@<B>ā-awārnian.</B> <I>Add:</I> :-- Hȳ āswārnien "
-            "<I>reuereantur,</I> Ps. Rdr. 82, 18.@a-awarnian",
+            (
+                "aawarnian@<B>ā-awārnian.</B> <I>Add:</I> :-- Hȳ āswārnien "
+                "<I>reuereantur,</I> Ps. Rdr. 82, 18.@a-awarnian"
+            ),
             BTLineKind.ADD,
         ),
         (
@@ -63,8 +65,10 @@ def test_sample_fixture_contains_about_fifty_real_lines() -> None:
             BTLineKind.ADD,
         ),
         (
-            "abaedan@<B>ā-bǣdan.</B> <I>Substitute the following:</I> "
-            "<B>I.</B> <I>to force, wring</I> :-- Ele ābǣdan and āwringan.@a-bædan",
+            (
+                "abaedan@<B>ā-bǣdan.</B> <I>Substitute the following:</I> "
+                "<B>I.</B> <I>to force, wring</I> :-- Ele ābǣdan and āwringan.@a-bædan"
+            ),
             BTLineKind.SUBSTITUTE,
         ),
         (
@@ -72,9 +76,11 @@ def test_sample_fixture_contains_about_fifty_real_lines() -> None:
             BTLineKind.DELE,
         ),
         (
-            "abutan@<B>ā-būtan</B>. <I>Dele first passage and add:</I> <B>I</B>. "
-            "<I>prep. dat. acc.</I> marking (1) position :-- Stōdon him ābūtan "
-            "swearte gāstas.@a-butan",
+            (
+                "abutan@<B>ā-būtan</B>. <I>Dele first passage and add:</I> <B>I</B>. "
+                "<I>prep. dat. acc.</I> marking (1) position :-- Stōdon him ābūtan "
+                "swearte gāstas.@a-butan"
+            ),
             BTLineKind.DELE_AND_ADD,
         ),
         (

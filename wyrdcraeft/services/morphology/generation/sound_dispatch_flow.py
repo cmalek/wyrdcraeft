@@ -98,7 +98,7 @@ def generate_and_print_form_with_sound_changes(  # noqa: PLR0913
     )
 
 
-def emit_sound_changed_form_for_context(  # noqa: PLR0913
+def emit_sound_changed_form_for_context(  # noqa: PLR0913, PLR0917
     formhash: dict[str, str],
     prefix: str,
     pre_vowel: str,

@@ -172,8 +172,10 @@ class SenseTreeNormalizer:
             if depth == 0:
                 if expected_parent is not None:
                     return path, (
-                        "orphan label "
-                        f"{label!r}: attached to nearest open ancestor {path!r}",
+                        (
+                            "orphan label "
+                            f"{label!r}: attached to nearest open ancestor {path!r}"
+                        ),
                     )
                 return path, ()
 

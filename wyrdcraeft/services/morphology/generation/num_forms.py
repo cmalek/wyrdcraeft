@@ -39,7 +39,7 @@ def _form_from_parts(form_parts: str) -> str:
     return re.sub(r"[0\-\n]", "", form_parts)
 
 
-def _num_print(  # noqa: PLR0913
+def _num_print(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],

@@ -206,7 +206,7 @@ def dictionary_group() -> None:
     help="Re-load Wright morph catalog before morphology regeneration.",
 )
 @click.pass_context
-def build(  # noqa: PLR0913
+def build(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     source: Path,
     report: Path | None,

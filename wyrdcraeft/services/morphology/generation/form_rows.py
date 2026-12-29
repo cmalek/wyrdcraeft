@@ -105,7 +105,7 @@ def output_manual_forms(
         print_one_form(run_state, form_data, output_file)
 
 
-def generate_and_print_form(  # noqa: PLR0913
+def generate_and_print_form(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],
@@ -168,7 +168,7 @@ def generate_and_print_form(  # noqa: PLR0913
     return form, form_parts
 
 
-def generate_and_print_manual(  # noqa: PLR0913
+def generate_and_print_manual(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],
@@ -201,7 +201,7 @@ def generate_and_print_manual(  # noqa: PLR0913
     print_one_form(run_state, fh, output_file)
 
 
-def emit_form_for_context(  # noqa: PLR0913
+def emit_form_for_context(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],
@@ -264,7 +264,7 @@ def emit_form_for_context(  # noqa: PLR0913
     )
 
 
-def emit_imsg_for_context(  # noqa: PLR0913
+def emit_imsg_for_context(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],
@@ -314,7 +314,7 @@ def emit_imsg_for_context(  # noqa: PLR0913
     )
 
 
-def generate_and_print_form_with_sound_changes(  # noqa: PLR0913
+def generate_and_print_form_with_sound_changes(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],
@@ -361,7 +361,7 @@ def generate_and_print_form_with_sound_changes(  # noqa: PLR0913
 
     """
 
-    def _emit_source_form(  # noqa: PLR0913
+    def _emit_source_form(  # noqa: PLR0913, PLR0917
         source_formhash: dict[str, str],
         source_prefix: str,
         source_pre_vowel: str,
@@ -405,7 +405,7 @@ def generate_and_print_form_with_sound_changes(  # noqa: PLR0913
     )
 
 
-def emit_sound_changed_form_for_context(  # noqa: PLR0913
+def emit_sound_changed_form_for_context(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],
@@ -451,7 +451,7 @@ def emit_sound_changed_form_for_context(  # noqa: PLR0913
 
     """
 
-    def _emit_with_sound_changes(  # noqa: PLR0913
+    def _emit_with_sound_changes(  # noqa: PLR0913, PLR0917
         source_formhash: dict[str, str],
         source_prefix: str,
         source_pre_vowel: str,

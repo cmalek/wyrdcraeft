@@ -175,7 +175,7 @@ def test_process_paradigm_routes_variant_payload_from_flow() -> None:
     )
     observed: list[tuple[str, int, str, str, str, str]] = []
 
-    def _on_variant(  # noqa: PLR0913
+    def _on_variant(  # noqa: PLR0913, PLR0917
         captured_word: Word,
         captured_vp: VerbParadigm,
         variant: ParadigmVariant,
@@ -809,7 +809,7 @@ def test_emit_weak_derived_from_psinsg2_sequence() -> None:
         del context, post_vowel_simple
         forms.append((ending, function, probability))
 
-    def _emit_sound(  # noqa: PLR0913
+    def _emit_sound(  # noqa: PLR0913, PLR0917
         context: _WeakPsinsg2DerivationContext,
         ending: str,
         function: str,
@@ -863,7 +863,7 @@ def test_emit_weak_derived_from_psinsg2_context_simplifies_post_vowel() -> None:
         del context
         forms.append((ending, function, probability, post_vowel_simple))
 
-    def _emit_sound(  # noqa: PLR0913
+    def _emit_sound(  # noqa: PLR0913, PLR0917
         context: _WeakPsinsg2DerivationContext,
         ending: str,
         function: str,
@@ -896,7 +896,7 @@ def test_emit_weak_derived_from_painsg1_variant_sequence() -> None:
     forms: list[tuple[str, str, str | int | None]] = []
     manuals: list[tuple[str, str, str, str | int | None]] = []
 
-    def _emit_row(  # noqa: PLR0913
+    def _emit_row(  # noqa: PLR0913, PLR0917
         context: _WeakPainsg1DerivationContext,
         current_vowel: str,
         ending: str,
@@ -1048,7 +1048,7 @@ def test_emit_weak_principal_form_probability_switch_for_painsg1() -> None:
 def test_emit_weak_principal_form_context_forwards_dental_and_probability() -> None:
     observed: list[tuple[object, ...]] = []
 
-    def _emit_form_for_context(  # noqa: PLR0913
+    def _emit_form_for_context(  # noqa: PLR0913, PLR0917
         formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1218,7 +1218,7 @@ def test_generate_weak_derived_from_inf_routes_direct_context_emitter() -> None:
     formhash = _base_formhash()
     word = _make_word(prefix="ge", stem="lam")
 
-    def _emit_form_for_context(  # noqa: PLR0913
+    def _emit_form_for_context(  # noqa: PLR0913, PLR0917
         captured_formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1294,7 +1294,7 @@ def test_generate_verb_parts_routes_direct_derivation_stack() -> None:
         ending="an",
     )
 
-    def _emit_form_for_context(  # noqa: PLR0913
+    def _emit_form_for_context(  # noqa: PLR0913, PLR0917
         captured_formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1323,7 +1323,7 @@ def test_generate_verb_parts_routes_direct_derivation_stack() -> None:
         )
         return "form", f"{prefix}-{pre_vowel}-{vowel}-{post_vowel}-{boundary}-{ending}"
 
-    def _emit_sound_for_context(  # noqa: PLR0913
+    def _emit_sound_for_context(  # noqa: PLR0913, PLR0917
         captured_formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1353,7 +1353,7 @@ def test_generate_verb_parts_routes_direct_derivation_stack() -> None:
             )
         )
 
-    def _emit_imsg_for_context(  # noqa: PLR0913
+    def _emit_imsg_for_context(  # noqa: PLR0913, PLR0917
         captured_formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1646,7 +1646,7 @@ def test_generate_weak_derived_from_painsg1_routes_manuals_and_participles() -> 
     participles: list[tuple[str, str, str, bool]] = []
     word = _make_word(prefix="ge", stem="lam")
 
-    def _emit_form(  # noqa: PLR0913
+    def _emit_form(  # noqa: PLR0913, PLR0917
         _formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1734,7 +1734,7 @@ def test_generate_verb_parts_routes_direct_weak_painsg1_stack() -> None:
         ending="e",
     )
 
-    def _emit_form_for_context(  # noqa: PLR0913
+    def _emit_form_for_context(  # noqa: PLR0913, PLR0917
         _captured_formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1762,7 +1762,7 @@ def test_generate_verb_parts_routes_direct_weak_painsg1_stack() -> None:
         )
         return "form", f"{prefix}-{pre_vowel}-{vowel}-{post_vowel}-{boundary}-{dental}"
 
-    def _emit_form(  # noqa: PLR0913
+    def _emit_form(  # noqa: PLR0913, PLR0917
         _formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1880,7 +1880,7 @@ def test_generate_weak_derived_from_psinsg2_routes_simplified_post_vowel(
     forms: list[tuple[object, ...]] = []
     sounds: list[tuple[object, ...]] = []
 
-    def _emit_form(  # noqa: PLR0913
+    def _emit_form(  # noqa: PLR0913, PLR0917
         _formhash: dict[str, str],
         prefix: str,
         pre_vowel: str,
@@ -1907,7 +1907,7 @@ def test_generate_weak_derived_from_psinsg2_routes_simplified_post_vowel(
         )
         return "form", "fp"
 
-    def _emit_sound(  # noqa: PLR0913
+    def _emit_sound(  # noqa: PLR0913, PLR0917
         _run_state: object,
         _output_file: object,
         _formhash: dict[str, str],

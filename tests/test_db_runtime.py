@@ -350,9 +350,11 @@ def test_interactive_prompt_matches_locked_wording_and_deletes_backup(
     runtime.ensure_ready()
 
     assert prompts == [
-        "Found backup database from 2026-06-30, caused by migration to 0.1.0. "
-        "Delete it? Answer `y` if you have used wyrdcraeft successfully since "
-        "the last migration. [y/N]"
+        (
+            "Found backup database from 2026-06-30, caused by migration to 0.1.0. "
+            "Delete it? Answer `y` if you have used wyrdcraeft successfully since "
+            "the last migration. [y/N]"
+        )
     ]
     assert not backup_path.exists()
     assert runtime.state_store.load() is None
@@ -385,9 +387,11 @@ def test_interactive_blank_prompt_keeps_backup_without_retry(
     runtime.ensure_ready()
 
     assert prompts == [
-        "Found backup database from 2026-06-30, caused by migration to 0.1.0. "
-        "Delete it? Answer `y` if you have used wyrdcraeft successfully since "
-        "the last migration. [y/N]"
+        (
+            "Found backup database from 2026-06-30, caused by migration to 0.1.0. "
+            "Delete it? Answer `y` if you have used wyrdcraeft successfully since "
+            "the last migration. [y/N]"
+        )
     ]
     assert backup_path.exists()
     assert runtime.state_store.load() is not None

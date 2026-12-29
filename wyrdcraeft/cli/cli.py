@@ -7,7 +7,6 @@ from importlib.metadata import Distribution
 
 import click
 from rich.table import Table
-from rich.traceback import install
 
 import wyrdcraeft
 

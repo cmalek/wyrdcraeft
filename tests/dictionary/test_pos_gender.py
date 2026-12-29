@@ -80,8 +80,10 @@ def extractor() -> BTPosGenderExtractor:
         ),
         # Verbs (paradigm lines)
         (
-            "ic -bace, ðū -bæcest, -bæcst, he -bæceþ, -bæcþ, <I>pl.</I> -bacaþ; "
-            "<I>p.</I> -bōc, <I>pl.</I> -bōcon; <I>pp.</I> -bacen <I>To bake;</I>",
+            (
+                "ic -bace, ðū -bæcest, -bæcst, he -bæceþ, -bæcþ, <I>pl.</I> -bacaþ; "
+                "<I>p.</I> -bōc, <I>pl.</I> -bōcon; <I>pp.</I> -bacen <I>To bake;</I>"
+            ),
             BTPos.VERB,
             (),
         ),
@@ -96,20 +98,26 @@ def extractor() -> BTPosGenderExtractor:
             (),
         ),
         (
-            "<I>p.</I> -beōnn, <I>pl.</I> -beōnnon ; <I>pp.</I> -bannen. I. "
-            "<I>to command, order, summon;</I>",
+            (
+                "<I>p.</I> -beōnn, <I>pl.</I> -beōnnon ; <I>pp.</I> -bannen. I. "
+                "<I>to command, order, summon;</I>"
+            ),
             BTPos.VERB,
             (),
         ),
         (
-            "<I>. p.</I> ede; <I>pp.</I> ed [a, barian <I>to make bare;</I> "
-            "bær, se bara; <I>adj.</I> <I>bare</I>] <I>To make bare,</I>",
+            (
+                "<I>. p.</I> ede; <I>pp.</I> ed [a, barian <I>to make bare;</I> "
+                "bær, se bara; <I>adj.</I> <I>bare</I>] <I>To make bare,</I>"
+            ),
             BTPos.VERB,
             (),
         ),
         (
-            "<I>p.</I> -beāg, -beāh, <I>pl.</I> -bugon; <I>pp.</I> -bogen "
-            "<I>To iow, bend, incline,</I>",
+            (
+                "<I>p.</I> -beāg, -beāh, <I>pl.</I> -bugon; <I>pp.</I> -bogen "
+                "<I>To iow, bend, incline,</I>"
+            ),
             BTPos.VERB,
             (),
         ),

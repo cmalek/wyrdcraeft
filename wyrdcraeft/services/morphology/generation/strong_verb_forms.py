@@ -72,7 +72,7 @@ class StrongVerbGenerator:
 
     # -- low-level row-emission primitives -----------------------------------
 
-    def _emit_form_for_context(  # noqa: PLR0913
+    def _emit_form_for_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -125,7 +125,7 @@ class StrongVerbGenerator:
             prob=prob,
         )
 
-    def _emit_sound_changed_form_for_context(  # noqa: PLR0913
+    def _emit_sound_changed_form_for_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -178,7 +178,7 @@ class StrongVerbGenerator:
             sound_change_prob_delta=sound_change_prob_delta,
         )
 
-    def _emit_imsg_for_context(  # noqa: PLR0913
+    def _emit_imsg_for_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -242,7 +242,7 @@ class StrongVerbGenerator:
 
     # -- vowel/sound/inf-derivation context primitives -----------------------
 
-    def _emit_vowel_form_context(  # noqa: PLR0913
+    def _emit_vowel_form_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -287,7 +287,7 @@ class StrongVerbGenerator:
             prob=prob,
         )
 
-    def _emit_vowel_sound_context(  # noqa: PLR0913
+    def _emit_vowel_sound_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -938,7 +938,7 @@ class StrongVerbGenerator:
             umlaut_vowels=OENormalizer.iumlaut([active_vowel]),
         )
 
-    def generate_verb_parts(  # noqa: PLR0913
+    def generate_verb_parts(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         word: Word,

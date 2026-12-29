@@ -224,6 +224,8 @@ docstring-code-format = false
 docstring-code-line-length = "dynamic"
 
 [tool.ruff.lint.per-file-ignores]
+# Verbatim Bosworth-Toller source lines.
+"bin/generate_golden_merged.py" = ["E501"]
 "tests/**/*.py" = ["S101", "SLF001", "PLR2004", "E501", "PLC0415"]
 "tests/*.py" = ["S101", "SLF001", "PLR2004", "E501", "PLC0415"]
 "wyrdcraeft/services/morphology/reference_snapshots.py" = ["TC003", "PLR0913"]

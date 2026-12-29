@@ -83,7 +83,7 @@ class WeakVerbGenerator:
 
     # -- low-level row-emission primitives -----------------------------------
 
-    def _emit_form_for_context(  # noqa: PLR0913
+    def _emit_form_for_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -160,7 +160,7 @@ class WeakVerbGenerator:
             is_past=is_past,
         )
 
-    def _generate_and_print_form(  # noqa: PLR0913
+    def _generate_and_print_form(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -1279,7 +1279,7 @@ class WeakVerbGenerator:
 
     # -- weak-derivation orchestration (former weak_derivation_flow.py) -----
 
-    def _emit_weak_principal_form_context(  # noqa: PLR0913
+    def _emit_weak_principal_form_context(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         prefix: str,
@@ -1334,7 +1334,7 @@ class WeakVerbGenerator:
             prob=prob,
         )
 
-    def _emit_weak_painsg1_form_for_vowel_from_context(  # noqa: PLR0913
+    def _emit_weak_painsg1_form_for_vowel_from_context(  # noqa: PLR0913, PLR0917
         self,
         context: _WeakPainsg1DerivationContext,
         current_vowel: str,
@@ -1530,7 +1530,7 @@ class WeakVerbGenerator:
             prob,
         )
 
-    def _emit_weak_psinsg2_sound_with_post_derivation_context(  # noqa: PLR0913
+    def _emit_weak_psinsg2_sound_with_post_derivation_context(  # noqa: PLR0913, PLR0917
         self,
         context: _WeakPsinsg2DerivationContext,
         ending: str,
@@ -1770,7 +1770,7 @@ class WeakVerbGenerator:
 
     # -- entry point ---------------------------------------------------------
 
-    def generate_verb_parts(  # noqa: PLR0913
+    def generate_verb_parts(  # noqa: PLR0913, PLR0917
         self,
         formhash: dict[str, str],
         word: Word,

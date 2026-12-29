@@ -17,6 +17,10 @@ NUM_VERSE_LINES: Final[int] = 2
 #: The minimum average length of a line in a verse block to
 #: be considered verse.
 MIN_AVG_VERSE_LINE_LENGTH: Final[int] = 60
+#: Fewest characters an all-capitals line needs to count as a heading.
+MIN_CAPS_HEADING_LENGTH: Final[int] = 3
+#: Stripped lines shorter than this count as verse even when they end a sentence.
+SHORT_VERSE_LINE_LENGTH: Final[int] = 20
 
 
 def _is_heading_line(line: str) -> bool:
@@ -37,7 +41,11 @@ def _is_heading_line(line: str) -> bool:
     if re.match(r"^[IVXLCDM]+\.?(\s+|$)", t):
         return True
     # All caps heading: "BEÓWULF."
-    if len(t) >= 3 and t.upper() == t and not any(c.isdigit() for c in t):
+    if (
+        len(t) >= MIN_CAPS_HEADING_LENGTH
+        and t.upper() == t
+        and not any(c.isdigit() for c in t)
+    ):
         return True
     if re.match(r"^(Cap\.|CAP\.|Chapter\b|CHAPTER\b)", t):
         return True
@@ -81,7 +89,7 @@ def _is_verse_line(line: str, *, max_len: int = 80) -> bool:
     # And verse will have multiple spaces between words once.
     # Exception: very short lines (like "Amen.") or lines with leading
     # whitespace are often still verse.
-    if line.startswith("    ") or len(stripped) < 20:
+    if line.startswith("    ") or len(stripped) < SHORT_VERSE_LINE_LENGTH:
         return True
 
     return not (stripped.endswith(".") and "  " not in stripped)

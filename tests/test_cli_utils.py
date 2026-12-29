@@ -71,7 +71,7 @@ class TestPrintError:
             print_error("Test error", suggestions)
             # Should be called multiple times: once for error, once for
             # suggestions header, once for each suggestion
-            assert mock_print.call_count >= 2  # noqa: PLR2004
+            assert mock_print.call_count >= 2
 
     def test_print_error_without_suggestions(self, capsys):  # noqa: ARG002
         """Test error printing without suggestions."""

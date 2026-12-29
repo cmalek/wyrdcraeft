@@ -23,13 +23,13 @@ from wyrdcraeft.services.morphology.catalog.query import (
 
 __all__ = [
     "AssignmentResult",
-    "LemmaMorphClassSummary",
     "LemmaMorphClassAssigner",
+    "LemmaMorphClassSummary",
     "LoadResult",
     "MorphClassView",
+    "MorphSourceCitation",
     "MorphologyCatalogLoader",
     "MorphologyCatalogQueryService",
-    "MorphSourceCitation",
     "ParadigmClassMapper",
     "catalog_pos_from_bt_pos",
     "catalog_pos_from_wordclass",

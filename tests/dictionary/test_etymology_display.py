@@ -85,9 +85,11 @@ def test_mixed_attestation_and_cognates_split() -> None:
 def test_partition_mixed_block_splits_attestation_and_etymology() -> None:
     clean, tails = partition_etymology_blocks(
         (
-            "[Ne oter ne acquerne, beuveyr ne sablyne, Misc. 70, 358. "
-            "Cf. <I>O. H. Ger.</I> eihhorn <I>spiriolus: Ger.</I> eichhorn: "
-            "<I>Icel.</I> īkorni <I>squirrel.</I>]",
+            (
+                "[Ne oter ne acquerne, beuveyr ne sablyne, Misc. 70, 358. "
+                "Cf. <I>O. H. Ger.</I> eihhorn <I>spiriolus: Ger.</I> eichhorn: "
+                "<I>Icel.</I> īkorni <I>squirrel.</I>]"
+            ),
         )
     )
     assert len(clean) == 1
@@ -109,8 +111,10 @@ def test_relocate_moves_attestation_tail_to_last_sense() -> None:
         editorial_target=None,
         dele_refs=(),
         etymology_blocks=(
-            "[Aldolf his sweord adroh, Lay. 16487. "
-            "Adraweth ȝoure suerdes, R. Glouc. 361.]",
+            (
+                "[Aldolf his sweord adroh, Lay. 16487. "
+                "Adraweth ȝoure suerdes, R. Glouc. 361.]"
+            ),
         ),
         senses=(
             BTSense(

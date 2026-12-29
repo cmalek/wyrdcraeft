@@ -188,7 +188,7 @@ def clean_dictionary(
         "or bt_* tables inside the morphology database)."
     ),
 )
-def query(  # noqa: PLR0913
+def query(  # noqa: PLR0913, PLR0917
     db_path: Path,
     lemma: str | None,
     surface_form: str | None,

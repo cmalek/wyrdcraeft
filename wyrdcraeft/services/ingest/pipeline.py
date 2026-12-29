@@ -644,7 +644,7 @@ class CanonicalConverter:
                     source_page=psec.page,
                 )
 
-            assert root.sections is not None
+            assert root.sections is not None  # noqa: S101 - narrows the type
             root.sections.append(sec)
 
         return OldEnglishText(metadata=meta, content=root)
@@ -847,7 +847,7 @@ class TEIDocumentIngestor(BaseDocumentIngestor):
         result = SourceLoader().load(source_path)
         if progress_callback:
             progress_callback(1, 1, "TEI ingestion complete")
-        assert isinstance(result, OldEnglishText)
+        assert isinstance(result, OldEnglishText)  # noqa: S101 - narrows the type
         return result
 
 

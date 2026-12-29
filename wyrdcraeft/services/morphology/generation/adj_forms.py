@@ -485,7 +485,7 @@ def _emit_superlative_strong_forms(
             print_one_form(run_state, formhash, output_file)
 
 
-def _adj_print(  # noqa: PLR0913
+def _adj_print(  # noqa: PLR0913, PLR0917
     run_state: GenerationRunState,
     output_file: FormOutput,
     formhash: dict[str, str],

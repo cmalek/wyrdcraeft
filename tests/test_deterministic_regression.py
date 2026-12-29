@@ -19,7 +19,7 @@ FIX = Path(__file__).parent / "fixtures"
         (
             "alfred-gregory-pastoral-care.txt",
             "alfred-gregory-pastoral-care.json",
-            "King Alfred’s Preface to Gregory’s Pastoral Care",
+            "King Alfred’s Preface to Gregory’s Pastoral Care",  # noqa: RUF001
         ),
         ("beowulf.txt", "beowulf.json", "Beowulf"),
     ],

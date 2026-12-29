@@ -184,14 +184,18 @@ class MorphologyBuildProfiler:
         lines.extend(
             [
                 "",
-                f"{'sqlite_flush':<14} "
-                f"{self._sqlite_flush_seconds:9.2f} "
-                f"{self._sqlite_flush_rows:10d} "
-                f"{sqlite_rows_per_second:10.1f}",
-                f"{'total':<14} "
-                f"{total_seconds:9.2f} "
-                f"{forms_written:10d} "
-                f"{_rows_per_second(forms_written, total_seconds):10.1f}",
+                (
+                    f"{'sqlite_flush':<14} "
+                    f"{self._sqlite_flush_seconds:9.2f} "
+                    f"{self._sqlite_flush_rows:10d} "
+                    f"{sqlite_rows_per_second:10.1f}"
+                ),
+                (
+                    f"{'total':<14} "
+                    f"{total_seconds:9.2f} "
+                    f"{forms_written:10d} "
+                    f"{_rows_per_second(forms_written, total_seconds):10.1f}"
+                ),
             ]
         )
         output.write("\n".join(lines) + "\n")

@@ -170,7 +170,7 @@ class VerbFormGenerator:
                 vowel_pa,
             )
 
-    def _dispatch_variant_context(  # noqa: PLR0913
+    def _dispatch_variant_context(  # noqa: PLR0913, PLR0917
         self,
         context: _ParadigmVariantDispatchContext,
         variant: ParadigmVariant,
@@ -204,7 +204,7 @@ class VerbFormGenerator:
             vowel_pa,
         )
 
-    def _process_variant(  # noqa: PLR0913
+    def _process_variant(  # noqa: PLR0913, PLR0917
         self,
         word: Word,
         vp: VerbParadigm,
@@ -245,7 +245,7 @@ class VerbFormGenerator:
                 vowel_pa,
             )
 
-    def _dispatch_part_context(  # noqa: PLR0913
+    def _dispatch_part_context(  # noqa: PLR0913, PLR0917
         self,
         context: _VariantPartDispatchContext,
         item: ParadigmPart,
@@ -280,7 +280,7 @@ class VerbFormGenerator:
             vowel_pa,
         )
 
-    def _process_part(  # noqa: PLR0913
+    def _process_part(  # noqa: PLR0913, PLR0917
         self,
         word: Word,
         vp: VerbParadigm,

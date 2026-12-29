@@ -180,18 +180,24 @@ class TestHomographResolution:
         lines_raw = [
             (
                 38574,
-                "maegth@<B>mægþ;</B> <I>f. A maid, virgin, girl, maiden, woman</I>"
-                " :-- Gif man mægþ gebigeþ.@mægeþ,mægþ",
+                (
+                    "maegth@<B>mægþ;</B> <I>f. A maid, virgin, girl, maiden, woman</I>"
+                    " :-- Gif man mægþ gebigeþ.@mægeþ,mægþ"
+                ),
             ),
             (
                 38575,
-                "maegth@<B>mǣgþ,</B> e; <I>f. Importunate desire, ambition</I>"
-                " :-- Ðæt mōd sǣde.@mægeþ,mægþ",
+                (
+                    "maegth@<B>mǣgþ,</B> e; <I>f. Importunate desire, ambition</I>"
+                    " :-- Ðæt mōd sǣde.@mægeþ,mægþ"
+                ),
             ),
             (
                 38576,
-                "maegth@<B>mǣgþ,</B> e; <I>f. A collection of kinsmen, a family</I>"
-                " :-- Seō dǣd.@mægeþ,mægþ",
+                (
+                    "maegth@<B>mǣgþ,</B> e; <I>f. A collection of kinsmen, a family</I>"
+                    " :-- Seō dǣd.@mægeþ,mægþ"
+                ),
             ),
         ]
         parsed = _parse_lines(
@@ -247,13 +253,17 @@ class TestHomographResolution:
         lines_raw = [
             (
                 3,
-                "a@<B>ā,</B> aa, aaa; <I>adv. Always, ever, for ever;</I>"
-                " semper :-- Ac ā sceal ðæt wiðerwearde gemetgian. Bt. 21.@a,-a,a-",
+                (
+                    "a@<B>ā,</B> aa, aaa; <I>adv. Always, ever, for ever;</I>"
+                    " semper :-- Ac ā sceal ðæt wiðerwearde gemetgian. Bt. 21.@a,-a,a-"
+                ),
             ),
             (
                 2,
-                "a@<B>a;</B> <I>prep. acc. To, for;</I> in :--"
-                " A worlda world, Ps. Th. 18, 8.@a,-a,a-",
+                (
+                    "a@<B>a;</B> <I>prep. acc. To, for;</I> in :--"
+                    " A worlda world, Ps. Th. 18, 8.@a,-a,a-"
+                ),
             ),
         ]
         parsed = [
@@ -322,8 +332,10 @@ class TestBareDeleClearsSenses:
         lines_raw = [
             (
                 116,
-                "abitweonum@<B>a-bitweōnum;</B> <I>prep. Between;</I> inter :--"
-                " Sēt him a-bitweōnum <I>he sat between them.</I>@a-bi-tweonum,a-bitweonum",
+                (
+                    "abitweonum@<B>a-bitweōnum;</B> <I>prep. Between;</I> inter :--"
+                    " Sēt him a-bitweōnum <I>he sat between them.</I>@a-bi-tweonum,a-bitweonum"
+                ),
             ),
             (
                 117,
@@ -356,14 +368,18 @@ class TestDeleAndAdd:
         lines_raw = [
             (
                 497,
-                "adon@<B>a-dōn;</B> <I>v. a. To take away, remove, banish;</I>"
-                " tollere :-- Adō ða buteran.@a-don",
+                (
+                    "adon@<B>a-dōn;</B> <I>v. a. To take away, remove, banish;</I>"
+                    " tollere :-- Adō ða buteran.@a-don"
+                ),
             ),
             (
                 498,
-                "adon@<B>ā-dōn.</B> <I>Dele</I> Ælfc. T. 5, 25,"
-                " <I>and add: with words further marking removal,</I>"
-                " (1) fram:-- Ic ādyde hosp, Jos. 5, 9.@a-don",
+                (
+                    "adon@<B>ā-dōn.</B> <I>Dele</I> Ælfc. T. 5, 25,"
+                    " <I>and add: with words further marking removal,</I>"
+                    " (1) fram:-- Ic ādyde hosp, Jos. 5, 9.@a-don"
+                ),
             ),
         ]
         parsed = _parse_lines(
@@ -414,8 +430,10 @@ class TestEditorialUnknownRedistribution:
         lines_raw = [
             (
                 57623,
-                "wundortacen@<B>wundor-tācen,</B> es; <I>n. A wondrous sign</I> :--"
-                " Wundortācna.@wundor-tacen",
+                (
+                    "wundortacen@<B>wundor-tācen,</B> es; <I>n. A wondrous sign</I> :--"
+                    " Wundortācna.@wundor-tacen"
+                ),
             ),
             (
                 57624,
@@ -471,13 +489,17 @@ class TestBTEditRecord:
         lines_raw = [
             (
                 20,
-                "abarian@<B>a-barian;</B> <I>p.</I> ede"
-                " <I>To make bare, manifest;</I> denudare :-- Gif ðū abarast.@a-barian",
+                (
+                    "abarian@<B>a-barian;</B> <I>p.</I> ede"
+                    " <I>To make bare, manifest;</I> denudare :-- Gif ðū abarast.@a-barian"
+                ),
             ),
             (
                 21,
-                "abarian@<B>ā-barian.</B> <I>Add:</I>"
-                " <B>I.</B> <I>to make bare, strip</I> :-- Stōwe rōde ābarude.@a-barian",
+                (
+                    "abarian@<B>ā-barian.</B> <I>Add:</I>"
+                    " <B>I.</B> <I>to make bare, strip</I> :-- Stōwe rōde ābarude.@a-barian"
+                ),
             ),
         ]
         parsed = _parse_lines(
