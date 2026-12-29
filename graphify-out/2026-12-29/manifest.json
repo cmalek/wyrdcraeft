@@ -1,8 +1,8 @@
 {
   "doc/quality/napoleon_gate_baseline.json": {
-    "mtime": 1797565063.6424625,
-    "seen": 1797565228.064287,
-    "ast_hash": "faa826d0d30fc11fbf00966ea54acb10",
+    "mtime": 1798583666.8946726,
+    "seen": 1798583673.849201,
+    "ast_hash": "836f13ca607a3d875e95498e7b4a157f",
     "semantic_hash": ""
   },
   "doc/source/__init__.py": {
@@ -606,10 +606,10 @@
     "semantic_hash": "368e5f3798159efc9257ad2866089950"
   },
   "wyrdcraeft/cli/diacritic_disambiguate.py": {
-    "mtime": 1791561571.7007072,
-    "seen": 1791577755.8920882,
-    "ast_hash": "c28dff8291ec70ad059d638f02dee8e3",
-    "semantic_hash": "c28dff8291ec70ad059d638f02dee8e3"
+    "mtime": 1798583666.8951406,
+    "seen": 1798583673.849341,
+    "ast_hash": "ac8cbee49fc5fd643277bcdac99a924f",
+    "semantic_hash": ""
   },
   "wyrdcraeft/cli/dictionary.py": {
     "mtime": 1791003426.669582,
@@ -624,22 +624,22 @@
     "semantic_hash": "c5dc4a52a421f38c727315e4a5a8614c"
   },
   "wyrdcraeft/cli/settings.py": {
-    "mtime": 1791255641.5605912,
-    "seen": 1791577755.892107,
-    "ast_hash": "6e334fef54f18fc5aa86b17c78aa94a6",
-    "semantic_hash": "6e334fef54f18fc5aa86b17c78aa94a6"
+    "mtime": 1798583666.8953328,
+    "seen": 1798583673.849344,
+    "ast_hash": "54092a7b9183db57097881c3fc93b79d",
+    "semantic_hash": ""
   },
   "wyrdcraeft/cli/source.py": {
-    "mtime": 1797624721.4681392,
-    "seen": 1798408386.901942,
-    "ast_hash": "562132e0c09c96c98c7ede373cc444a3",
+    "mtime": 1798583666.8956156,
+    "seen": 1798583673.849344,
+    "ast_hash": "925d5409a97167a8e48758232332107d",
     "semantic_hash": ""
   },
   "wyrdcraeft/cli/utils.py": {
-    "mtime": 1782836519.2994142,
-    "seen": 1788240582.3278131,
-    "ast_hash": "c69b6711dafefc6eae9e5bf6854641dc",
-    "semantic_hash": "c69b6711dafefc6eae9e5bf6854641dc"
+    "mtime": 1798583666.8960924,
+    "seen": 1798583673.849345,
+    "ast_hash": "b023e6c4454a78d5ab3cae5f23ea3776",
+    "semantic_hash": ""
   },
   "wyrdcraeft/db/__init__.py": {
     "mtime": 1782859683.6955783,
@@ -828,10 +828,10 @@
     "semantic_hash": "5426189995171ef9868d7cd9d7270f4e"
   },
   "wyrdcraeft/main.py": {
-    "mtime": 1769106645.821321,
-    "seen": 1788240582.327832,
-    "ast_hash": "0201f75f54411ccfe28d4d52ed3528fc",
-    "semantic_hash": "0201f75f54411ccfe28d4d52ed3528fc"
+    "mtime": 1798583666.896272,
+    "seen": 1798583673.84937,
+    "ast_hash": "1ad1270156c184cb839259efc8d4ebe0",
+    "semantic_hash": ""
   },
   "wyrdcraeft/models/__init__.py": {
     "mtime": 1797565065.469559,
@@ -846,9 +846,9 @@
     "semantic_hash": "9ce66abb7a1d8e611f75766b418ac6a2"
   },
   "wyrdcraeft/models/diacritics.py": {
-    "mtime": 1797624721.4796796,
-    "seen": 1798408386.90197,
-    "ast_hash": "e7cc03aa3ad1373594b7366777382d46",
+    "mtime": 1798583666.8964753,
+    "seen": 1798583673.849372,
+    "ast_hash": "d327e7e7850b2faac2b8b4a3ae70d1a7",
     "semantic_hash": ""
   },
   "wyrdcraeft/models/dictionary.py": {
@@ -882,10 +882,10 @@
     "semantic_hash": "6b9686a605b59fc0d1a61af43f2aa6c2"
   },
   "wyrdcraeft/models/parsing.py": {
-    "mtime": 1772560536.276657,
-    "seen": 1788240582.327837,
-    "ast_hash": "52ad2ac1c230d455a16149fb066a3adb",
-    "semantic_hash": "52ad2ac1c230d455a16149fb066a3adb"
+    "mtime": 1798583666.8966491,
+    "seen": 1798583673.849379,
+    "ast_hash": "cd6a7e60295c6f1328ff7c3eb8cfe429",
+    "semantic_hash": ""
   },
   "wyrdcraeft/models/reference.py": {
     "mtime": 1783373982.4971068,
@@ -894,10 +894,10 @@
     "semantic_hash": "d0de830d60a189a6da77270799962857"
   },
   "wyrdcraeft/models/source_text.py": {
-    "mtime": 1772406454.2198076,
-    "seen": 1788240582.327838,
-    "ast_hash": "51db5e86a6add0ac1b6f4866ef1ef6bc",
-    "semantic_hash": "51db5e86a6add0ac1b6f4866ef1ef6bc"
+    "mtime": 1798583666.8968654,
+    "seen": 1798583673.84938,
+    "ast_hash": "41f273be682eafc0a81d6175e5ccfae9",
+    "semantic_hash": ""
   },
   "wyrdcraeft/models/sqlalchemy.py": {
     "mtime": 1794787833.040404,
@@ -1110,22 +1110,22 @@
     "semantic_hash": "935518a3325537ed02d60805cd0a3427"
   },
   "wyrdcraeft/services/morphology/assigners/adj.py": {
-    "mtime": 1785971175.4979734,
-    "seen": 1791577755.893315,
-    "ast_hash": "a16a59d63951d4b51c535de43340464d",
-    "semantic_hash": "a16a59d63951d4b51c535de43340464d"
+    "mtime": 1798583666.8973298,
+    "seen": 1798583673.849427,
+    "ast_hash": "6d48c4e5f203fcac63cab228e15d5c59",
+    "semantic_hash": ""
   },
   "wyrdcraeft/services/morphology/assigners/noun.py": {
-    "mtime": 1785769422.8676796,
-    "seen": 1791577755.893315,
-    "ast_hash": "e0070b196ec4a14cd18bfff22836d6bd",
-    "semantic_hash": "e0070b196ec4a14cd18bfff22836d6bd"
+    "mtime": 1798583666.8975403,
+    "seen": 1798583673.849428,
+    "ast_hash": "f20fa075d98d4f9771e37ced7d274980",
+    "semantic_hash": ""
   },
   "wyrdcraeft/services/morphology/assigners/verb.py": {
-    "mtime": 1791569955.4556544,
-    "seen": 1791577755.893316,
-    "ast_hash": "684ed645b0316ef603b6d071f9f3261b",
-    "semantic_hash": "684ed645b0316ef603b6d071f9f3261b"
+    "mtime": 1798583666.8977628,
+    "seen": 1798583673.849429,
+    "ast_hash": "aeedae006b2ccac335442fcba01b5a9a",
+    "semantic_hash": ""
   },
   "wyrdcraeft/services/morphology/build_profile.py": {
     "mtime": 1783121173.2178986,
@@ -1194,10 +1194,10 @@
     "semantic_hash": "cb84839365d717ba52a0ed6b3f643296"
   },
   "wyrdcraeft/services/morphology/contracts.py": {
-    "mtime": 1785769422.8686502,
-    "seen": 1791577755.893524,
-    "ast_hash": "a772806d1db6567cd7dc98ea154fc1b1",
-    "semantic_hash": "a772806d1db6567cd7dc98ea154fc1b1"
+    "mtime": 1798583666.8981993,
+    "seen": 1798583673.849437,
+    "ast_hash": "01f126bc6b9a1d0751b7bd9a2acebe12",
+    "semantic_hash": ""
   },
   "wyrdcraeft/services/morphology/dictionary_cleanup.py": {
     "mtime": 1783533377.860972,
@@ -1326,10 +1326,10 @@
     "semantic_hash": "2f7068514aa151e262ecd7e87aeb06a8"
   },
   "wyrdcraeft/services/morphology/reference_snapshots.py": {
-    "mtime": 1785858458.5596979,
-    "seen": 1791577755.8937569,
-    "ast_hash": "7a3448e3f73a7a11bd8b81599c59639c",
-    "semantic_hash": "7a3448e3f73a7a11bd8b81599c59639c"
+    "mtime": 1798583666.89848,
+    "seen": 1798583673.8494568,
+    "ast_hash": "4e44890de2e9800940f3a53584fa5430",
+    "semantic_hash": ""
   },
   "wyrdcraeft/services/morphology/session.py": {
     "mtime": 1785769422.8735182,
@@ -1518,8 +1518,8 @@
     "semantic_hash": "79302aea46e9cddab913c4e4f216967d"
   },
   "doc/source/changelog.rst": {
-    "mtime": 1798575835.9453382,
-    "seen": 1798576054.308744,
+    "mtime": 1798583475.9096231,
+    "seen": 1798583673.849515,
     "ast_hash": "477b89c9103e0963154ecc4a59fb3c78",
     "semantic_hash": ""
   },
@@ -1884,10 +1884,10 @@
     "semantic_hash": "ac59077fce39ffb92e2032e554da721f"
   },
   "scripts/quality/check_napoleon_gate.py": {
-    "mtime": 1772572472.3510675,
-    "seen": 1791577755.89103,
-    "ast_hash": "8b95fc92386896184271aeeb47e6b70e",
-    "semantic_hash": "8b95fc92386896184271aeeb47e6b70e"
+    "mtime": 1798583666.8949287,
+    "seen": 1798583673.84923,
+    "ast_hash": "eff69e37110f8a4e5d4ef880ffe2f28a",
+    "semantic_hash": ""
   },
   "teaching/shared/assets/check.js": {
     "mtime": 1785643984.851777,
@@ -2484,10 +2484,10 @@
     "semantic_hash": "556059f26dc6be6d656d6e33a76ce5bb"
   },
   "wyrdcraeft/services/ingest/normalizers.py": {
-    "mtime": 1791047802.1860557,
-    "seen": 1791577755.893269,
-    "ast_hash": "0a62df542402b9a48cab29cdd05a4318",
-    "semantic_hash": "0a62df542402b9a48cab29cdd05a4318"
+    "mtime": 1798583666.8970897,
+    "seen": 1798583673.84942,
+    "ast_hash": "89e02801916a1f03d9d12c2dac790845",
+    "semantic_hash": ""
   },
   "wyrdcraeft/services/ingest/pipeline.py": {
     "mtime": 1791048302.8350568,
@@ -3252,8 +3252,8 @@
     "semantic_hash": ""
   },
   "tests/palatalization_export/test_cli.py": {
-    "mtime": 1798575834.7857304,
-    "seen": 1798576054.308536,
+    "mtime": 1798583475.9473238,
+    "seen": 1798583673.8493,
     "ast_hash": "27ca4d03c98e17c4ae2787b2c7a402da",
     "semantic_hash": ""
   },
@@ -3282,8 +3282,8 @@
     "semantic_hash": ""
   },
   "tests/palatalization_export/test_preflight.py": {
-    "mtime": 1798575799.7490246,
-    "seen": 1798576054.3085408,
+    "mtime": 1798583475.9480538,
+    "seen": 1798583673.8493052,
     "ast_hash": "70d9cb4fc4e7173bd5d8599c79494137",
     "semantic_hash": ""
   },
@@ -3294,8 +3294,8 @@
     "semantic_hash": ""
   },
   "tests/palatalization_export/test_writer.py": {
-    "mtime": 1798575765.5790467,
-    "seen": 1798576054.308543,
+    "mtime": 1798583475.948412,
+    "seen": 1798583673.849306,
     "ast_hash": "82e9008c8c0d1dd6d4d75920e60ff526",
     "semantic_hash": ""
   },
@@ -3306,14 +3306,14 @@
     "semantic_hash": ""
   },
   "wyrdcraeft/cli/palatalization.py": {
-    "mtime": 1798576046.6993845,
-    "seen": 1798576054.3085802,
+    "mtime": 1798583475.94886,
+    "seen": 1798583673.849343,
     "ast_hash": "9e2728b6d5553ead6c350ecaf814e200",
     "semantic_hash": ""
   },
   "wyrdcraeft/models/palatalization_export.py": {
-    "mtime": 1798575789.7392836,
-    "seen": 1798576054.308615,
+    "mtime": 1798583475.9491296,
+    "seen": 1798583673.849378,
     "ast_hash": "b578a95357efb4736dc5fc1d65575dd4",
     "semantic_hash": ""
   },
@@ -3330,8 +3330,8 @@
     "semantic_hash": ""
   },
   "wyrdcraeft/services/palatalization/export/bundles.py": {
-    "mtime": 1798575789.740266,
-    "seen": 1798576054.308697,
+    "mtime": 1798583475.9495337,
+    "seen": 1798583673.849466,
     "ast_hash": "c17b6eea78b445306ba930b8bf41f622",
     "semantic_hash": ""
   },
@@ -3342,8 +3342,8 @@
     "semantic_hash": ""
   },
   "wyrdcraeft/services/palatalization/export/exporter.py": {
-    "mtime": 1798575789.7413325,
-    "seen": 1798576054.308699,
+    "mtime": 1798583475.9504893,
+    "seen": 1798583673.849469,
     "ast_hash": "07c4fce3035615303e02fee330b5aed7",
     "semantic_hash": ""
   },
@@ -3366,8 +3366,8 @@
     "semantic_hash": ""
   },
   "wyrdcraeft/services/palatalization/export/preflight.py": {
-    "mtime": 1798575789.7383761,
-    "seen": 1798576054.308702,
+    "mtime": 1798583475.9510434,
+    "seen": 1798583673.849472,
     "ast_hash": "adedfd8ec23dc478d1622e30a84f766f",
     "semantic_hash": ""
   },
@@ -3384,8 +3384,8 @@
     "semantic_hash": ""
   },
   "wyrdcraeft/services/palatalization/export/writer.py": {
-    "mtime": 1798576040.1543639,
-    "seen": 1798576054.308705,
+    "mtime": 1798583475.9515715,
+    "seen": 1798583673.849474,
     "ast_hash": "65f235094ffb70bdff6d767a3b9bdcfe",
     "semantic_hash": ""
   },
@@ -3396,8 +3396,8 @@
     "semantic_hash": ""
   },
   "doc/source/overview/command_palatalization_export.rst": {
-    "mtime": 1798575835.9450064,
-    "seen": 1798576054.308754,
+    "mtime": 1798583475.9099479,
+    "seen": 1798583673.849525,
     "ast_hash": "7117429d5890569c28bae0144a87c981",
     "semantic_hash": ""
   },
@@ -3408,26 +3408,26 @@
     "semantic_hash": ""
   },
   "tests/palatalization_export/test_database.py": {
-    "mtime": 1798575765.5491745,
-    "seen": 1798576054.3085382,
+    "mtime": 1798583475.94762,
+    "seen": 1798583673.849301,
     "ast_hash": "ed2a5d63c623543ef0700ccaa7ff07ac",
     "semantic_hash": ""
   },
   "wyrdcraeft/services/palatalization/export/database.py": {
-    "mtime": 1798576033.610192,
-    "seen": 1798576054.3086982,
+    "mtime": 1798583475.9501421,
+    "seen": 1798583673.8494668,
     "ast_hash": "a1e9c6e8fccb6ecd932675510e66b49d",
     "semantic_hash": ""
   },
   "docs/adr/0032-palatalization-export-records-its-database.md": {
-    "mtime": 1798576050.2232578,
-    "seen": 1798576054.308793,
+    "mtime": 1798583475.9103768,
+    "seen": 1798583673.849566,
     "ast_hash": "c0f8dbaf5bbb0bcb8550110ebac2fbdd",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-29-export-database-fingerprint.md": {
-    "mtime": 1798575604.1092973,
-    "seen": 1798576054.308822,
+    "mtime": 1798583475.910676,
+    "seen": 1798583673.849597,
     "ast_hash": "e0034691ac0030963aa4fed2b79faaa6",
     "semantic_hash": ""
   }
