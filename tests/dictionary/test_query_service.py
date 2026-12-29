@@ -23,10 +23,7 @@ _CORPUS_SAMPLE = (
     / "corpus_sample.txt"
 )
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -426,4 +423,3 @@ def test_bt_query_service_constructs_on_empty_migrated_db(tmp_path: Path) -> Non
         assert service.lookup_lemma("abbod") == []
     finally:
         service.close()
-

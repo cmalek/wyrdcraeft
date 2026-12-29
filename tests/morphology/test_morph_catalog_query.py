@@ -18,7 +18,9 @@ from wyrdcraeft.services.morphology.catalog.query import (
     format_morph_class_display_label,
 )
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 
 
 @pytest.fixture
@@ -97,7 +99,9 @@ def test_lookup_stan_noun_returns_masculine_a_stem(
     assert len(view.sources) == 2
     source_keys = {source.source_key for source in view.sources}
     assert source_keys == {"wright_1914", "oldenglish_info"}
-    wright = next(source for source in view.sources if source.source_key == "wright_1914")
+    wright = next(
+        source for source in view.sources if source.source_key == "wright_1914"
+    )
     assert "Wright" in wright.citation_apa
     assert wright.url.startswith("https://")
 

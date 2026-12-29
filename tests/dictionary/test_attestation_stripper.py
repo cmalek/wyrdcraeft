@@ -170,11 +170,15 @@ class TestBTAttestationStripperUnit:
         """
         ``</I>--`` (colon inside italic) is handled as the attestation separator.
         """
-        body = "<B>a-bacan</B> <I>to bake:</I>-- Nim ǣlces cynnes melo and ābacæ man hlāf."
+        body = (
+            "<B>a-bacan</B> <I>to bake:</I>-- Nim ǣlces cynnes melo and ābacæ man hlāf."
+        )
         gloss = stripper.strip(body)
         assert gloss == "to bake"
 
-    def test_grammatical_abbrevs_filtered(self, stripper: BTAttestationStripper) -> None:
+    def test_grammatical_abbrevs_filtered(
+        self, stripper: BTAttestationStripper
+    ) -> None:
         """
         Grammar markers like ``<I>p.</I>`` and ``<I>pp.</I>`` are removed from the gloss.
         """
@@ -206,7 +210,9 @@ class TestBTAttestationStripperUnit:
         """
         An ``<I>Add:</I>`` span with no following gloss produces an empty string.
         """
-        body = "<B>ā-beatan.</B> <I>Add:</I>-- Ic ðē ðīne tēþ of ābeāte, Lch. i. 326, 15."
+        body = (
+            "<B>ā-beatan.</B> <I>Add:</I>-- Ic ðē ðīne tēþ of ābeāte, Lch. i. 326, 15."
+        )
         gloss = stripper.strip(body)
         assert gloss == ""
 
@@ -238,9 +244,7 @@ class TestBTAttestationStripperUnit:
         """
         Multiple English italic spans (e.g. split around OE connector) are joined with ``;``.
         """
-        body = (
-            "II. <I>to publish, proclaim; with</I> ūt <I>to order out, call forth;</I> edicere :-- text."
-        )
+        body = "II. <I>to publish, proclaim; with</I> ūt <I>to order out, call forth;</I> edicere :-- text."
         gloss = stripper.strip(body)
         assert "to publish, proclaim" in gloss
         assert "to order out" in gloss
@@ -278,6 +282,8 @@ class TestBTAttestationStripperUnit:
         """
         Entries with no attestation separator keep all italic gloss content.
         """
-        body = "<B>abbud</B> <I>an abbot.</I> Chr. 803; Erl. 60, 13: Bd. 5, 23. v. abbad."
+        body = (
+            "<B>abbud</B> <I>an abbot.</I> Chr. 803; Erl. 60, 13: Bd. 5, 23. v. abbad."
+        )
         gloss = stripper.strip(body)
         assert gloss == "an abbot"

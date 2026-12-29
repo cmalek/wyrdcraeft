@@ -54,8 +54,7 @@ def _entry_to_comparable(entry: BTConsolidatedEntry) -> dict:  # type: ignore[ty
         "headword_raw": entry.headword_raw,
         "pos": entry.pos,
         "senses": [
-            {"sense_label": s.sense_label, "gloss_en": s.gloss_en}
-            for s in entry.senses
+            {"sense_label": s.sense_label, "gloss_en": s.gloss_en} for s in entry.senses
         ],
         "see_also": list(entry.see_also),
         "source_line_nos": list(entry.source_line_nos),
@@ -100,9 +99,7 @@ class TestGoldenMerged:
 
     def test_golden_min_records(self) -> None:
         records = _load_golden()
-        assert len(records) >= 33, (
-            f"Expected ≥33 golden records, got {len(records)}"
-        )
+        assert len(records) >= 33, f"Expected ≥33 golden records, got {len(records)}"
 
     @pytest.mark.parametrize(
         "record",
@@ -120,15 +117,15 @@ class TestGoldenMerged:
         entries, _ = merger.merge(parsed)
         exp = record["expected"]
 
-        matching = [e for e in entries if e.norm_key == exp["norm_key"] and e.pos == exp["pos"]]
+        matching = [
+            e for e in entries if e.norm_key == exp["norm_key"] and e.pos == exp["pos"]
+        ]
         assert matching, (
             f"[{record['id']}] No entry with norm_key={exp['norm_key']!r}, "
             f"pos={exp['pos']!r} in {[_entry_to_comparable(e) for e in entries]}"
         )
         entry = matching[0]
-        assert [
-            (s.sense_label, s.gloss_en) for s in entry.senses
-        ] == [
+        assert [(s.sense_label, s.gloss_en) for s in entry.senses] == [
             (s["sense_label"], s["gloss_en"]) for s in exp["senses"]
         ], (
             f"[{record['id']}] Senses mismatch:\n"
@@ -197,9 +194,9 @@ class TestHomographResolution:
                 " :-- Seō dǣd.@mægeþ,mægþ",
             ),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         entries, _ = merger.merge(parsed)
         maegth_entries = [entry for entry in entries if entry.norm_key == "mægþ"]
         assert len(maegth_entries) == 3
@@ -274,7 +271,9 @@ class TestHomographResolution:
         pos_values = {e.pos for e in entries}
         assert BTPos.ADV in pos_values, "Expected adv entry"
         assert BTPos.PREP in pos_values, "Expected prep entry"
-        assert len(entries) == 2, f"Expected exactly 2 homograph entries, got {len(entries)}"
+        assert len(entries) == 2, (
+            f"Expected exactly 2 homograph entries, got {len(entries)}"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -331,13 +330,15 @@ class TestBareDeleClearsSenses:
                 "abitweonum@<B>a-bitweōnum</B>. <I>Dele</I>.@a-bi-tweonum,a-bitweonum",
             ),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         entries, edits = merger.merge(parsed)
         assert len(entries) == 1
         assert entries[0].norm_key == "abitweonum"
-        assert entries[0].senses == [], f"Expected empty senses after bare Dele, got {entries[0].senses}"
+        assert entries[0].senses == [], (
+            f"Expected empty senses after bare Dele, got {entries[0].senses}"
+        )
 
         bare_deles = [ed for ed in edits if ed.scope == "bare_dele"]
         assert bare_deles, "Expected at least one bare_dele audit record"
@@ -365,9 +366,9 @@ class TestDeleAndAdd:
                 " (1) fram:-- Ic ādyde hosp, Jos. 5, 9.@a-don",
             ),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         entries, _ = merger.merge(parsed)
         assert any(e.norm_key == "adon" for e in entries)
 
@@ -392,14 +393,16 @@ class TestEditorialUnknownRedistribution:
                 "abitweonum@<B>a-bitweōnum</B>. <I>Dele</I>.@a-bi-tweonum",
             ),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         # Before fix: would produce entry with senses from MAIN; with fix: senses cleared.
         entries, _edits = merger.merge(parsed)
         assert len(entries) == 1
         assert entries[0].pos == BTPos.PREP
-        assert entries[0].senses == [], "Redistribution must apply Dele to the MAIN entry"
+        assert entries[0].senses == [], (
+            "Redistribution must apply Dele to the MAIN entry"
+        )
 
     def test_follow_on_main_unknown_merged_into_known_pos(
         self,
@@ -419,9 +422,9 @@ class TestEditorialUnknownRedistribution:
                 "wundortacen@<B>wundor-tācen</B> <I>a miracle</I> :-- Nū oð þis.@wundor-tacen",
             ),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         entries, _ = merger.merge(parsed)
         assert len(entries) == 1
         assert entries[0].pos == BTPos.NOUN
@@ -447,9 +450,9 @@ class TestBTEditRecord:
             (10, "x@<B>x-wōrd;</B> <I>n. A word;</I> verbum :-- X.@x-word"),
             (11, "x@<B>x-wōrd</B>. <I>Dele</I>.@x-word"),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         _, edits = merger.merge(parsed)
         assert edits, "Expected at least one edit record"
         dele_records = [e for e in edits if e.scope == "bare_dele"]
@@ -477,9 +480,9 @@ class TestBTEditRecord:
                 " <B>I.</B> <I>to make bare, strip</I> :-- Stōwe rōde ābarude.@a-barian",
             ),
         ]
-        parsed = _parse_lines(parser, segmenter, [
-            {"line_no": ln, "text": raw} for ln, raw in lines_raw
-        ])
+        parsed = _parse_lines(
+            parser, segmenter, [{"line_no": ln, "text": raw} for ln, raw in lines_raw]
+        )
         _entries, edits = merger.merge(parsed)
         add_records = [e for e in edits if "add" in e.op.value]
         assert add_records, f"Expected add audit records, got {edits}"
@@ -507,7 +510,9 @@ class TestBTTargetResolver:
         assert resolver.slug_to_norm_key("a-bædan") == "abædan"
         assert resolver.slug_to_norm_key("abbod-rice,abbod") == "abbodrice"
 
-    def test_slug_to_norm_key_empty_returns_none(self, resolver: BTTargetResolver) -> None:
+    def test_slug_to_norm_key_empty_returns_none(
+        self, resolver: BTTargetResolver
+    ) -> None:
         assert resolver.slug_to_norm_key("") is None
 
     def test_merge_key_for_line(

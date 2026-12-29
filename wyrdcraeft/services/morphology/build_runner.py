@@ -304,9 +304,7 @@ def _resolve_progress_every(
     resolved = progress_every
     if resolved is None:
         resolved = (
-            settings.morphology_progress_every_words
-            if settings is not None
-            else 5
+            settings.morphology_progress_every_words if settings is not None else 5
         )
     if resolved <= 0:
         msg = "--progress-every must be a positive integer."

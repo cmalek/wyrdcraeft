@@ -595,10 +595,9 @@ class MorphologyQueryService:
         #: Active SQLAlchemy connection for morphology lookups.
         self._connection = self._engine.connect()
         #: Whether catalog tables support FK-backed morph-class joins.
-        self._catalog_join_available = (
-            _db_has_table(self._connection, "morph_classes")
-            and _forms_has_morph_class_id(self._connection)
-        )
+        self._catalog_join_available = _db_has_table(
+            self._connection, "morph_classes"
+        ) and _forms_has_morph_class_id(self._connection)
 
     def lookup_by_lemma(self, lemma: str, limit: int = 200) -> list[QueryFormRow]:
         """
@@ -619,10 +618,16 @@ class MorphologyQueryService:
 
         """
         lemma_key = _normalize_key(lemma)
-        rows = self._connection.execute(
-            text(_lemma_lookup_sql(include_catalog_join=self._catalog_join_available)),
-            {"lemma_key": lemma_key, "limit": max(1, limit)},
-        ).mappings().all()
+        rows = (
+            self._connection.execute(
+                text(
+                    _lemma_lookup_sql(include_catalog_join=self._catalog_join_available)
+                ),
+                {"lemma_key": lemma_key, "limit": max(1, limit)},
+            )
+            .mappings()
+            .all()
+        )
         return _project_query_rows(rows)
 
     def lookup_by_form(self, form: str, limit: int = 200) -> list[QueryFormRow]:
@@ -643,10 +648,16 @@ class MorphologyQueryService:
 
         """
         form_key = _normalize_key(form)
-        rows = self._connection.execute(
-            text(_form_lookup_sql(include_catalog_join=self._catalog_join_available)),
-            {"form_key": form_key, "limit": max(1, limit)},
-        ).mappings().all()
+        rows = (
+            self._connection.execute(
+                text(
+                    _form_lookup_sql(include_catalog_join=self._catalog_join_available)
+                ),
+                {"form_key": form_key, "limit": max(1, limit)},
+            )
+            .mappings()
+            .all()
+        )
         return _project_query_rows(rows)
 
     def lookup_dictionary_entries(

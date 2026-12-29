@@ -717,9 +717,7 @@ def promote_entry_gender_from_senses(
     if len(senses) != 1:
         return entry_genders
     gender_tags = [
-        tag
-        for tag in senses[0].grammatical_context
-        if tag in _GRAM_GENDER_TO_BT
+        tag for tag in senses[0].grammatical_context if tag in _GRAM_GENDER_TO_BT
     ]
     if len(gender_tags) != 1:
         return entry_genders

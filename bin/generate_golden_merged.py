@@ -7,6 +7,7 @@ Run from the repository root:
 This script parses selected BT lines through the full Phase-01..04 pipeline
 and serialises the resulting BTConsolidatedEntry objects to JSONL.
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -467,6 +468,7 @@ def _parse_and_segment(
     if parsed.skip_reason is None and parsed.raw_line is not None:
         # Attach senses via dataclass replace
         import dataclasses
+
         senses = segmenter.segment_parsed_line(parsed.raw_line.raw_text).senses
         parsed = dataclasses.replace(parsed, senses=senses)
     return parsed
@@ -482,8 +484,7 @@ def _entry_to_dict(entry: object) -> dict:
         "genders": list(entry.genders),
         "variants": list(entry.variants),
         "senses": [
-            {"sense_label": s.sense_label, "gloss_en": s.gloss_en}
-            for s in entry.senses
+            {"sense_label": s.sense_label, "gloss_en": s.gloss_en} for s in entry.senses
         ],
         "etymology": entry.etymology,
         "see_also": list(entry.see_also),
@@ -496,7 +497,9 @@ def main() -> None:
     segmenter = BTSenseSegmenter()
     merger = BTEditorialMerger()
 
-    output_path = PROJECT_ROOT / "tests" / "fixtures" / "dictionary" / "golden_merged.jsonl"
+    output_path = (
+        PROJECT_ROOT / "tests" / "fixtures" / "dictionary" / "golden_merged.jsonl"
+    )
 
     records = []
     for group_id, line_specs in _SELECTED_GROUPS.items():
@@ -509,11 +512,13 @@ def main() -> None:
 
         entries, _ = merger.merge(parsed_lines)
         for entry in entries:
-            records.append({
-                "id": group_id,
-                "source_lines": source_lines,
-                "expected": _entry_to_dict(entry),
-            })
+            records.append(
+                {
+                    "id": group_id,
+                    "source_lines": source_lines,
+                    "expected": _entry_to_dict(entry),
+                }
+            )
 
     with open(output_path, "w", encoding="utf-8") as f:
         for rec in records:

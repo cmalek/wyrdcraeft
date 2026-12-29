@@ -104,4 +104,3 @@ def cli_context(mock_settings, mock_console):
         "console": mock_console,
         "output": "table",
     }
-

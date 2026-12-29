@@ -549,7 +549,6 @@ def _run_final_fallback_pass(nouns: list[Word], words: list[Word]) -> None:
             _apply_final_fallback(word, words[i])
 
 
-
 def set_noun_paradigm(word_pool: WordPool, *, enable_r_stem_nouns: bool) -> None:
     """
     Set the noun paradigm.

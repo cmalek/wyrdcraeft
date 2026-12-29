@@ -41,9 +41,13 @@ def test_parse_colon_separated_lang_chain() -> None:
     display = parse_etymology_text(
         "[<I>O. Sax.</I> ā-dēlian: <I>O. H. Ger.</I> ar-teilen <I>distinguere, decernere, judicare.</I>]"
     )
-    assert any(row.lang_source == "O. Sax." and row.word == "ā-dēlian" for row in display.references)
     assert any(
-        row.lang_source == "O. H. Ger." and row.word == "ar-teilen" for row in display.references
+        row.lang_source == "O. Sax." and row.word == "ā-dēlian"
+        for row in display.references
+    )
+    assert any(
+        row.lang_source == "O. H. Ger." and row.word == "ar-teilen"
+        for row in display.references
     )
 
 

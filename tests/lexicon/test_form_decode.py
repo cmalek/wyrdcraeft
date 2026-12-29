@@ -100,7 +100,9 @@ def test_normalized_query_at_affix_requires_start_or_end() -> None:
     assert not normalized_query_at_affix("iraland", "mod")
 
 
-def test_build_morphology_table_sorts_adjectives_by_degree_inflection_and_case() -> None:
+def test_build_morphology_table_sorts_adjectives_by_degree_inflection_and_case() -> (
+    None
+):
     table = build_morphology_table(
         [
             ("wīde", "CoPlFeNo", "", "", "", "wide", "weak"),
@@ -109,9 +111,27 @@ def test_build_morphology_table_sorts_adjectives_by_degree_inflection_and_case()
         ],
         wordclass="adjective",
     )
-    assert table.rows[0][1:] == ("positive", "strong", "nominative", "masculine", "singular")
-    assert table.rows[1][1:] == ("positive", "strong", "accusative", "masculine", "singular")
-    assert table.rows[2][1:] == ("comparative", "weak", "nominative", "feminine", "plural")
+    assert table.rows[0][1:] == (
+        "positive",
+        "strong",
+        "nominative",
+        "masculine",
+        "singular",
+    )
+    assert table.rows[1][1:] == (
+        "positive",
+        "strong",
+        "accusative",
+        "masculine",
+        "singular",
+    )
+    assert table.rows[2][1:] == (
+        "comparative",
+        "weak",
+        "nominative",
+        "feminine",
+        "plural",
+    )
 
 
 def test_build_morphology_table_fills_inflection_from_morph_class_label() -> None:

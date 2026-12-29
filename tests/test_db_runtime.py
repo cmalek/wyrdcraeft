@@ -116,7 +116,9 @@ def test_pre_alembic_canonical_db_resets_before_real_initial_migration(
         runtime.ensure_ready()
 
     with sqlite3.connect(runtime.db_path) as connection:
-        revision = connection.execute("SELECT version_num FROM alembic_version").fetchone()
+        revision = connection.execute(
+            "SELECT version_num FROM alembic_version"
+        ).fetchone()
         forms_columns = {
             str(row[1])
             for row in connection.execute("PRAGMA table_info(forms)").fetchall()
@@ -158,7 +160,9 @@ def test_legacy_morphology_db_creates_fresh_canonical_db_with_real_migration(
         runtime.ensure_ready()
 
     with sqlite3.connect(runtime.db_path) as connection:
-        revision = connection.execute("SELECT version_num FROM alembic_version").fetchone()
+        revision = connection.execute(
+            "SELECT version_num FROM alembic_version"
+        ).fetchone()
         forms_columns = {
             str(row[1])
             for row in connection.execute("PRAGMA table_info(forms)").fetchall()
@@ -314,7 +318,9 @@ def test_non_interactive_invocation_keeps_backup_and_prints_reminder(
     runtime.ensure_ready()
 
     assert backup_path.exists()
-    assert any("Found backup database from 2026-06-30" in message for message in messages)
+    assert any(
+        "Found backup database from 2026-06-30" in message for message in messages
+    )
 
 
 def test_interactive_prompt_matches_locked_wording_and_deletes_backup(

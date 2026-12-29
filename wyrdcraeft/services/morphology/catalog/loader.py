@@ -204,9 +204,7 @@ class MorphologyCatalogLoader:
             raise ValueError(msg)
 
         for index, source in enumerate(payload["sources"]):
-            missing_source = [
-                key for key in _REQUIRED_SOURCE_KEYS if key not in source
-            ]
+            missing_source = [key for key in _REQUIRED_SOURCE_KEYS if key not in source]
             if missing_source:
                 msg = (
                     f"Fixture source row {index} missing required keys: "
@@ -221,8 +219,7 @@ class MorphologyCatalogLoader:
             ]
             if missing_class:
                 msg = (
-                    f"Morph class {class_key!r} missing required keys: "
-                    f"{missing_class}"
+                    f"Morph class {class_key!r} missing required keys: {missing_class}"
                 )
                 raise ValueError(msg)
 

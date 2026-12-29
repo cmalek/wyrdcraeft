@@ -97,17 +97,21 @@ class DefinitionLineCache:
             does not exist.
 
         """
-        row = self._connection.execute(
-            text(
-                """
+        row = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT e.definition_line_cache AS cached_line, p.code AS pos
                 FROM bt_entries e
                 JOIN parts_of_speech p ON p.id = e.pos_id
                 WHERE e.id = :entry_id
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().first()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .first()
+        )
         if row is None:
             return ""
         if row["cached_line"] is not None:
@@ -128,16 +132,20 @@ class DefinitionLineCache:
             then ``order_index`` and ``id``.
 
         """
-        rows = self._connection.execute(
-            text(
-                """
+        rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT gloss_en, sense_path FROM bt_senses
                 WHERE entry_id = :entry_id
                 ORDER BY order_index ASC, id ASC
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().all()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .all()
+        )
         ordered = sorted(
             rows, key=lambda row: sense_path_sort_key(str(row["sense_path"]))
         )

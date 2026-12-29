@@ -22,10 +22,7 @@ _CORPUS_SAMPLE = (
     / "corpus_sample.txt"
 )
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -246,7 +243,9 @@ def _load_warnings(path: Path) -> list[dict[str, object]]:
     ]
 
 
-def _run_index_with_warnings(source: Path, temp_dir: Path) -> tuple[dict[str, object], list[dict[str, object]], Path]:
+def _run_index_with_warnings(
+    source: Path, temp_dir: Path
+) -> tuple[dict[str, object], list[dict[str, object]], Path]:
     index_db = temp_dir / DICTIONARY_INDEX_FILENAME
     if not index_db.exists():
         _seed_forms_table(index_db, row_count=1)

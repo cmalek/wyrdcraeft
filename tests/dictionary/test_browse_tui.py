@@ -42,12 +42,11 @@ from wyrdcraeft.services.morphology.catalog.loader import MorphologyCatalogLoade
 if TYPE_CHECKING:
     from textual.widget import Widget
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -299,7 +298,9 @@ def test_shell_create_app_wires_query_service(lexicon_source_db: Path) -> None:
 
 
 @pytest.mark.anyio
-async def test_shell_layout_exposes_search_and_two_panes(lexicon_source_db: Path) -> None:
+async def test_shell_layout_exposes_search_and_two_panes(
+    lexicon_source_db: Path,
+) -> None:
     app = create_dictionary_browse_app(lexicon_source_db)
     try:
         async with app.run_test():
@@ -371,9 +372,7 @@ def _table_text(table: DataTable) -> str:
 
     """
     return " ".join(
-        str(cell)
-        for row_key in table.rows
-        for cell in table.get_row(row_key)
+        str(cell) for row_key in table.rows for cell in table.get_row(row_key)
     )
 
 
@@ -554,9 +553,9 @@ async def test_results_row_dims_headword_hyphen(lexicon_source_db: Path) -> None
             content = headword.render()
             assert isinstance(content, Content)
             hyphen = 3
-            assert any(
-                span.start <= hyphen < span.end for span in content.spans
-            ), "hyphen inside the headword is drawn dim"
+            assert any(span.start <= hyphen < span.end for span in content.spans), (
+                "hyphen inside the headword is drawn dim"
+            )
             assert not any(span.start <= 0 < span.end for span in content.spans)
     finally:
         app.query_service.close()
@@ -750,7 +749,9 @@ async def test_browse_wright_section_selection_opens_ingested_text_modal(
             await pilot.pause()
 
             modal_screen = app.screen_stack[-1]
-            modal_text = _static_text(modal_screen.query_one("#wright-modal-text", Static))
+            modal_text = _static_text(
+                modal_screen.query_one("#wright-modal-text", Static)
+            )
             assert "Representative ingested Wright paragraph" in modal_text
 
             await pilot.press("escape")
@@ -785,7 +786,9 @@ async def test_browse_wright_section_selection_shows_not_ingested_message(
             await pilot.pause()
 
             modal_screen = app.screen_stack[-1]
-            modal_text = _static_text(modal_screen.query_one("#wright-modal-text", Static))
+            modal_text = _static_text(
+                modal_screen.query_one("#wright-modal-text", Static)
+            )
             assert (
                 "Wright § 334 text not ingested — run dictionary ingest-wright-text"
                 in modal_text
@@ -1474,8 +1477,7 @@ def _key_value_rows(app: DictionaryBrowseApp) -> dict[str, Static]:
     values = list(app.query("#entry-keyvalues .kv-value").results(Static))
     assert len(labels) == len(values)
     return {
-        _static_text(label): value
-        for label, value in zip(labels, values, strict=True)
+        _static_text(label): value for label, value in zip(labels, values, strict=True)
     }
 
 
@@ -1525,7 +1527,9 @@ async def test_entry_column_sections_in_order(lexicon_source_db: Path) -> None:
 async def test_entry_banner_is_pinned_outside_the_scrolling_column(
     lexicon_source_db: Path,
 ) -> None:
-    _insert_entry(lexicon_source_db, headword="bannerword", pos="noun", summary_sense="x")
+    _insert_entry(
+        lexicon_source_db, headword="bannerword", pos="noun", summary_sense="x"
+    )
     app = create_dictionary_browse_app(lexicon_source_db)
     try:
         async with app.run_test() as pilot:
@@ -1535,7 +1539,9 @@ async def test_entry_banner_is_pinned_outside_the_scrolling_column(
             assert column not in banner.ancestors
             assert banner not in column.ancestors
             assert banner.region.bottom <= column.region.y
-            assert _static_text(app.query_one("#entry-headword", Static)) == "bannerword"
+            assert (
+                _static_text(app.query_one("#entry-headword", Static)) == "bannerword"
+            )
             tag = app.query_one("#entry-pos-tag", Static)
             assert _static_text(tag) == "noun"
             assert tag.has_class("pos-tag")
@@ -1567,7 +1573,9 @@ async def test_entry_without_etymology_has_no_etymology_section(
 async def test_unknown_pos_entry_has_no_class_row_and_no_forms_section(
     lexicon_source_db: Path,
 ) -> None:
-    _insert_entry(lexicon_source_db, headword="wāwā", pos="unknown", summary_sense="woe!")
+    _insert_entry(
+        lexicon_source_db, headword="wāwā", pos="unknown", summary_sense="woe!"
+    )
     app = create_dictionary_browse_app(lexicon_source_db)
     try:
         async with app.run_test() as pilot:
@@ -1614,7 +1622,9 @@ async def test_preposition_has_no_forms_section_or_label(
 
 @pytest.mark.anyio
 async def test_unclassified_class_row_is_dim(lexicon_source_db: Path) -> None:
-    _insert_entry(lexicon_source_db, headword="unclassed", pos="noun", summary_sense="x")
+    _insert_entry(
+        lexicon_source_db, headword="unclassed", pos="noun", summary_sense="x"
+    )
     app = create_dictionary_browse_app(lexicon_source_db)
     try:
         async with app.run_test() as pilot:
@@ -1899,7 +1909,9 @@ def _seed_classed_forms(
         connection.commit()
 
 
-def _seed_verb(db_path: Path, headword: str, forms: tuple[tuple[str, str], ...]) -> None:
+def _seed_verb(
+    db_path: Path, headword: str, forms: tuple[tuple[str, str], ...]
+) -> None:
     """Insert one verb entry with one sense and the given linked forms."""
     _insert_entry(db_path, headword=headword, pos="verb", summary_sense="to hold")
     _seed_forms(db_path, headword=headword, pos="verb", forms=forms)
@@ -2241,7 +2253,9 @@ async def test_switch_keys_act_only_when_axis_has_two_values(
 
 
 @pytest.mark.anyio
-async def test_reselecting_an_entry_resets_the_selection(lexicon_source_db: Path) -> None:
+async def test_reselecting_an_entry_resets_the_selection(
+    lexicon_source_db: Path,
+) -> None:
     _seed_adjective(lexicon_source_db)
     _seed_verb(
         lexicon_source_db,
@@ -2295,7 +2309,9 @@ async def test_flat_section_shows_one_wrapped_list_and_no_headers(
     lexicon_source_db: Path,
 ) -> None:
     forms = tuple(f"testhwa{index:02d}" for index in range(15))
-    _insert_entry(lexicon_source_db, headword="testhwa", pos="pronoun", summary_sense="who")
+    _insert_entry(
+        lexicon_source_db, headword="testhwa", pos="pronoun", summary_sense="who"
+    )
     _seed_forms(
         lexicon_source_db,
         headword="testhwa",
@@ -2322,7 +2338,9 @@ async def test_flat_section_shows_one_wrapped_list_and_no_headers(
 
 @pytest.mark.anyio
 async def test_pronoun_singular_plural_switch(lexicon_source_db: Path) -> None:
-    _insert_entry(lexicon_source_db, headword="testhe", pos="pronoun", summary_sense="he")
+    _insert_entry(
+        lexicon_source_db, headword="testhe", pos="pronoun", summary_sense="he"
+    )
     _seed_forms(
         lexicon_source_db,
         headword="testhe",
@@ -2357,7 +2375,9 @@ async def test_pronoun_singular_plural_switch(lexicon_source_db: Path) -> None:
 
 def _insert_copyme(db_path: Path) -> None:
     """Insert ``copyme``, whose definition line is ``time, date``."""
-    _insert_entry(db_path, headword="copyme", pos="noun", summary_sense="time; time; date")
+    _insert_entry(
+        db_path, headword="copyme", pos="noun", summary_sense="time; time; date"
+    )
 
 
 def _insert_twins(db_path: Path) -> None:
@@ -2464,7 +2484,9 @@ async def test_slash_in_search_input_types_a_slash(lexicon_source_db: Path) -> N
 @pytest.mark.anyio
 async def test_ctrl_c_shows_textual_default_notice(lexicon_source_db: Path) -> None:
     own_bindings = [
-        binding for binding in DictionaryBrowseApp.BINDINGS if isinstance(binding, Binding)
+        binding
+        for binding in DictionaryBrowseApp.BINDINGS
+        if isinstance(binding, Binding)
     ]
     assert not any(binding.action == "help_quit" for binding in own_bindings)
     assert not any("ctrl+c" in binding.key for binding in own_bindings)
@@ -2508,7 +2530,9 @@ async def test_copy_button_copies_the_same_line(lexicon_source_db: Path) -> None
 
 @pytest.mark.anyio
 async def test_copy_disabled_without_definition_line(lexicon_source_db: Path) -> None:
-    _insert_entry(lexicon_source_db, headword="emptygloss", pos="noun", summary_sense="")
+    _insert_entry(
+        lexicon_source_db, headword="emptygloss", pos="noun", summary_sense=""
+    )
     app = create_dictionary_browse_app(lexicon_source_db)
     try:
         async with app.run_test() as pilot:
@@ -2703,7 +2727,9 @@ async def test_copy_uses_definition_line_cache_order(lexicon_source_db: Path) ->
 
 
 @pytest.mark.anyio
-async def test_filled_line_does_not_restore_a_stale_hit(lexicon_source_db: Path) -> None:
+async def test_filled_line_does_not_restore_a_stale_hit(
+    lexicon_source_db: Path,
+) -> None:
     app = create_dictionary_browse_app(lexicon_source_db)
     try:
         async with app.run_test() as pilot:
@@ -2714,7 +2740,9 @@ async def test_filled_line_does_not_restore_a_stale_hit(lexicon_source_db: Path)
             current = dataclass_replace(row.hit, headword="fresh", definition_line=None)
             app._main_hits = [current]
             app._apply_definition_line(row, "filled")
-            assert app._main_hits == [dataclass_replace(current, definition_line="filled")]
+            assert app._main_hits == [
+                dataclass_replace(current, definition_line="filled")
+            ]
     finally:
         app.query_service.close()
 

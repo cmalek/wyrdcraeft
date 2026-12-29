@@ -17,10 +17,7 @@ from wyrdcraeft.services.morphology.generation.sinks import (
 from wyrdcraeft.services.morphology.session import GeneratorSession
 
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 

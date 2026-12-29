@@ -47,19 +47,14 @@ def test_clean_headwords_lowercases_first_bold_and_backups(tmp_path) -> None:
 
     cleaned_lines = source_path.read_text(encoding="utf-8").splitlines()
     assert cleaned_lines[0].startswith("beon@<B>beōn</B>")
-    assert cleaned_lines[1] == (
-        "adon@<B>a-dōn;</B> <I>p.</I> -dyde;@a-don"
-    )
-    assert cleaned_lines[2] == (
-        "abban dun@<B>Abban dūn,</B> e; <I>f.</I>@abban dun"
-    )
+    assert cleaned_lines[1] == ("adon@<B>a-dōn;</B> <I>p.</I> -dyde;@a-don")
+    assert cleaned_lines[2] == ("abban dun@<B>Abban dūn,</B> e; <I>f.</I>@abban dun")
 
 
 def test_clean_headwords_leaves_later_bold_tags_unchanged(tmp_path) -> None:
     source_path = tmp_path / "oe_bt.txt"
     original_text = (
-        "abiddan@<B>ā-biddan</B>. <I>Add:</I> <B>I</B>. "
-        "<I>to pray</I>@abiddan\n"
+        "abiddan@<B>ā-biddan</B>. <I>Add:</I> <B>I</B>. <I>to pray</I>@abiddan\n"
     )
     source_path.write_text(original_text, encoding="utf-8")
 

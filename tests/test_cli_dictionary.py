@@ -18,10 +18,7 @@ from wyrdcraeft.services.dictionary.resources import (
 )
 
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parent
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parent / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -102,7 +99,9 @@ def _insert_form(
     )
 
 
-def _fetch_form_entry_id(connection: sqlite3.Connection, *, normalized_title: str) -> int | None:
+def _fetch_form_entry_id(
+    connection: sqlite3.Connection, *, normalized_title: str
+) -> int | None:
     row = connection.execute(
         "SELECT entry_id FROM forms WHERE normalized_title = ?",
         (normalized_title,),
@@ -267,7 +266,9 @@ def test_dictionary_query_json_output(
     )
     assert lookup_result.exit_code == 0, lookup_result.output
     json_start = next(
-        index for index, line in enumerate(lookup_result.output.splitlines()) if line.startswith("[")
+        index
+        for index, line in enumerate(lookup_result.output.splitlines())
+        if line.startswith("[")
     )
     payload = json.loads("\n".join(lookup_result.output.splitlines()[json_start:]))
     assert payload[0]["norm_key"] == "abbad"
@@ -516,7 +517,10 @@ def test_dictionary_query_missing_morphology_db_fails(
     )
 
     assert result.exit_code != 0
-    assert "missing required source tables: bt_entries, bt_senses, bt_variants" in result.output
+    assert (
+        "missing required source tables: bt_entries, bt_senses, bt_variants"
+        in result.output
+    )
     assert "wyrdcraeft dictionary build" in result.output
     assert "wyrdcraeft morphology build" not in result.output
 

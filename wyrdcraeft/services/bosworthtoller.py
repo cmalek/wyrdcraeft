@@ -108,9 +108,7 @@ def parse_bt_search_entries(html: str) -> list[BTSearchEntry]:
 
         pos_node = card.select_one(".btd--search-entry-wordclass")
         pos = (
-            _collapse_whitespace(pos_node.get_text(" ", strip=True))
-            if pos_node
-            else ""
+            _collapse_whitespace(pos_node.get_text(" ", strip=True)) if pos_node else ""
         )
         if pos.startswith("(") and pos.endswith(")"):
             pos = pos[1:-1].strip()

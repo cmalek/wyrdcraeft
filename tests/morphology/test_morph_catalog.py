@@ -21,7 +21,9 @@ from wyrdcraeft.models.sqlalchemy import Form
 from wyrdcraeft.paths import CANONICAL_DB_FILENAME
 from wyrdcraeft.services.morphology.catalog.loader import MorphologyCatalogLoader
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 MORPHOLOGY_DATA_DIR = (
     Path(__file__).resolve().parents[2] / "wyrdcraeft" / "etc" / "morphology"
 )
@@ -62,8 +64,7 @@ def test_lemma_morph_class_migration_applies_on_empty_db(tmp_path: Path) -> None
             )
         }
         morph_class_columns = {
-            row[1]
-            for row in connection.execute("PRAGMA table_info(morph_classes)")
+            row[1] for row in connection.execute("PRAGMA table_info(morph_classes)")
         }
 
     assert "lemma_morph_classes" in table_names
@@ -200,9 +201,7 @@ def test_morphology_build_populates_form_foreign_keys_for_known_lemma(
                 select(PartOfSpeech.id).where(PartOfSpeech.code == "verb"),
             ).scalar_one()
             form_row = connection.execute(
-                select(Form)
-                .where(Form.normalized_title == "āǣþan")
-                .limit(1),
+                select(Form).where(Form.normalized_title == "āǣþan").limit(1),
             ).one()
     finally:
         engine.dispose()

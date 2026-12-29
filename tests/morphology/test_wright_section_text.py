@@ -20,7 +20,9 @@ from wyrdcraeft.services.morphology.catalog.wright_text import (
     parse_wright_sections_from_path,
 )
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 SECTION_334_SNIPPET = (
     Path(__file__).resolve().parents[1] / "fixtures" / "morphology" / "wright_nouns.md"
 )
@@ -160,5 +162,7 @@ def test_lookup_wright_section_text_returns_stored_value(catalog_db) -> None:
 
     query_service = MorphologyCatalogQueryService(engine)
 
-    assert query_service.lookup_wright_section_text(334) == "§ 334. Stored paragraph text."
+    assert (
+        query_service.lookup_wright_section_text(334) == "§ 334. Stored paragraph text."
+    )
     assert query_service.lookup_wright_section_text(9999) is None

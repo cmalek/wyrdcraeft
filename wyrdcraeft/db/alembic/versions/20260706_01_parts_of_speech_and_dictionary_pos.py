@@ -45,6 +45,8 @@ _BT_TO_CANONICAL_POS: dict[str, str] = {
     "indecl": "indeclinable",
     "unknown": "unknown",
 }
+
+
 def upgrade() -> None:
     """
     Seed POS lookup tables and convert product tables to POS foreign keys.

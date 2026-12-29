@@ -65,9 +65,7 @@ class BTSourceBlock:
 
         """
         line_nos = [
-            line.raw_line.line_no
-            for line in self.lines
-            if line.raw_line is not None
+            line.raw_line.line_no for line in self.lines if line.raw_line is not None
         ]
         return max(line_nos, default=0)
 

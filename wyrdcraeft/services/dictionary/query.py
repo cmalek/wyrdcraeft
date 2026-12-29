@@ -288,9 +288,7 @@ def _sense_from_row(sense_row: Mapping[str, object]) -> BTSense:
         sense_path=sense_path,
         parent_path=parent_path,
         source_label_raw=source_label_raw,
-        source_fragment_raw=str(
-            sense_row.get("source_fragment_raw") or gloss_en
-        ),
+        source_fragment_raw=str(sense_row.get("source_fragment_raw") or gloss_en),
         prefix_fragment_raw=str(sense_row.get("prefix_fragment_raw") or ""),
         modifiers=_json_tuple(
             None
@@ -507,31 +505,39 @@ class BTQueryService:
 
         """
         if pos_filter is not None:
-            direct_rows = self._connection.execute(
-                text(
-                    """
+            direct_rows = (
+                self._connection.execute(
+                    text(
+                        """
                     SELECT e.id
                     FROM bt_entries e
                     JOIN parts_of_speech p ON p.id = e.pos_id
                     WHERE e.norm_key = :lookup_key AND p.code = :pos_filter
                     ORDER BY e.norm_key, p.code, e.entry_order, e.id
                     """
-                ),
-                {"lookup_key": lookup_key, "pos_filter": pos_filter},
-            ).mappings().all()
+                    ),
+                    {"lookup_key": lookup_key, "pos_filter": pos_filter},
+                )
+                .mappings()
+                .all()
+            )
         else:
-            direct_rows = self._connection.execute(
-                text(
-                    """
+            direct_rows = (
+                self._connection.execute(
+                    text(
+                        """
                     SELECT e.id
                     FROM bt_entries e
                     JOIN parts_of_speech p ON p.id = e.pos_id
                     WHERE e.norm_key = :lookup_key
                     ORDER BY e.norm_key, p.code, e.entry_order, e.id
                     """
-                ),
-                {"lookup_key": lookup_key},
-            ).mappings().all()
+                    ),
+                    {"lookup_key": lookup_key},
+                )
+                .mappings()
+                .all()
+            )
         entry_ids = [int(row["id"]) for row in direct_rows]
         if entry_ids:
             return entry_ids
@@ -551,9 +557,10 @@ class BTQueryService:
             return []
 
         if pos_filter is not None:
-            variant_rows = self._connection.execute(
-                text(
-                    """
+            variant_rows = (
+                self._connection.execute(
+                    text(
+                        """
                     SELECT v.entry_id, v.spelling_raw
                     FROM bt_variants v
                     JOIN bt_entries e ON e.id = v.entry_id
@@ -561,19 +568,26 @@ class BTQueryService:
                     WHERE p.code = :pos_filter
                     ORDER BY v.entry_id
                     """
-                ),
-                {"pos_filter": pos_filter},
-            ).mappings().all()
+                    ),
+                    {"pos_filter": pos_filter},
+                )
+                .mappings()
+                .all()
+            )
         else:
-            variant_rows = self._connection.execute(
-                text(
-                    """
+            variant_rows = (
+                self._connection.execute(
+                    text(
+                        """
                     SELECT v.entry_id, v.spelling_raw
                     FROM bt_variants v
                     ORDER BY v.entry_id
                     """
+                    )
                 )
-            ).mappings().all()
+                .mappings()
+                .all()
+            )
 
         matched: list[int] = []
         seen: set[int] = set()
@@ -599,9 +613,10 @@ class BTQueryService:
             Consolidated dictionary record with ordered senses and variants.
 
         """
-        row = self._connection.execute(
-            text(
-                """
+        row = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT
                     e.norm_key,
                     e.headword,
@@ -616,16 +631,20 @@ class BTQueryService:
                 JOIN parts_of_speech p ON p.id = e.pos_id
                 WHERE e.id = :entry_id
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().first()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .first()
+        )
         if row is None:
             msg = f"bt_entries row {entry_id} not found"
             raise LookupError(msg)
 
-        sense_rows = self._connection.execute(
-            text(
-                """
+        sense_rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT
                     sense_label,
                     gloss_en,
@@ -642,22 +661,29 @@ class BTQueryService:
                 WHERE entry_id = :entry_id
                 ORDER BY order_index ASC, id ASC
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().all()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .all()
+        )
         senses = [_sense_from_row(dict(sense_row)) for sense_row in sense_rows]
         senses.sort(key=lambda sense: sense_path_sort_key(sense.sense_path))
-        variant_rows = self._connection.execute(
-            text(
-                """
+        variant_rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT spelling_raw
                 FROM bt_variants
                 WHERE entry_id = :entry_id
                 ORDER BY spelling_raw ASC, rowid ASC
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().all()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .all()
+        )
 
         headword = str(row["headword"])
         pos = _bt_pos_from_code(str(row["pos_code"]))

@@ -197,9 +197,7 @@ def test_verb_paradigm_takes_priority_over_adj_in_bracket(
 
 def test_multi_gender_abbad_line(extractor: BTPosGenderExtractor) -> None:
     """Abbad line with m: and m. returns masculine noun once."""
-    fragment = (
-        "abbod, abbud, abbot, es; <I>m:</I> abboda, an; <I>m. An abbot;</I>"
-    )
+    fragment = "abbod, abbud, abbot, es; <I>m:</I> abboda, an; <I>m. An abbot;</I>"
     result = extractor.extract(fragment)
     assert result.pos == BTPos.NOUN
     assert result.genders == (BTGender.M,)

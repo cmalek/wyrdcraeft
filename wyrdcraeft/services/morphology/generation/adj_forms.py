@@ -113,6 +113,7 @@ _SP_STRONG_CASE_ENDINGS: Final[tuple[tuple[str, str], ...]] = (
     ("PlFeDa", "um"),
 )
 
+
 def _matches_manig(word: Word, paradigm: str) -> bool:
     """
     Check whether ``paradigm``/``word`` select the strong ``māniġ`` block.
@@ -210,6 +211,7 @@ def _dedupe_preserve_first(values: Iterable[str]) -> list[str]:
             unique.append(value)
     return unique
 
+
 def _perl_hash_order(values: list[str]) -> list[str]:
     """
     Return deterministic title ordering without Perl runtime dependency.
@@ -234,6 +236,7 @@ def _perl_hash_order(values: list[str]) -> list[str]:
 
     """
     return _dedupe_preserve_first(values)
+
 
 def _form_from_parts(form_parts: str) -> str:
     r"""
@@ -419,11 +422,7 @@ def _emit_weak_degree_forms(  # noqa: PLR0913
 
     """
     for variant_index, base in enumerate(title_array):
-        prob = (
-            variant_index
-            if prob_mode == "variant"
-            else abs(variant_index - 2)
-        )
+        prob = variant_index if prob_mode == "variant" else abs(variant_index - 2)
         run_state.perl_probability = prob
         for form_index, (case, ending) in enumerate(_WEAK_DEGREE_CASE_ENDINGS):
             formhash["function"] = f"{degree_prefix}{case}"

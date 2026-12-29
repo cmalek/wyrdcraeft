@@ -69,7 +69,16 @@ def test_morphology_query_requires_exactly_one_lookup_mode(runner, tmp_path) -> 
     db_path.write_text("", encoding="utf-8")
     result = runner.invoke(
         cli,
-        ["morphology", "query", "--db", str(db_path), "--lemma", "foo", "--form", "bar"],
+        [
+            "morphology",
+            "query",
+            "--db",
+            str(db_path),
+            "--lemma",
+            "foo",
+            "--form",
+            "bar",
+        ],
     )
     assert result.exit_code != 0
     assert "Provide exactly one of --lemma or --form." in result.output

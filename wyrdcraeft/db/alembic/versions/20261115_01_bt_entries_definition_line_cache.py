@@ -22,8 +22,7 @@ depends_on: str | tuple[str, ...] | None = None
 
 #: SQL that nulls one entry's cached line; ``{ref}`` is ``NEW`` or ``OLD``.
 _CLEAR_SQL = (
-    "UPDATE bt_entries SET definition_line_cache = NULL "
-    "WHERE id = {ref}.entry_id;"
+    "UPDATE bt_entries SET definition_line_cache = NULL WHERE id = {ref}.entry_id;"
 )
 
 #: Trigger name to ``CREATE TRIGGER`` body, in creation order.

@@ -268,9 +268,7 @@ class BTEditorialMerger:
         self._absorb_main_follow_ons(entry, mains[1:])
         audit: list[BTEditRecord] = []
         if substitute_seed:
-            audit.extend(
-                self._substitute_op.apply(entry, seed, all_blocks, block)
-            )
+            audit.extend(self._substitute_op.apply(entry, seed, all_blocks, block))
         for ln in substitutes:
             if ln.raw_line is not None:
                 audit.extend(self._substitute_op.apply(entry, ln, all_blocks, block))
@@ -306,9 +304,7 @@ class BTEditorialMerger:
             Matching parsed lines.
 
         """
-        return [
-            ln for ln in sorted_lines if ln.raw_line and ln.raw_line.kind == kind
-        ]
+        return [ln for ln in sorted_lines if ln.raw_line and ln.raw_line.kind == kind]
 
     @staticmethod
     def _pick_seed(
@@ -342,9 +338,7 @@ class BTEditorialMerger:
         return None, False, substitutes, adds
 
     @staticmethod
-    def _new_entry(
-        block: BTSourceBlock, seed: ParsedBTLine
-    ) -> BTConsolidatedEntry:
+    def _new_entry(block: BTSourceBlock, seed: ParsedBTLine) -> BTConsolidatedEntry:
         """
         Construct the consolidated entry from the seed line and block.
 
@@ -498,8 +492,7 @@ class BTEditorialMerger:
 
         """
         entry_map = {
-            (entry.norm_key, entry.pos, entry.entry_order): entry
-            for entry in entries
+            (entry.norm_key, entry.pos, entry.entry_order): entry for entry in entries
         }
         fallback_map: dict[tuple[str, BTPos], BTConsolidatedEntry] = {}
         for entry in entries:
@@ -532,9 +525,7 @@ class BTEditorialMerger:
 
         _ = entry_map
 
-    def _extract_cross_ref_targets(
-        self, body: str
-    ) -> list[tuple[str, str]]:
+    def _extract_cross_ref_targets(self, body: str) -> list[tuple[str, str]]:
         """
         Extract cross-reference target names from a BT line body.
 

@@ -309,9 +309,7 @@ def format_etymology_display(display: EtymologyDisplay) -> str:
         lines.append(display.unparsed[0])
     if display.references:
         lines.extend(
-            f"Note: {fragment}"
-            for fragment in display.unparsed
-            if display.references
+            f"Note: {fragment}" for fragment in display.unparsed if display.references
         )
     if display.attestations:
         lines.append("")
@@ -565,8 +563,7 @@ def _extract_chunk_citations(chunk: str) -> tuple[str, str]:
 
     """
     citations = [
-        match.group(1).strip()
-        for match in re.finditer(r"@@CIT@@(.*?)@@CIT@@", chunk)
+        match.group(1).strip() for match in re.finditer(r"@@CIT@@(.*?)@@CIT@@", chunk)
     ]
     cleaned = re.sub(r"@@CIT@@.*?@@CIT@@", " ", chunk)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
@@ -597,8 +594,7 @@ def _format_reference_table(rows: tuple[EtymologyTableRow, ...]) -> list[str]:
     ]
     for cells in rendered:
         widths = [
-            max(width, len(cell))
-            for width, cell in zip(widths, cells, strict=True)
+            max(width, len(cell)) for width, cell in zip(widths, cells, strict=True)
         ]
     header_line = "  ".join(
         header.ljust(width) for header, width in zip(headers, widths, strict=True)

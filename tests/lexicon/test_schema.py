@@ -258,9 +258,7 @@ def test_orphan_form_without_entry_is_allowed(
         """,
         ("unlinked-form",),
     ).fetchone()
-    entry_count = connection.execute(
-        "SELECT COUNT(*) FROM bt_entries"
-    ).fetchone()[0]
+    entry_count = connection.execute("SELECT COUNT(*) FROM bt_entries").fetchone()[0]
 
     assert row is not None
     assert row["entry_id"] is None

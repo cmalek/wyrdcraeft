@@ -185,4 +185,7 @@ def test_pos_id_resolvers_remain_stable_after_double_seed() -> None:
         second_pos_map = ensure_parts_of_speech(connection)
 
         assert first_pos_map == second_pos_map
-        assert pos_id_from_catalog_pos(connection, "adjective") == second_pos_map["adjective"]
+        assert (
+            pos_id_from_catalog_pos(connection, "adjective")
+            == second_pos_map["adjective"]
+        )

@@ -20,7 +20,9 @@ from wyrdcraeft.services.dictionary.browse_query import (
 from wyrdcraeft.services.morphology.catalog.loader import MorphologyCatalogLoader
 from wyrdcraeft.services.morphology.catalog.query import LemmaMorphClassSummary
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 
 
 def _seed_catalog_assignment(

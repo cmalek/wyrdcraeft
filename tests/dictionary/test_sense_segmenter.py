@@ -160,10 +160,7 @@ class TestSenseDisplayLabels:
         self,
         segmenter: BTSenseSegmenter,
     ) -> None:
-        body = (
-            "<B>I.</B> <I>first</I> :-- one. "
-            "<B>II.</B> <I>second</I> :-- two."
-        )
+        body = "<B>I.</B> <I>first</I> :-- one. <B>II.</B> <I>second</I> :-- two."
         senses = segmenter.segment(body)
         assert [s.display_label for s in senses] == ["1", "2"]
         assert [s.sense_label for s in senses] == ["I", "II"]
@@ -287,7 +284,9 @@ class TestBTSenseSegmenterUnit:
         """
         An editorial Add-only body with no English gloss returns an empty list.
         """
-        body = "<B>ā-beatan.</B> <I>Add:</I>-- Ic ðē ðīne tēþ of ābeāte, Lch. i. 326, 15."
+        body = (
+            "<B>ā-beatan.</B> <I>Add:</I>-- Ic ðē ðīne tēþ of ābeāte, Lch. i. 326, 15."
+        )
         senses = segmenter.segment(body)
         assert senses == []
 
@@ -326,7 +325,9 @@ class TestBTSenseSegmenterUnit:
         assert "bear, carry, suffer" in senses[0].gloss_en
         assert "take or carry away" in senses[1].gloss_en
 
-    def test_segment_parsed_line_returns_tuple(self, segmenter: BTSenseSegmenter) -> None:
+    def test_segment_parsed_line_returns_tuple(
+        self, segmenter: BTSenseSegmenter
+    ) -> None:
         """
         ``segment_parsed_line`` returns a tuple suitable for ``ParsedBTLine.senses``.
         """
@@ -384,7 +385,9 @@ class TestSenseMetadataClassifier:
         )
         assert metadata.usage_note == "with dative of person"
 
-    def test_usage_note_in_the_phrase(self, classifier: SenseMetadataClassifier) -> None:
+    def test_usage_note_in_the_phrase(
+        self, classifier: SenseMetadataClassifier
+    ) -> None:
         metadata = classifier.classify(
             "only in the phrase <I>on æle-middan</I>=just in the middle"
         )
@@ -470,9 +473,7 @@ class TestSensePrefixSegmentation:
         assert senses[0].gloss_en == "The pile-way, the way to the funeral pile"
 
     def test_a_law_indeclinable_feminine(self, segmenter: BTSenseSegmenter) -> None:
-        body = (
-            "<B>ā,</B> <I>indecl; f. A law;</I> lex :-- Dryhtnes ā"
-        )
+        body = "<B>ā,</B> <I>indecl; f. A law;</I> lex :-- Dryhtnes ā"
         senses = segmenter.segment(body)
         assert len(senses) == 1
         assert senses[0].modifiers == ("indeclinable",)
@@ -707,7 +708,11 @@ class TestGoldenSenses:
         Attestation-heavy entries must not leave OE text in the gloss.
         """
         oe_chars_re = re.compile(r"[āēīōūǣæÆÐðÞþĀĒĪŌŪǢ]")
-        attestation_heavy_ids = {"abbad-twosenses-plain", "abannan-plain-twosenses", "aberan-plain-twosenses"}
+        attestation_heavy_ids = {
+            "abbad-twosenses-plain",
+            "abannan-plain-twosenses",
+            "aberan-plain-twosenses",
+        }
 
         for entry in golden_data:
             if entry["id"] not in attestation_heavy_ids:

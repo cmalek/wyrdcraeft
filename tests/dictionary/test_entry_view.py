@@ -53,7 +53,9 @@ def test_class_row_verb_strips_prefix() -> None:
 
 def test_class_row_unclassified() -> None:
     assert class_row_value("noun", None) == "unclassified"
-    assert class_row_value("adjective", _summary("x", unclassified=True)) == "unclassified"
+    assert (
+        class_row_value("adjective", _summary("x", unclassified=True)) == "unclassified"
+    )
 
 
 @pytest.mark.parametrize(

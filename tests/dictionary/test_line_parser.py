@@ -224,9 +224,7 @@ class TestCompoundHeadwords:
 
     def test_maegth_editorial_add_anchor_strips_sense_label(self) -> None:
         """``mǣgþ. I.`` with ``add`` is editorial, not a new lemma."""
-        line = (
-            "maegth@<B>mǣgþ. I.</B> <I>add</I> :-- Mǣgþ <I>prosapia</I>.@mægeþ,mægþ"
-        )
+        line = "maegth@<B>mǣgþ. I.</B> <I>add</I> :-- Mǣgþ <I>prosapia</I>.@mægeþ,mægþ"
         parsed = BTLineParser().parse(source_line_no=38577, line=line)
         assert parsed.raw_line is not None
         assert parsed.raw_line.kind == BTLineKind.ADD

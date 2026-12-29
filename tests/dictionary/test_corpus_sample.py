@@ -61,7 +61,5 @@ def test_corpus_sample_lines_parse_without_raising() -> None:
     assert kind_counts[BTLineKind.MAIN] > 0
     assert kind_counts[BTLineKind.ADD] > 0
     assert kind_counts[BTLineKind.SUBSTITUTE] > 0
-    assert (
-        kind_counts[BTLineKind.DELE] > 0 or kind_counts[BTLineKind.DELE_AND_ADD] > 0
-    )
+    assert kind_counts[BTLineKind.DELE] > 0 or kind_counts[BTLineKind.DELE_AND_ADD] > 0
     assert kind_counts[BTLineKind.CROSS_REF] > 0

@@ -148,9 +148,7 @@ def append_senses(
         Number of senses appended.
 
     """
-    existing_labels = {
-        sense.source_label_raw.rstrip(".") for sense in entry.senses
-    }
+    existing_labels = {sense.source_label_raw.rstrip(".") for sense in entry.senses}
     appended = 0
     for sense in new_senses:
         raw_label = sense.source_label_raw.rstrip(".")
@@ -455,9 +453,7 @@ class BTDeleOp:
         body = line.raw_line.raw_text
         match = _DELE_SCOPE_RE.search(body)
         if match and not line.dele_refs:
-            scoped = self._bare_or_scoped(
-                entry, line, block, match.group(1).strip()
-            )
+            scoped = self._bare_or_scoped(entry, line, block, match.group(1).strip())
             if scoped:
                 return scoped
         if line.dele_refs:

@@ -143,6 +143,8 @@ ignore_missing_imports = true
 line-length = 88
 indent-width = 4
 target-version = "py313"
+# Archived plans and prototypes: records of past work, not maintained code.
+extend-exclude = ["docs", "doc/plans"]
 
 [tool.ruff.lint]
 select = ["ALL"]

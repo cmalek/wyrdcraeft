@@ -161,9 +161,7 @@ class FormsEntryRelinker:
                     """
                 )
             )
-            update_stmt = text(
-                "UPDATE forms SET entry_id = :entry_id WHERE id = :id"
-            )
+            update_stmt = text("UPDATE forms SET entry_id = :entry_id WHERE id = :id")
             processed_rows = 0
 
             while True:

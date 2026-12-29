@@ -30,9 +30,7 @@ def upgrade() -> None:
 
     """
     op.add_column("forms", sa.Column("normalized_title", sa.Text(), nullable=True))
-    op.add_column(
-        "bt_entries", sa.Column("normalized_title", sa.Text(), nullable=True)
-    )
+    op.add_column("bt_entries", sa.Column("normalized_title", sa.Text(), nullable=True))
     op.add_column(
         "bt_variants", sa.Column("normalized_title", sa.Text(), nullable=True)
     )

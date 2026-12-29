@@ -102,8 +102,8 @@ class NormalizedTitleJoinIndex:
         for title, entry_ids in entry_ids_by_title.items():
             entry_ids_by_title[title] = sorted(set(entry_ids))
 
-        variant_entry_ids_by_title_pos: dict[tuple[str, str], list[int]] = (
-            defaultdict(list)
+        variant_entry_ids_by_title_pos: dict[tuple[str, str], list[int]] = defaultdict(
+            list
         )
         variant_entry_ids_by_title: dict[str, list[int]] = defaultdict(list)
         for entry_id, normalized_title, pos in variants:

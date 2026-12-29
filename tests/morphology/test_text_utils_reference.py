@@ -115,7 +115,9 @@ def test_swap_bt_diphthong_long_marks_reference(input_text: str, expected: str) 
         ("", ""),
     ],
 )
-def test_normalize_bt_display_spelling_reference(input_text: str, expected: str) -> None:
+def test_normalize_bt_display_spelling_reference(
+    input_text: str, expected: str
+) -> None:
     assert OENormalizer.normalize_bt_display_spelling(input_text) == expected
 
 

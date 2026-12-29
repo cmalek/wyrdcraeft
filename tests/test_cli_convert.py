@@ -11,7 +11,9 @@ def test_convert_command_no_llm(runner, temp_dir):
     source_file.write_text("þæt wæs god cyning.", encoding="utf-8")
     output_file = temp_dir / "output.json"
 
-    result = runner.invoke(cli, ["source", "convert", str(source_file), str(output_file)])
+    result = runner.invoke(
+        cli, ["source", "convert", str(source_file), str(output_file)]
+    )
 
     assert result.exit_code == 0
     assert output_file.exists()
@@ -48,9 +50,7 @@ def test_convert_rejects_http_source(runner, temp_dir):
     lowered = combined.lower()
     assert "https://example.com/a.txt" in combined
     assert (
-        "does not exist" in lowered
-        or "invalid value" in lowered
-        or "path" in lowered
+        "does not exist" in lowered or "invalid value" in lowered or "path" in lowered
     )
     assert "converted" not in lowered
 

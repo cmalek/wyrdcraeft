@@ -11,10 +11,7 @@ from wyrdcraeft.services.dictionary.pipeline import BTIndexPipeline
 from wyrdcraeft.services.dictionary.sinks import BTSqliteSink
 
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -134,7 +131,9 @@ def test_sink_rerun_reuses_seeded_parts_of_speech_rows(temp_dir: Path) -> None:
 
     _run_index(index_db, attach_mode=True)
     with sqlite3.connect(index_db) as conn:
-        first_pos_count = conn.execute("SELECT COUNT(*) FROM parts_of_speech").fetchone()[0]
+        first_pos_count = conn.execute(
+            "SELECT COUNT(*) FROM parts_of_speech"
+        ).fetchone()[0]
 
     _run_index(index_db, attach_mode=True)
     with sqlite3.connect(index_db) as conn:

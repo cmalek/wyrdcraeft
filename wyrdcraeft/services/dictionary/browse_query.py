@@ -556,9 +556,7 @@ def _normalized_affix_match(candidate: str, query: str) -> bool:
     if not candidate or not query:
         return False
     return (
-        candidate == query
-        or candidate.startswith(query)
-        or candidate.endswith(query)
+        candidate == query or candidate.startswith(query) or candidate.endswith(query)
     )
 
 
@@ -734,9 +732,10 @@ class DictionaryBrowseQueryService:
         if query_keys is None:
             return []
 
-        entry_rows = self._connection.execute(
-            text(
-                """
+        entry_rows = (
+            self._connection.execute(
+                text(
+                    """
                 WITH first_senses AS (
                     SELECT entry_id, gloss_en
                     FROM (
@@ -765,17 +764,24 @@ class DictionaryBrowseQueryService:
                 LEFT JOIN first_senses fs ON fs.entry_id = e.id
                 ORDER BY e.entry_order ASC, e.id ASC
                 """
+                )
             )
-        ).mappings().all()
-        variant_rows = self._connection.execute(
-            text(
-                """
+            .mappings()
+            .all()
+        )
+        variant_rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT entry_id, spelling_macronized, normalized_title
                 FROM bt_variants
                 ORDER BY entry_id ASC, spelling_raw ASC, spelling_macronized ASC
                 """
+                )
             )
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
 
         variants_by_entry: dict[int, list[tuple[str, str]]] = {}
         for row in variant_rows:
@@ -855,11 +861,14 @@ class DictionaryBrowseQueryService:
             if best_for_entry is None:
                 continue
             dedupe_key = (entry_id, pos_id)
-            best_hits[dedupe_key] = _best_hit(
-                query,
-                best_hits.get(dedupe_key),
-                best_for_entry,
-            ) or best_for_entry
+            best_hits[dedupe_key] = (
+                _best_hit(
+                    query,
+                    best_hits.get(dedupe_key),
+                    best_for_entry,
+                )
+                or best_for_entry
+            )
 
         return sorted(
             best_hits.values(),
@@ -883,9 +892,10 @@ class DictionaryBrowseQueryService:
             Entry details payload, or ``None`` when the entry is absent.
 
         """
-        entry_row = self._connection.execute(
-            text(
-                """
+        entry_row = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT
                     bt_entries.id AS entry_id,
                     bt_entries.headword AS headword,
@@ -897,30 +907,38 @@ class DictionaryBrowseQueryService:
                 JOIN parts_of_speech ON parts_of_speech.id = bt_entries.pos_id
                 WHERE bt_entries.id = :entry_id
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().first()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .first()
+        )
         if entry_row is None:
             return None
 
-        variant_rows = self._connection.execute(
-            text(
-                """
+        variant_rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT spelling_macronized
                 FROM bt_variants
                 WHERE entry_id = :entry_id
                 ORDER BY spelling_raw ASC
                 """
-            ),
-            {"entry_id": entry_id},
-        ).scalars().all()
+                ),
+                {"entry_id": entry_id},
+            )
+            .scalars()
+            .all()
+        )
 
         senses = self._load_entry_senses(entry_id)
         summary_sense = next((sense.gloss_en for sense in senses if sense.gloss_en), "")
 
-        form_rows = self._connection.execute(
-            text(
-                """
+        form_rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT
                     forms.id AS form_id,
                     forms.BT AS bt,
@@ -945,9 +963,12 @@ class DictionaryBrowseQueryService:
                     AND (forms.wordclass_id IS NULL OR forms.wordclass_id = :pos_id)
                 ORDER BY wordclass ASC, function ASC, forms.id ASC
                 """
-            ),
-            {"entry_id": entry_id, "pos_id": int(entry_row["pos_id"])},
-        ).mappings().all()
+                ),
+                {"entry_id": entry_id, "pos_id": int(entry_row["pos_id"])},
+            )
+            .mappings()
+            .all()
+        )
 
         morphology_rows = [_row_to_morphology(row) for row in form_rows]
         class_summary: list[str] = []
@@ -991,9 +1012,10 @@ class DictionaryBrowseQueryService:
             Ordered browse sense dataclasses.
 
         """
-        sense_rows = self._connection.execute(
-            text(
-                """
+        sense_rows = (
+            self._connection.execute(
+                text(
+                    """
                 SELECT
                     sense_label,
                     gloss_en,
@@ -1004,9 +1026,12 @@ class DictionaryBrowseQueryService:
                 WHERE entry_id = :entry_id
                 ORDER BY order_index ASC, id ASC
                 """
-            ),
-            {"entry_id": entry_id},
-        ).mappings().all()
+                ),
+                {"entry_id": entry_id},
+            )
+            .mappings()
+            .all()
+        )
         sorted_rows = sorted(
             sense_rows,
             key=lambda row: sense_path_sort_key(str(row["sense_path"])),
@@ -1085,9 +1110,13 @@ class DictionaryBrowseQueryService:
 
         """
         try:
-            counts = self._connection.execute(
-                text("SELECT COUNT(*) AS entry_count FROM bt_entries")
-            ).mappings().first()
+            counts = (
+                self._connection.execute(
+                    text("SELECT COUNT(*) AS entry_count FROM bt_entries")
+                )
+                .mappings()
+                .first()
+            )
         except SQLAlchemyOperationalError as exc:
             msg = (
                 "Dictionary browse tables are missing. "

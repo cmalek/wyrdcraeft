@@ -152,9 +152,7 @@ class BTSense(Base):
     #: Surrogate sense identifier.
     id: Mapped[int] = mapped_column(primary_key=True)
     #: Owning dictionary entry identifier.
-    entry_id: Mapped[int] = mapped_column(
-        ForeignKey("bt_entries.id"), nullable=False
-    )
+    entry_id: Mapped[int] = mapped_column(ForeignKey("bt_entries.id"), nullable=False)
     #: Source sense label.
     sense_label: Mapped[str] = mapped_column(Text, nullable=False)
     #: English gloss text.

@@ -485,8 +485,10 @@ class LemmaMorphClassAssigner:
             overlap_size = len(overlap)
             section_span = len(candidate.wright_sections) or 1
             rank = (overlap_size, -section_span, candidate.class_key)
-            if best is None or rank[:2] > best[:2] or (
-                rank[:2] == best[:2] and rank[2] < best[2]
+            if (
+                best is None
+                or rank[:2] > best[:2]
+                or (rank[:2] == best[:2] and rank[2] < best[2])
             ):
                 best = (overlap_size, -section_span, candidate.class_key)
         if best is None:

@@ -48,9 +48,7 @@ def upgrade() -> None:
         sa.Column("modern_class", sa.Text(), nullable=False),
         sa.Column("traditional_class", sa.Text(), nullable=False),
         sa.Column("wright_label", sa.Text(), nullable=False, server_default=""),
-        sa.Column(
-            "mapping_rationale", sa.Text(), nullable=False, server_default=""
-        ),
+        sa.Column("mapping_rationale", sa.Text(), nullable=False, server_default=""),
         sa.Column("notes", sa.Text(), nullable=False, server_default=""),
         sa.Column("is_assignable", sa.Integer(), nullable=False, server_default="1"),
         sa.Column(
@@ -59,17 +57,11 @@ def upgrade() -> None:
             nullable=False,
             server_default="[]",
         ),
-        sa.Column(
-            "aliases_json", sa.Text(), nullable=False, server_default="[]"
-        ),
-        sa.Column(
-            "features_json", sa.Text(), nullable=False, server_default="{}"
-        ),
+        sa.Column("aliases_json", sa.Text(), nullable=False, server_default="[]"),
+        sa.Column("features_json", sa.Text(), nullable=False, server_default="{}"),
     )
     op.create_index("idx_morph_classes_pos", "morph_classes", ["pos"])
-    op.create_index(
-        "idx_morph_classes_class_key", "morph_classes", ["class_key"]
-    )
+    op.create_index("idx_morph_classes_class_key", "morph_classes", ["class_key"])
 
     op.create_table(
         "wright_sections",

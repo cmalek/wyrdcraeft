@@ -17,7 +17,9 @@ from wyrdcraeft.services.morphology.catalog.assigner import LemmaMorphClassAssig
 from wyrdcraeft.services.morphology.catalog.loader import MorphologyCatalogLoader
 from wyrdcraeft.services.morphology.catalog.paradigm_map import ParadigmClassMapper
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 
 
 @pytest.fixture

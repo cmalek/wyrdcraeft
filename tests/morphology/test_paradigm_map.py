@@ -12,7 +12,9 @@ def mapper() -> ParadigmClassMapper:
     return ParadigmClassMapper()
 
 
-def test_noun_paradigm_stan_maps_to_masculine_a_stem(mapper: ParadigmClassMapper) -> None:
+def test_noun_paradigm_stan_maps_to_masculine_a_stem(
+    mapper: ParadigmClassMapper,
+) -> None:
     assert mapper.class_key_from_noun_paradigm("st\u00e1n") == "noun.masculine.a_stem"
     assert mapper.class_key_from_noun_paradigm("st\u0101n") == "noun.masculine.a_stem"
 
@@ -21,12 +23,18 @@ def test_noun_paradigm_guma_maps_to_weak_n_stem(mapper: ParadigmClassMapper) -> 
     assert mapper.class_key_from_noun_paradigm("guma") == "noun.masculine.weak_n_stem"
 
 
-def test_verb_exemplar_helpan_maps_to_liquid_cluster(mapper: ParadigmClassMapper) -> None:
-    assert mapper.class_key_from_verb_exemplar("helpan") == "verb.strong_3.liquid_cluster"
+def test_verb_exemplar_helpan_maps_to_liquid_cluster(
+    mapper: ParadigmClassMapper,
+) -> None:
+    assert (
+        mapper.class_key_from_verb_exemplar("helpan") == "verb.strong_3.liquid_cluster"
+    )
 
 
 def test_verb_paradigm_id_maps_via_para_vb(mapper: ParadigmClassMapper) -> None:
-    assert mapper.class_key_from_verb_paradigm_id("13") == "verb.strong_3.liquid_cluster"
+    assert (
+        mapper.class_key_from_verb_paradigm_id("13") == "verb.strong_3.liquid_cluster"
+    )
     assert mapper.class_key_from_verb_paradigm_id("1") == "verb.strong_1.regular"
 
 
@@ -44,7 +52,9 @@ def test_verb_paradigm_id_uses_custom_para_vb_path(tmp_path) -> None:
     assert mapper.class_key_from_verb_paradigm_id("13") == "verb.strong_1.regular"
 
 
-def test_adj_paradigm_blind_maps_to_strong_a_o_stem(mapper: ParadigmClassMapper) -> None:
+def test_adj_paradigm_blind_maps_to_strong_a_o_stem(
+    mapper: ParadigmClassMapper,
+) -> None:
     assert mapper.class_key_from_adj_paradigm("blind") == "adj.strong.a_o_stem"
 
 

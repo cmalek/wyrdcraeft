@@ -296,16 +296,14 @@ class WrightSectionTextIngester:
             extra = len(markdown_not_in_catalog) - 10
             suffix = f" (+{extra} more)" if extra > 0 else ""
             warnings.append(
-                "Markdown sections not in catalog: "
-                f"{sample}{suffix}",
+                f"Markdown sections not in catalog: {sample}{suffix}",
             )
         if catalog_still_null:
             sample = ", ".join(str(value) for value in catalog_still_null[:10])
             extra = len(catalog_still_null) - 10
             suffix = f" (+{extra} more)" if extra > 0 else ""
             warnings.append(
-                "Catalog sections still missing text after ingest: "
-                f"{sample}{suffix}",
+                f"Catalog sections still missing text after ingest: {sample}{suffix}",
             )
         return tuple(warnings)
 

@@ -32,7 +32,9 @@ from wyrdcraeft.services.markup import normalize_morphology_title
 from wyrdcraeft.services.morphology.catalog.loader import MorphologyCatalogLoader
 from wyrdcraeft.services.morphology.catalog.wright_audit import WrightAuditService
 
-FIXTURE = Path(str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")))
+FIXTURE = Path(
+    str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
+)
 
 
 def _dictionary_line(  # noqa: PLR0913
@@ -387,11 +389,15 @@ def test_wright_audit_json_payload_schema_smoke(tmp_path: Path) -> None:
             class_key="noun.masculine.a_stem",
         )
 
-        payload = WrightAuditService(engine).audit(
-            dictionary_path=data_dir / "dict_adj-vb-part-num-adv-noun.txt",
-            manual_forms_path=data_dir / "manual_forms.txt",
-            para_vb_path=data_dir / "para_vb.txt",
-        ).to_payload()
+        payload = (
+            WrightAuditService(engine)
+            .audit(
+                dictionary_path=data_dir / "dict_adj-vb-part-num-adv-noun.txt",
+                manual_forms_path=data_dir / "manual_forms.txt",
+                para_vb_path=data_dir / "para_vb.txt",
+            )
+            .to_payload()
+        )
     finally:
         engine.dispose()
 

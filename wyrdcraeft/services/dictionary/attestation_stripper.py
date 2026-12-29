@@ -29,9 +29,7 @@ _SOURCE_ABBR_RE: Final[re.Pattern[str]] = re.compile(
 )
 
 #: OE-specific Unicode codepoints: macron vowels, ash, thorn, eth, wynn.
-_OE_CHARS_RE: Final[re.Pattern[str]] = re.compile(
-    r"[āēīōūǣæÆÐðÞþĀĒĪŌŪǢ]"
-)
+_OE_CHARS_RE: Final[re.Pattern[str]] = re.compile(r"[āēīōūǣæÆÐðÞþĀĒĪŌŪǢ]")
 
 #: Grammatical abbreviation patterns that identify non-gloss italic spans.
 _GRAM_ABBREV_RE: Final[re.Pattern[str]] = re.compile(

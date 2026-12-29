@@ -267,10 +267,7 @@ class FormFkResolver:
         wordclass_key = wordclass.strip().lower()
         function_key = canonicalize_inflection_code(function)
         catalog_pos: str | None
-        if (
-            wordclass_key == "verb"
-            and function_key in _VERB_PARTICIPLE_FUNCTIONS
-        ):
+        if wordclass_key == "verb" and function_key in _VERB_PARTICIPLE_FUNCTIONS:
             catalog_pos = "verb"
         else:
             catalog_pos = catalog_pos_from_wordclass(wordclass)

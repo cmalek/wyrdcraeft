@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar
 
 if TYPE_CHECKING:
-
     from textual import events
     from textual.binding import BindingType
     from textual.widget import Widget
@@ -421,9 +420,8 @@ def _filter_morphology_rows_for_entry(
     for row in pos_filtered:
         for candidate in (row.lemma, row.title):
             candidate_norm = normalize_old_english(candidate) or ""
-            if (
-                candidate_norm == headword_norm
-                or candidate_norm.endswith(headword_norm)
+            if candidate_norm == headword_norm or candidate_norm.endswith(
+                headword_norm
             ):
                 filtered.append(row)
                 break
@@ -1279,10 +1277,7 @@ def _format_browse_connect_message(db_path: Path) -> str:
         Idle-state message shown before the first search.
 
     """
-    return (
-        f"Connected to {db_path}. "
-        "Search and select a result to view details."
-    )
+    return f"Connected to {db_path}. Search and select a result to view details."
 
 
 def create_dictionary_browse_app(db_path: Path) -> DictionaryBrowseApp:

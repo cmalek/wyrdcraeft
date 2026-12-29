@@ -18,10 +18,7 @@ from wyrdcraeft.models.dictionary_build import (
 from wyrdcraeft.services.dictionary.pipeline import IndexReport
 
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -34,7 +31,9 @@ def _pos_id(connection: sqlite3.Connection, code: str) -> int:
     return int(row[0])
 
 
-def _fetch_form_entry_id(connection: sqlite3.Connection, *, normalized_title: str) -> int | None:
+def _fetch_form_entry_id(
+    connection: sqlite3.Connection, *, normalized_title: str
+) -> int | None:
     row = connection.execute(
         "SELECT entry_id FROM forms WHERE normalized_title = ?",
         (normalized_title,),
@@ -272,7 +271,9 @@ def test_dictionary_build_pipeline_runs_morphology_when_forms_empty(
     )
 
     with sqlite3.connect(build_pipeline_db) as connection:
-        forms_count = int(connection.execute("SELECT COUNT(*) FROM forms").fetchone()[0])
+        forms_count = int(
+            connection.execute("SELECT COUNT(*) FROM forms").fetchone()[0]
+        )
 
     assert report.forms_source_count == 0
     assert report.forms_regenerated is True

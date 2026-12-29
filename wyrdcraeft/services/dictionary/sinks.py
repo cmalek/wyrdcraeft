@@ -219,9 +219,7 @@ class BTSqliteSink:
                         "normalized_title": normalize_morphology_title(macronized),
                     }
                     for variant_raw in entry.variants
-                    for macronized in [
-                        self._spelling_normalizer.normalize(variant_raw)
-                    ]
+                    for macronized in [self._spelling_normalizer.normalize(variant_raw)]
                 )
 
             if sense_rows:

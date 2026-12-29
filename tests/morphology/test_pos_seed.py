@@ -111,8 +111,7 @@ def test_sample_inflection_codes_resolve_to_expected_pos_rows() -> None:
 
 def test_inflection_seed_covers_observed_snapshot_function_codes() -> None:
     seeded_codes = {
-        str(row["code"])
-        for row in _load_fixture_rows(INFLECTION_CODES_FIXTURE)
+        str(row["code"]) for row in _load_fixture_rows(INFLECTION_CODES_FIXTURE)
     }
     observed_codes = set()
     for path in SNAPSHOT_DATA_DIR.glob("*.jsonl.gz"):

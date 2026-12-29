@@ -277,9 +277,7 @@ def _check_file(path: Path) -> list[Violation]:  # noqa: PLR0912
 
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            violations.extend(
-                _check_function_doc(path, node, symbol=node.name)
-            )
+            violations.extend(_check_function_doc(path, node, symbol=node.name))
             continue
 
         if not isinstance(node, ast.ClassDef):
@@ -440,9 +438,7 @@ def main() -> int:
 
     if args.write_baseline:
         _write_baseline(baseline_path, violations)
-        print(
-            f"Wrote baseline with {len(violations)} violations to {baseline_path}"
-        )
+        print(f"Wrote baseline with {len(violations)} violations to {baseline_path}")
         return 0
 
     if args.strict:

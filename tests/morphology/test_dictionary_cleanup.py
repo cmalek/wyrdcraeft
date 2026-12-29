@@ -120,5 +120,7 @@ def test_clean_dictionary_fixes_bt_diphthongs_in_col2(
     result = MorphologyDictionaryCleaner(dictionary_path).run()
 
     assert result.rows_written == 1
-    cleaned_title = dictionary_path.read_text(encoding="utf-8").splitlines()[0].split("\t")[1]
+    cleaned_title = (
+        dictionary_path.read_text(encoding="utf-8").splitlines()[0].split("\t")[1]
+    )
     assert cleaned_title == expected_title

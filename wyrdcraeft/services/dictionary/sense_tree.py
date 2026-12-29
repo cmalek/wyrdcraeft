@@ -111,9 +111,9 @@ class SenseTreeNormalizer:
                 parent_path, warnings = self._resolve_parent(label, open_nodes)
                 child_index = self._child_index(label, parent_path, sibling_counters)
                 sense_path = f"{parent_path}.{child_index}"
-                open_nodes = [
-                    node for node in open_nodes if node[0] < depth
-                ] + [(depth, sense_path, label)]
+                open_nodes = [node for node in open_nodes if node[0] < depth] + [
+                    (depth, sense_path, label)
+                ]
 
             results.append(
                 CanonicalSenseFragment(

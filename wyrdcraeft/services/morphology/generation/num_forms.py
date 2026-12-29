@@ -353,63 +353,39 @@ class NumeralFormGenerator:
 
         # Pl Ma
         fp = f"{alt_title}-an"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlMaNo"
-        )
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlMaAc"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlMaNo")
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlMaAc")
         fp = f"{alt_title}-ra"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlMaGe"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlMaGe")
         fp = f"{alt_title}-ena"
         _num_print(
             self._run_state, self._output_file, formhash_adj, fp, "PoPlMaGe", prob_ena
         )
         fp = f"{alt_title}-um"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlMaDa"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlMaDa")
 
         # Pl Ne
         fp = f"{alt_title}-an"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlNeNo"
-        )
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlNeAc"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlNeNo")
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlNeAc")
         fp = f"{alt_title}-ra"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlNeGe"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlNeGe")
         fp = f"{alt_title}-ena"
         _num_print(
             self._run_state, self._output_file, formhash_adj, fp, "PoPlNeGe", prob_ena
         )
         fp = f"{alt_title}-um"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlNeDa"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlNeDa")
 
         # Pl Fe
         fp = f"{alt_title}-an"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlFeNo"
-        )
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlFeAc"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlFeNo")
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlFeAc")
         fp = f"{alt_title}-ra"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlFeGe"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlFeGe")
         fp = f"{alt_title}-ena"
         _num_print(
             self._run_state, self._output_file, formhash_adj, fp, "PoPlFeGe", prob_ena
         )
         fp = f"{alt_title}-um"
-        _num_print(
-            self._run_state, self._output_file, formhash_adj, fp, "PoPlFeDa"
-        )
+        _num_print(self._run_state, self._output_file, formhash_adj, fp, "PoPlFeDa")

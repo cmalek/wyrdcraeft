@@ -18,10 +18,7 @@ from wyrdcraeft.services.dictionary.sinks import BTSqliteSink
 from wyrdcraeft.services.markup import normalize_morphology_title, normalize_old_english
 
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 
 
@@ -494,9 +491,7 @@ def test_get_details_returns_entry_payload_with_grouped_morphology(
     assert details.genders == ["m"]
     assert details.persons == []
     assert details.numbers == ["singular", "plural"]
-    groups_by_function = {
-        group.function: group for group in details.morphology_groups
-    }
+    groups_by_function = {group.function: group for group in details.morphology_groups}
     assert len(groups_by_function) == 2
     assert groups_by_function["genitive singular"].wordclass == "noun"
     assert groups_by_function["nominative plural"].function == "nominative plural"

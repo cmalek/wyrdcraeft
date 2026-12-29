@@ -333,9 +333,7 @@ class BTTargetResolver:
         if line.raw_line is None:
             return None
         line_no = line.raw_line.line_no
-        preceding = [
-            block for block in candidates if block.max_line_no < line_no
-        ]
+        preceding = [block for block in candidates if block.max_line_no < line_no]
         if not preceding:
             return None
         return preceding[-1]

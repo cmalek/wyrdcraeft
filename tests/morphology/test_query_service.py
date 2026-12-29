@@ -45,10 +45,7 @@ from .snapshot_io import parse_form_output
 pytestmark = pytest.mark.morphology
 
 _SAMPLE_LINES = (
-    Path(__file__).resolve().parents[1]
-    / "fixtures"
-    / "dictionary"
-    / "sample_lines.txt"
+    Path(__file__).resolve().parents[1] / "fixtures" / "dictionary" / "sample_lines.txt"
 )
 _CATALOG_FIXTURE = Path(
     str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json")),
@@ -66,7 +63,9 @@ def _write_morphology_index(subset_session, tmp_path: Path) -> Path:
     return db_path
 
 
-def _index_dictionary(source: Path, db_path: Path, *, attach_mode: bool = False) -> None:
+def _index_dictionary(
+    source: Path, db_path: Path, *, attach_mode: bool = False
+) -> None:
     sink = BTSqliteSink(db_path, attach_mode=attach_mode)
     try:
         BTIndexPipeline().run(source, sink)
@@ -379,7 +378,14 @@ def _insert_bt_entry(
             entry_order
         ) VALUES (?, ?, ?, ?, ?, '[]', '', '[]', '[]', ?)
         """,
-        (entry_id, normalized_title, normalized_title, normalized_title, pos_id, entry_id),
+        (
+            entry_id,
+            normalized_title,
+            normalized_title,
+            normalized_title,
+            pos_id,
+            entry_id,
+        ),
     )
 
 
@@ -471,11 +477,15 @@ def test_sqlite_index_sink_keeps_lookup_indexes_after_close(tmp_path: Path) -> N
     engine = create_engine(db_path)
     try:
         with engine.connect() as connection:
-            index_rows = connection.execute(text("PRAGMA index_list('forms')")).fetchall()
+            index_rows = connection.execute(
+                text("PRAGMA index_list('forms')")
+            ).fetchall()
     finally:
         engine.dispose()
 
-    index_names = {str(row[1]) for row in index_rows if str(row[1]).startswith("idx_forms_")}
+    index_names = {
+        str(row[1]) for row in index_rows if str(row[1]).startswith("idx_forms_")
+    }
     assert index_names == _EXPECTED_FORMS_LOOKUP_INDEXES
 
 

@@ -29,9 +29,7 @@ if TYPE_CHECKING:
 #: Legacy morphology SQLite filename treated as migration input only.
 LEGACY_DB_FILENAME = "morphology.sqlite3"
 #: Explicit rebuild recipe printed after legacy reset or migration failure.
-REBUILD_INSTRUCTIONS = (
-    "wyrdcraeft dictionary build",
-)
+REBUILD_INSTRUCTIONS = ("wyrdcraeft dictionary build",)
 
 
 def _noop_echo(_message: str) -> None:
@@ -210,7 +208,9 @@ def build_alembic_config(db_path: Path) -> Config:
         "script_location",
         str((repo_root / "wyrdcraeft/db/alembic").resolve()),
     )
-    config.set_main_option("sqlalchemy.url", f"sqlite:///{db_path.expanduser().resolve()}")
+    config.set_main_option(
+        "sqlalchemy.url", f"sqlite:///{db_path.expanduser().resolve()}"
+    )
     return config
 
 
