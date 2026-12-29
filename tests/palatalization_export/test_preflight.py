@@ -11,7 +11,7 @@ import pytest
 from wyrdcraeft.models.palatalization_export import ExportRequest, ExportSources
 from wyrdcraeft.services.dictionary.query import DictionaryIndexNotPopulated
 from wyrdcraeft.services.palatalization.catalog import AccuracyCatalog
-from wyrdcraeft.services.palatalization.export import preflight
+from wyrdcraeft.services.palatalization.export import database, preflight
 from wyrdcraeft.services.palatalization.export.errors import ExportError
 
 from . import sources as tiny
@@ -143,7 +143,7 @@ def stub_database(monkeypatch: pytest.MonkeyPatch) -> None:
 
     """
     monkeypatch.setattr(
-        preflight, "require_populated_dictionary_index", lambda *_a, **_k: None
+        database, "require_populated_dictionary_index", lambda *_a, **_k: None
     )
 
 
@@ -283,7 +283,7 @@ def test_empty_forms_table(data, repo, tmp_path, monkeypatch):
     def empty(db_path: Path, **_kwargs: object) -> None:
         raise DictionaryIndexNotPopulated(db_path, ("forms",))
 
-    monkeypatch.setattr(preflight, "require_populated_dictionary_index", empty)
+    monkeypatch.setattr(database, "require_populated_dictionary_index", empty)
     request = ExportRequest(tmp_path / "out", None, None)
     message = refused(data, repo, request, "forms")
     assert "wyrdcraeft dictionary build --with-morphology" in message

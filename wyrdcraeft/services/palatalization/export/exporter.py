@@ -115,15 +115,15 @@ class PalatalizationExporter:
         ):
             golden = TreeWriter(staged.roots[0], progress=self._progress)
             self._write_golden(golden, services)
-            DataBundles(self._sources, services).write(golden)
+            database = DataBundles(self._sources, services).write(golden)
             self._check_size(golden.entries)
             if texts:
                 self._check_leaks(golden.root, texts)
                 local = TreeWriter(staged.roots[1], progress=self._progress)
                 LocalOutput(services, self._catalog).write(local, texts)
-                local.write_manifest("manifest.json", state)
+                local.write_manifest("manifest.json", state, database)
                 local_entries = local.entries
-            golden.write_manifest(f"{_GOLDEN}/manifest.json", state)
+            golden.write_manifest(f"{_GOLDEN}/manifest.json", state, database)
             staged.publish()
         return ExportResult(golden.entries, local_entries)
 

@@ -17,10 +17,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping
     from pathlib import Path
 
-    from wyrdcraeft.models.palatalization_export import GitState
+    from wyrdcraeft.models.palatalization_export import (
+        DatabaseFingerprint,
+        GitState,
+    )
 
 #: Version of the export contract, recorded in every manifest.
-_SCHEMA_VERSION: Final[int] = 1
+_SCHEMA_VERSION: Final[int] = 2
 
 
 def encode_record(record: Mapping[str, object]) -> str:
@@ -198,7 +201,9 @@ class TreeWriter:
         """
         self.write_bytes(rel, encode_record(record).encode(), counted=False)
 
-    def write_manifest(self, rel: str, state: GitState) -> None:
+    def write_manifest(
+        self, rel: str, state: GitState, database: DatabaseFingerprint
+    ) -> None:
         """
         Describe every file written so far; the manifest does not list itself.
 
@@ -208,6 +213,7 @@ class TreeWriter:
         Args:
             rel: Path of the manifest relative to the tree.
             state: Commit that produced the tree.
+            database: Fingerprint of what the export read from the database.
 
         """
         manifest = {
@@ -215,6 +221,7 @@ class TreeWriter:
             "wyrdcraeft": asdict(state),
             "python": platform.python_version(),
             "unicodedata_version": unicodedata.unidata_version,
+            "database": asdict(database),
             "files": {
                 name: asdict(entry) for name, entry in sorted(self.entries.items())
             },

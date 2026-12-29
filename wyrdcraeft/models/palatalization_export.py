@@ -104,6 +104,23 @@ class GitState:
 
 
 @dataclass(frozen=True)
+class DatabaseFingerprint:
+    """
+    What an export read from the database, in manifest field order.
+
+    Args:
+        forms_keys_sha256: Hex digest of the sorted form keys, one per line.
+        forms_keys: Number of distinct non-empty form keys.
+
+    """
+
+    #: Hex digest of the sorted form keys, one per line.
+    forms_keys_sha256: str
+    #: Number of distinct non-empty form keys.
+    forms_keys: int
+
+
+@dataclass(frozen=True)
 class FileEntry:
     """
     One file of a manifest, in manifest field order.

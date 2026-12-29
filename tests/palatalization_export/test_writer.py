@@ -10,7 +10,7 @@ import shutil
 
 import pytest
 
-from wyrdcraeft.models.palatalization_export import GitState
+from wyrdcraeft.models.palatalization_export import DatabaseFingerprint, GitState
 from wyrdcraeft.services.palatalization.export import staging
 from wyrdcraeft.services.palatalization.export.errors import ExportError
 from wyrdcraeft.services.palatalization.export.staging import StagedTrees
@@ -46,7 +46,11 @@ def test_manifest_shape(tmp_path):
     w.write_lines("b.txt", ["x"])
     w.write_lines("a.txt", ["y"])
     w.write_json("c.json", {"k": "ġ"})
-    w.write_manifest("manifest.json", GitState("f" * 40, "2026-01-01T00:00:00+00:00"))
+    w.write_manifest(
+        "manifest.json",
+        GitState("f" * 40, "2026-01-01T00:00:00+00:00"),
+        DatabaseFingerprint("0" * 64, 0),
+    )
     text = (tmp_path / "manifest.json").read_text(encoding="utf-8")
     body = json.loads(text)
     assert list(body) == [
@@ -54,6 +58,7 @@ def test_manifest_shape(tmp_path):
         "wyrdcraeft",
         "python",
         "unicodedata_version",
+        "database",
         "files",
     ]
     assert list(body["files"]) == ["a.txt", "b.txt", "c.json"]

@@ -4,21 +4,13 @@ from __future__ import annotations
 
 import os
 import re
-import sqlite3
 import subprocess
-from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from sqlalchemy.exc import SQLAlchemyError
-
 from wyrdcraeft.models.palatalization_export import GitState
-from wyrdcraeft.services.dictionary.query import (
-    MARK_DIACRITICS_REQUIRED_TABLES,
-    DictionaryIndexNotPopulated,
-    require_populated_dictionary_index,
-)
+from wyrdcraeft.services.palatalization.export.database import ExportDatabase
 from wyrdcraeft.services.palatalization.export.errors import ExportError
 from wyrdcraeft.services.palatalization.export.staging import STAGING_MARKER
 
@@ -41,10 +33,6 @@ _NO_REPOSITORY: Final[str] = "not a git repository (or any"
 _COMMIT_HASH: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 #: Number of dirty paths the error names.
 _DIRTY_SHOWN: Final[int] = 10
-#: ``forms`` columns the lexicon matches exactly.
-_KEY_COLUMNS: Final[tuple[str, str]] = ("form_key", "formi_key")
-#: How to fill the database.
-_BUILD_ADVICE: Final[str] = "Run `wyrdcraeft dictionary build --with-morphology`."
 
 
 def _git(path: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -140,8 +128,7 @@ class ExportPreflight:
             self._check_ignored(request.local_out.resolve())
         state = self._git_state()
         texts = self._read_texts(request.texts_dir)
-        self._check_database()
-        self._check_collation()
+        ExportDatabase(self._sources.db_path).check()
         return state, texts
 
     def _check_destinations(self, request: ExportRequest) -> None:
@@ -299,66 +286,3 @@ class ExportPreflight:
                 msg = f"Cannot read catalog text {path}: {error}"
                 raise ExportError(msg) from error
         return texts
-
-    def _check_database(self) -> None:
-        """
-        Require the tables the lexicon and detector read.
-
-        Raises:
-            ExportError: The database is missing, unreadable or unpopulated.
-
-        """
-        db_path = self._sources.db_path
-        try:
-            require_populated_dictionary_index(
-                db_path, tables=MARK_DIACRITICS_REQUIRED_TABLES
-            )
-        except FileNotFoundError as error:
-            msg = f"Dictionary database not found: {db_path}. {_BUILD_ADVICE}"
-            raise ExportError(msg) from error
-        except DictionaryIndexNotPopulated as error:
-            msg = (
-                f"Dictionary database {error.db_path} is missing required tables: "
-                f"{', '.join(error.empty_tables)}. {_BUILD_ADVICE}"
-            )
-            raise ExportError(msg) from error
-        except SQLAlchemyError as error:
-            msg = f"Cannot read dictionary database {db_path}: {error}"
-            raise ExportError(msg) from error
-
-    def _check_collation(self) -> None:
-        """
-        Require that ``forms`` keys compare byte for byte.
-
-        SQLite does not report a column's collation, but an index inherits it,
-        so the table is recreated in memory and a probe index is inspected.
-
-        Raises:
-            ExportError: A key column is not ``BINARY``, or cannot be checked.
-
-        """
-        uri = self._sources.db_path.expanduser().resolve().as_uri() + "?mode=ro"
-        try:
-            with closing(sqlite3.connect(uri, uri=True)) as database:
-                row = database.execute(
-                    "SELECT sql FROM sqlite_master "
-                    "WHERE type = 'table' AND name = 'forms'"
-                ).fetchone()
-            if row is None:
-                msg = f"No forms table to check collation in. {_BUILD_ADVICE}"
-                raise ExportError(msg)
-            with closing(sqlite3.connect(":memory:")) as scratch:
-                scratch.execute(row[0])
-                for column in _KEY_COLUMNS:
-                    scratch.execute(f"CREATE INDEX probe_{column} ON forms({column})")
-                    info = scratch.execute(f"PRAGMA index_xinfo(probe_{column})")
-                    collation = info.fetchone()[4]
-                    if collation.upper() != "BINARY":
-                        msg = (
-                            f"forms.{column} declares collation {collation}; "
-                            "the export needs BINARY."
-                        )
-                        raise ExportError(msg)
-        except sqlite3.Error as error:
-            msg = f"Cannot check the collation of the forms keys: {error}"
-            raise ExportError(msg) from error

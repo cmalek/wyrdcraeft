@@ -7,11 +7,15 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, Final
 
 from wyrdcraeft.models.palatalization_export import Attribution
+from wyrdcraeft.services.palatalization.export.database import FormKeyList
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from wyrdcraeft.models.palatalization_export import ExportSources
+    from wyrdcraeft.models.palatalization_export import (
+        DatabaseFingerprint,
+        ExportSources,
+    )
     from wyrdcraeft.services.palatalization.export.writer import TreeWriter
     from wyrdcraeft.services.palatalization.wiring import PalatalizationServices
 
@@ -136,7 +140,7 @@ class DataBundles:
         #: Production services that own the index and the forms lookup.
         self._services = services
 
-    def write(self, writer: TreeWriter) -> None:
+    def write(self, writer: TreeWriter) -> DatabaseFingerprint:
         """
         Write every data file and both attribution files.
 
@@ -146,6 +150,9 @@ class DataBundles:
         Args:
             writer: Writer of the export tree.
 
+        Returns:
+            Fingerprint of the form keys that were written.
+
         """
         index = self._services.index
         keys = sorted(set(index.unique) | set(index.ambiguous))
@@ -154,7 +161,7 @@ class DataBundles:
                 f"{directory}/macron_index_keys.txt", [*_MACRON_HEADER, *keys]
             )
         self._write_prica(writer)
-        self._write_latin(writer)
+        return self._write_latin(writer)
 
     def _write_prica(self, writer: TreeWriter) -> None:
         """
@@ -174,7 +181,7 @@ class DataBundles:
             writer, _PRICA_DIR, {**_COPIES, "macron_index_keys.txt": _MACRON_KEYS}
         )
 
-    def _write_latin(self, writer: TreeWriter) -> None:
+    def _write_latin(self, writer: TreeWriter) -> DatabaseFingerprint:
         """
         Recompress the Latin forms, list the form keys and credit both.
 
@@ -184,17 +191,19 @@ class DataBundles:
         Args:
             writer: Writer of the export tree.
 
+        Returns:
+            Fingerprint of the form keys that were written.
+
         """
         writer.write_gzip(
             f"{_LATIN_DIR}/latin_forms.txt.gz",
             lzma.decompress(self._sources.latin_forms.read_bytes()),
         )
-        lines = [*_FORM_HEADER, *sorted(self._services.lookup.all_keys())]
-        writer.write_gzip(
-            f"{_LATIN_DIR}/form_keys.txt.gz",
-            "".join(f"{line}\n" for line in lines).encode(),
-        )
+        keys = FormKeyList(self._services.lookup.all_keys())
+        header = "".join(f"{line}\n" for line in _FORM_HEADER).encode()
+        writer.write_gzip(f"{_LATIN_DIR}/form_keys.txt.gz", header + keys.lines)
         self._write_attribution(writer, _LATIN_DIR, _LATIN_CREDITS)
+        return keys.fingerprint
 
     def _write_attribution(
         self,
