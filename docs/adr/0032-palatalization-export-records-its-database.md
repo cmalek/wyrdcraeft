@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # The palatalization export records the database it read
