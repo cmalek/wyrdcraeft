@@ -4,6 +4,7 @@ import io
 import sqlite3
 from importlib.resources import files
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from sqlalchemy import select, text
@@ -650,7 +651,10 @@ def test_dictionary_join_with_sibling_db(tmp_path) -> None:
     assert entry["pos"] == "noun"
     assert entry["genders"] == ["m"]
     assert entry["senses"]
-    assert any("abbot" in str(sense["gloss_en"]).lower() for sense in entry["senses"])
+    assert any(
+        "abbot" in str(sense["gloss_en"]).lower()
+        for sense in cast("list[dict[str, Any]]", entry["senses"])
+    )
 
 
 def test_dictionary_join_attach_mode_single_db(tmp_path) -> None:

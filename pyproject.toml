@@ -119,6 +119,10 @@ plugins = "pydantic.mypy"
 exclude = "^build"
 
 [[tool.mypy.overrides]]
+module = ["tests.test_db_runtime", "tests.test_db_legacy_reset"]
+disable_error_code = ["method-assign"]
+
+[[tool.mypy.overrides]]
 module = "setuptools.*"
 ignore_missing_imports = true
 

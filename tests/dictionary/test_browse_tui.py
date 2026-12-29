@@ -17,9 +17,9 @@ from textual import events
 from textual.binding import Binding
 from textual.containers import Horizontal, VerticalScroll
 from textual.content import Content
-from textual.selection import Selection
 from textual.widgets import Button, DataTable, Footer, Input, ListView, Static
 from textual.widgets._footer import FooterKey, FooterLabel, KeyGroup
+from textual.widgets._input import Selection
 
 from wyrdcraeft.db.runtime import create_engine, upgrade_canonical_db
 from wyrdcraeft.models.morph_catalog import LemmaMorphClass, MorphClass

@@ -101,7 +101,7 @@ def _prompt_backup_cleanup(text: str) -> str:
 
     """
     click.echo(text, nl=False)
-    response = click.get_text_stream("stdin").readline()
+    response = sys.stdin.readline()
     click.echo()
     return response.rstrip("\r\n")
 

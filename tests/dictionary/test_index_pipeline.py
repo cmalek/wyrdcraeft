@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -63,7 +64,7 @@ def _seed_forms_table(db_path: Path, row_count: int) -> int:
     return row_count
 
 
-def _index_fixture(source: Path, temp_dir: Path) -> tuple[Path, dict[str, object]]:
+def _index_fixture(source: Path, temp_dir: Path) -> tuple[Path, dict[str, Any]]:
     index_db = temp_dir / DICTIONARY_INDEX_FILENAME
     if not index_db.exists():
         _seed_forms_table(index_db, row_count=1)
@@ -233,7 +234,7 @@ def _write_source(temp_dir: Path, name: str, lines: list[str]) -> Path:
     return source
 
 
-def _load_warnings(path: Path) -> list[dict[str, object]]:
+def _load_warnings(path: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     return [
@@ -245,7 +246,7 @@ def _load_warnings(path: Path) -> list[dict[str, object]]:
 
 def _run_index_with_warnings(
     source: Path, temp_dir: Path
-) -> tuple[dict[str, object], list[dict[str, object]], Path]:
+) -> tuple[dict[str, Any], list[dict[str, Any]], Path]:
     index_db = temp_dir / DICTIONARY_INDEX_FILENAME
     if not index_db.exists():
         _seed_forms_table(index_db, row_count=1)
@@ -258,7 +259,7 @@ def _run_index_with_warnings(
     return report.to_dict(), _load_warnings(warnings_path), index_db
 
 
-def _warning_reasons(warnings: list[dict[str, object]]) -> set[str]:
+def _warning_reasons(warnings: list[dict[str, Any]]) -> set[str]:
     return {str(row["failure_reason"]) for row in warnings}
 
 

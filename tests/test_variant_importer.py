@@ -258,6 +258,8 @@ def test_diphthong_marks_are_stored_on_the_first_vowel(
     tmp_path: Path, printed: str, stored: str
 ):
     # The headword is one letter off, so the variant passes the similarity gate.
-    report = _report(tmp_path, [_line(normalize_old_english(printed) + "x", printed)])
+    report = _report(
+        tmp_path, [_line(f"{normalize_old_english(printed)}" + "x", printed)]
+    )
 
     assert list(report.additions.values()) == [stored]

@@ -228,7 +228,7 @@ class TestHomographResolution:
             [{"line_no": ln, "text": lines[ln - 1]} for ln in line_nos],
         )
         assert all(pl.raw_line is not None for pl in parsed)
-        assert [pl.raw_line.kind for pl in parsed] == [
+        assert [pl.raw_line.kind for pl in parsed if pl.raw_line] == [
             BTLineKind.MAIN,
             BTLineKind.MAIN,
             BTLineKind.MAIN,
@@ -270,7 +270,7 @@ class TestHomographResolution:
             dataclasses.replace(
                 parser.parse(ln, raw),
                 senses=segmenter.segment_parsed_line(
-                    parser.parse(ln, raw).raw_line.raw_text
+                    parser.parse(ln, raw).raw_line.raw_text  # type: ignore[union-attr]
                 ).senses
                 if parser.parse(ln, raw).raw_line
                 else (),
@@ -555,17 +555,17 @@ class TestBTTargetResolver:
 
         skipped = ParsedBTLine(
             raw_line=None,
-            lookup_keys=[],
+            lookup_keys=(),
             slug_field="",
             skip_reason="no <B> headword",
             pos=BTPos.UNKNOWN,
-            genders=[],
-            variants=[],
+            genders=(),
+            variants=(),
             senses=(),
-            etymology_blocks=[],
+            etymology_blocks=(),
             headword_macronized="",
             editorial_target=None,
-            dele_refs=[],
+            dele_refs=(),
         )
         assert resolver.merge_key_for_line(skipped) is None
 

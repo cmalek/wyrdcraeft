@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from wyrdcraeft.models.dictionary import BTLineKind
 from wyrdcraeft.services.dictionary import BTLineParser
@@ -16,7 +17,7 @@ _MIN_LINES = 900
 _MAX_LINES = 1150
 
 
-def _load_manifest() -> dict[str, object]:
+def _load_manifest() -> dict[str, Any]:
     return json.loads(_MANIFEST_PATH.read_text(encoding="utf-8"))
 
 

@@ -4,6 +4,7 @@ import importlib
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from click.testing import CliRunner
@@ -16,6 +17,9 @@ from wyrdcraeft.db.runtime import (
 )
 from wyrdcraeft.db.state import write_backup_state
 from wyrdcraeft.settings import Settings
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _make_settings(tmp_path: Path) -> Settings:
@@ -35,6 +39,16 @@ def _create_pre_alembic_forms_db(db_path: Path) -> None:
             """
         )
         connection.commit()
+
+
+def _answering(reply: str, prompts: list[str]) -> Callable[[str], str]:
+    """Build a prompt callback that records each question and gives ``reply``."""
+
+    def prompt(text: str) -> str:
+        prompts.append(text)
+        return reply
+
+    return prompt
 
 
 def test_fresh_missing_db_bootstraps_with_alembic_path(tmp_path: Path) -> None:
@@ -331,7 +345,7 @@ def test_interactive_prompt_matches_locked_wording_and_deletes_backup(
     runtime = DatabaseStartupRuntime(
         settings=settings,
         interactive=True,
-        prompt=lambda text: prompts.append(text) or "y",
+        prompt=_answering("y", prompts),
     )
     runtime.db_path.write_text("canonical", encoding="utf-8")
     runtime._get_current_revision = lambda: "head"
@@ -368,7 +382,7 @@ def test_interactive_blank_prompt_keeps_backup_without_retry(
     runtime = DatabaseStartupRuntime(
         settings=settings,
         interactive=True,
-        prompt=lambda text: prompts.append(text) or "",
+        prompt=_answering("", prompts),
     )
     runtime.db_path.write_text("canonical", encoding="utf-8")
     runtime._get_current_revision = lambda: "head"

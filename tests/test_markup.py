@@ -20,6 +20,8 @@ from wyrdcraeft.services.standard_elements import StandardElements
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from wyrdcraeft.models.diacritics import AmbiguityPolicy
+
 #: Expected line number in ambiguity assertions.
 EXPECTED_LINE_NUMBER = 3
 #: Expected word number in ambiguity assertions.
@@ -403,6 +405,7 @@ def test_apply_collapses_options_that_agree_on_marks(
 ):
     index_path = tmp_path / "index.json"
     key = normalize_old_english(options[0])
+    assert key is not None
     _write_index(index_path, unique={}, ambiguous={key: options})
 
     marked, ambiguity, is_unknown, unaligned = MacronApplicator(index_path).apply(
@@ -651,7 +654,11 @@ def _policy_index(tmp_path: Path, completed: list[str] | None = None) -> Path:
     ],
 )
 def test_apply_policy(
-    tmp_path: Path, policy: str, word: str, written: str, guessed: str | None
+    tmp_path: Path,
+    policy: AmbiguityPolicy,
+    word: str,
+    written: str,
+    guessed: str | None,
 ):
     applicator = MacronApplicator(_policy_index(tmp_path), policy=policy)
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 from importlib.resources import files
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,6 +32,9 @@ from wyrdcraeft.paths import CANONICAL_DB_FILENAME
 from wyrdcraeft.services.markup import normalize_morphology_title
 from wyrdcraeft.services.morphology.catalog.loader import MorphologyCatalogLoader
 from wyrdcraeft.services.morphology.catalog.wright_audit import WrightAuditService
+
+if TYPE_CHECKING:
+    from sqlalchemy.engine import Engine
 
 FIXTURE = Path(
     str(files("wyrdcraeft").joinpath("etc/morphology/wright_paradigms.json"))
@@ -149,7 +153,7 @@ def _para_vb_line(*, para_id: int, title: str, wright: str) -> str:
     )
 
 
-def _seed_catalog_db(tmp_path: Path) -> tuple[Path, object]:
+def _seed_catalog_db(tmp_path: Path) -> tuple[Path, Engine]:
     """Create a temporary canonical DB and seed the Wright catalog fixture."""
     db_path = tmp_path / "wyrdcraeft.sqlite3"
     upgrade_canonical_db(db_path)
@@ -389,7 +393,7 @@ def test_wright_audit_json_payload_schema_smoke(tmp_path: Path) -> None:
             class_key="noun.masculine.a_stem",
         )
 
-        payload = (
+        payload: dict[str, Any] = (
             WrightAuditService(engine)
             .audit(
                 dictionary_path=data_dir / "dict_adj-vb-part-num-adv-noun.txt",

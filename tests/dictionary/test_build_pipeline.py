@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -297,7 +298,7 @@ def test_dictionary_build_pipeline_infers_pos_when_forms_exist(
     def fake_run(
         self: object,
         source: Path,
-        sink: object,
+        sink: Any,
         *,
         warnings_path: Path | None = None,
     ) -> IndexReport:
