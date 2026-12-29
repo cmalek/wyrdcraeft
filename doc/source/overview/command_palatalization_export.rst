@@ -24,6 +24,29 @@ Options
 
 ``--texts-dir`` and ``--local-out`` go together.
 
+Database fingerprint
+--------------------
+
+.. code-block:: bash
+
+    wyrdcraeft palatalization fingerprint [--json]
+
+Both manifests (schema version 2) hold a ``database`` block that fingerprints
+the only thing the export reads from the dictionary database, its form keys:
+
+- ``forms_keys_sha256``: the SHA-256 of the distinct non-empty ``form_key`` and
+  ``formi_key`` values in code point order, each followed by a newline. These
+  are the data lines of ``form_keys.txt.gz``.
+- ``forms_keys``: the number of those values.
+
+``wyrdcraeft palatalization fingerprint`` prints the block an export would
+record for the current database, so you can tell whether an existing export is
+stale without running one. ``--json`` prints it as one JSON object; without it
+the two values are printed for a person to read. The command needs only the
+database: no clean work tree, texts or destination. It changes no data, and
+fails with the export's messages when the database is missing, lacks a
+populated table or has non-``BINARY`` key columns.
+
 Requirements
 ------------
 

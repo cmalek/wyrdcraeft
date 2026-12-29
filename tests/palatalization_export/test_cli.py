@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import importlib
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -10,6 +13,7 @@ import wyrdcraeft
 from wyrdcraeft.cli import palatalization
 from wyrdcraeft.cli.cli import cli, should_run_database_readiness_gate
 from wyrdcraeft.models.palatalization_export import ExportRequest, ExportResult
+from wyrdcraeft.services.palatalization.export import database as export_database
 from wyrdcraeft.services.palatalization.export.errors import ExportError
 
 
@@ -96,3 +100,53 @@ def test_cli_reports_what_cleanup_left_behind(runner, monkeypatch):
     result = runner.invoke(cli, ["palatalization", "export", "--out", "o"])
     assert result.exit_code == 1
     assert result.stderr == "Error: leak\nleft behind: a\nleft behind: b\n"
+
+
+def test_cli_fingerprint_prints_the_block_and_changes_nothing(
+    runner, monkeypatch, database
+):
+    connection = sqlite3.connect(database)
+    with connection:
+        connection.execute("CREATE TABLE forms (form_key text, formi_key text)")
+        connection.execute("INSERT INTO forms VALUES ('cyning', 'cyning')")
+    connection.close()
+    monkeypatch.setattr(
+        export_database, "require_populated_dictionary_index", lambda *_a, **_k: None
+    )
+
+    def gate(**_kwargs):
+        msg = "the root gate ran"
+        raise AssertionError(msg)
+
+    monkeypatch.setattr(
+        importlib.import_module("wyrdcraeft.cli.cli"), "ensure_database_ready", gate
+    )
+    before = (database.read_bytes(), sorted(database.parent.iterdir()))
+    digest = hashlib.sha256(b"cyning\n").hexdigest()
+
+    result = runner.invoke(cli, ["palatalization", "fingerprint", "--json"])
+    assert result.exit_code == 0, result.output
+    assert result.stdout == f'{{"forms_keys_sha256":"{digest}","forms_keys":1}}\n'
+    result = runner.invoke(cli, ["palatalization", "fingerprint"])
+    assert result.exit_code == 0, result.output
+    assert result.stdout == f"forms_keys: 1\nforms_keys_sha256: {digest}\n"
+    assert (database.read_bytes(), sorted(database.parent.iterdir())) == before
+
+
+def test_cli_fingerprint_of_a_missing_database_creates_nothing(runner, database):
+    result = runner.invoke(cli, ["palatalization", "fingerprint", "--json"])
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert result.stderr == (
+        f"Error: Dictionary database not found: {database}. "
+        "Run `wyrdcraeft dictionary build --with-morphology`.\n"
+    )
+    assert not database.exists()
+
+
+def test_cli_fingerprint_of_an_unpopulated_database_fails(runner, database):
+    sqlite3.connect(database).close()
+    result = runner.invoke(cli, ["palatalization", "fingerprint"])
+    assert result.exit_code == 1
+    assert "is missing required tables" in result.stderr
+    assert "forms" in result.stderr
